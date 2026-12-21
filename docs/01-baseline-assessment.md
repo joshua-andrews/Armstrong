@@ -2,7 +2,7 @@
 
 Prepared Dec 21, 2026. Inputs: DEXA (Jan 25 2025, Nov 21 2025), VO2 Master graded test (Nov 21 2025), intake answers, RepFlow (gym-tracker) current program.
 
-Status: **baseline set. Program v1 is pending the Round 2 answers (shoulder, knee location, equipment).**
+Status: **baseline set. Program v1 delivered in `02-program-v1-q1-2027.md`.**
 
 ---
 
@@ -246,12 +246,12 @@ Stop any test at discomfort > 3/10 or any sharp pain.
 
 | Item | Status |
 |---|---|
-| Shoulder details | Round 2 |
-| Knee pain location | Round 2 |
-| Leg curl machine type (seated vs lying) | Round 2 |
-| Fit4Less equipment | Round 2 |
-| Current food intake | Round 2 |
-| Session length: assumed 2.5 h = per day max | Confirm |
+| Shoulder | Right side; shoulder press hurts; X-ray clear; ultrasound Dec 23; much improved; neck slightly sore |
+| Knee pain location | Front of both knees |
+| Leg curl machine | 25 lb/leg was the lying machine; seated machine also available |
+| Fit4Less equipment | Leg press, seated + lying curl, Smith machine; no trap bar; no Nordic anchor (home Nordics possible); spin bike at gym |
+| Food | Tracking (separate AI); plan ~1,900–2,000 kcal vs ~2,300–2,400 burned |
+| Session length | Confirmed: up to 150 min/day including 30 min cardio. Preferred split: lower + core Mon/Wed/Fri, upper Tue/Thu |
 | Physio assessment | Book for January |
 | Bulletproof ZIPs | Not received. Stage A is already in RepFlow; later-stage criteria would help but not urgent |
 | Drive PDFs received | NSCA Essentials (4th ed.) and James Wild, *Strength Training for Speed*. Not downloaded (41 MB); principles applied here are consistent with NSCA Essentials |
