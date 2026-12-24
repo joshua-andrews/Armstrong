@@ -2,7 +2,7 @@
 
 A strength and conditioning training log built around the set. It's a single HTML file: open `index.html` in a browser.
 
-**Today:** the day in collapsible sections: the 30-minute ride first, then Before your workout, the Workout, Stretches, Rolling, and Every day (weekends show only the ride and Every day). Each section shows "x of y done", and the next unfinished one opens by itself. Workout exercises show the recommended sets, reps and weight and the last two times you did them; one tap logs them as recommended, Edit opens the full set table (weight, reps, good reps left, pain), and Skip records a reason and an optional note. Mobility rows are one line each: tap to check off, with Check all per section. Undo puts anything back exactly as it was.
+**Today:** five big section rows, each showing "x of y done": Everyday stretches, Pre-workout stretches, Bike ride (the 30-minute ride with its interval timer), Main exercises, and Post-workout stretches and recovery. Weekends show Everyday stretches and Bike ride; weekdays with no gym session skip Main exercises. One section is open at a time: tap any row to open it, and finishing one opens the next. The top shows how many sections are done. Main exercises show the recommended sets, reps and weight and the last two times you did them; one tap logs them as recommended, Edit opens the full set table (weight, reps, good reps left, pain), and Skip records a reason and an optional note. Stretch rows are one line each: tap to check off, with Check all per section. Undo puts anything back exactly as it was.
 
 **History:** the days you trained, each exercise's weight over time (tap for a chart and full set history), calories by day and week, and every workout by week, including skipped exercises.
 
