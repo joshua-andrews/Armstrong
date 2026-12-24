@@ -401,6 +401,42 @@ svg { flex: none; }
 .hero.rest .pbar { background: var(--line-2); }
 .hero.rest .pbar i { background: var(--accent); }
 
+.dock .rb { display: none; }
+.dock.riding .rb { display: inline-grid; place-items: center; }
+.dock.riding .tb { display: none; }
+.ride-bar { position: relative; height: 30px; border-radius: 8px; background: var(--panel-2); overflow: hidden; margin: 2px 0 6px; }
+.rs { position: absolute; top: 0; bottom: 0; }
+.rs.easy { background: var(--line-2); }
+.rs.sit { background: var(--blue-soft); }
+.rs.stand { background: var(--accent); }
+.ride-cur { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: var(--ink); }
+.ride-l { position: relative; height: 20px; font-size: 13px; color: var(--muted); }
+.ride-l span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.ride-l span:first-child { transform: none; }
+.ride-l span:last-child { transform: translateX(-100%); }
+.sw { display: inline-block; width: 12px; height: 10px; border-radius: 2px; margin: 0 4px 0 8px; vertical-align: -1px; }
+.sw:first-child { margin-left: 0; }
+.sw.easy { background: var(--line-2); } .sw.sit { background: var(--blue-soft); border: 1px solid var(--blue); } .sw.stand { background: var(--accent); }
+.ride-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.kb-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 14px; font-size: 14px; color: var(--muted); }
+.kb-row .kb { width: 96px; }
+.kc { font-size: 13px; color: var(--muted); margin-left: 6px; white-space: nowrap; }
+.kbars { display: grid; grid-template-columns: repeat(28, minmax(0, 1fr)); gap: 3px; align-items: end; height: 150px; }
+.kbar { height: 100%; display: flex; flex-direction: column-reverse; padding: 0; border-radius: 4px; background: var(--panel-2); overflow: hidden; }
+.kbar i { display: block; width: 100%; flex: none; }
+.kbar[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--ink); }
+.kbar.cur { background: var(--panel-3); }
+.kb-b { background: var(--accent); }
+.kb-o { background: var(--blue); }
+.kweeks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.kweeks > div { display: grid; gap: 4px; }
+.kweeks b { font-weight: 800; font-stretch: 72%; font-size: 24px; line-height: 1; }
+.kw { display: flex; height: 6px; border-radius: 3px; overflow: hidden; background: var(--panel-2); }
+.kw i { display: block; height: 100%; }
+.wf { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 8px 10px; }
+.wf label { display: block; width: 100%; font-size: 13px; font-weight: 600; color: var(--muted); }
+.wf .si { width: 110px; }
+
 /* ── Lifts ── */
 .toolbar { display: grid; gap: 10px; margin-bottom: 14px; }
 @media (min-width: 900px) { .toolbar { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } }
@@ -622,9 +658,11 @@ button.hc:hover { box-shadow: inset 0 0 0 2px var(--muted); }
   <div class="dock-f" id="dockFill"></div>
   <div class="dock-l"><span id="dockMode">Rest</span><b id="dockLabel"></b></div>
   <div class="dock-t" id="dockTime">0:00</div>
-  <button data-act="t-adj" data-d="-15" aria-label="15 seconds less">−15</button>
-  <button data-act="t-adj" data-d="15" aria-label="15 seconds more">+15</button>
-  <button data-act="t-skip">Skip</button>
+  <button class="tb" data-act="t-adj" data-d="-15" aria-label="15 seconds less">−15</button>
+  <button class="tb" data-act="t-adj" data-d="15" aria-label="15 seconds more">+15</button>
+  <button class="tb" data-act="t-skip">Skip</button>
+  <button class="rb" data-act="ride-pause">Pause</button>
+  <button class="rb" data-act="ride-end">End</button>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -891,8 +929,8 @@ const ROUTINE_V16_DAYS = [];
   const PAIN = 'Stop any set if pain passes 3 out of 10.';
 
   // Warm-up and Raine's exercises
-  const warmup = withSquat => [
-    C('v6w1', 'Easy bike', 'Seat high enough that the knee stays slightly bent at the bottom. Easy, no pain.', '5 minutes'),
+  const warmup = (withSquat, withBike = true) => [
+    ...(withBike ? [C('v6w1', 'Easy bike', 'Seat high enough that the knee stays slightly bent at the bottom. Easy, no pain.', '5 minutes')] : []),
     C('v6w2', 'Leg swings', 'LEFT hand on a rack. Front to back, then side to side. Easy, no pain.', '10 each way, per leg'),
     C('v6w3', 'Glute bridge', 'On your back, feet flat. Squeeze your glutes, lift your hips, then lower. Easy, no pain.', '10 reps'),
     ...(withSquat ? [C('v6w4', 'Bodyweight squat', 'Feet shoulder width apart, down as far as is comfortable. Easy, no pain.', '10 reps')] : []),
@@ -904,10 +942,12 @@ const ROUTINE_V16_DAYS = [];
     X('v6r4', 'Raine: backward shoulder rolls', 'Small, slow circles below shoulder height. Rest 15 seconds.', { n: 2, lo: 10, rest: 15 }),
     X('v6r5', 'Raine: one-leg balance', 'Beside a wall, knee slightly bent, hips level, LEFT hand only for support. Rest 20 seconds between legs. Stop if the knee gives way or pain passes 3 out of 10.', { n: 3, sec: 30, side: 'leg', sideRest: 20 }),
   ];
-  const bike = stage => C('v6m9', stage >= 2 ? 'Steady bike' : 'Easy bike',
-    stage >= 2 ? 'Steady pace.' : 'At a pace where you can talk in full sentences.',
-    `${pick(stage, ['25 to 30 minutes', '30 minutes', '30 minutes', '30 to 35 minutes'])}, then 5 minutes of easy pedalling to cool down`);
-  const riding = () => C('v6t3', 'Easy riding', 'At a pace where you can talk in full sentences. No hard intervals.', '30 minutes, then 5 minutes of easy pedalling to cool down');
+  // The daily ride replaces the easy bike after lifting, the steady bike and the easy riding.
+  const RIDE = {
+    id: 'v6ride', name: '30-minute ride', type: 'cardio', rx: '30 minutes, 12 stand-ups',
+    desc: 'Easy for the first 5 minutes. Then every 2 minutes: 1 minute 30 seconds seated at a normal pace, then stand up and add resistance for 30 seconds, firm but controlled so you can still talk. 12 stand-ups in all, the last from 28:30 to 29:00. Finish with 1 minute easy, no resistance.',
+    spec: { n: 1, ride: true, minutes: 30 },
+  };
   const deadBug = (stage, band) => X('v6m8', 'Dead bug', `On your back, arms straight up and never behind your head. Slowly lower one leg while keeping your lower back flat, then switch.${band ? ' With a band.' : ''} Rest 45 seconds.`,
     { n: pick(stage, [2, 3, 3, 3]), lo: pick(stage, [8, 8, 10, 10]), side: 'side', rest: 45 });
   const adductor = (stage, day) => X('v6t1', 'Adductor machine',
@@ -957,7 +997,6 @@ const ROUTINE_V16_DAYS = [];
           X('v6m7', 'Hip abduction machine', `${stage === 3 ? 'Heavier. ' : ''}Pads outside your knees. Push them apart, pause 1 second, return slowly. Stop each set with 2 good reps left. Rest 60 seconds.`,
             { n: 2, lo: pick(stage, [15, 15, 15, 12]), hi: pick(stage, [15, 20, 20, 15]), rest: 60 }, true),
           deadBug(stage, stage === 3),
-          bike(stage),
         ],
       };
     },
@@ -967,7 +1006,6 @@ const ROUTINE_V16_DAYS = [];
         adductor(stage, 'tue'),
         X('v6t2', 'Standing cable knee drive', `${pick(stage, ['Light. ', '', 'Heavier. ', 'Fast. '])}Ankle strap. LEFT hand resting on a support, nothing in the right. Drive the knee up to hip height fast, lower over 2 seconds. Stop each set with 2 to 3 good reps left. Pain at the hip or behind the knee 3 out of 10 or less. Rest 60 seconds.`,
           { n: pick(stage, [2, 3, 3, 3]), lo: pick(stage, [10, 10, 8, 6]), side: 'leg', rest: 60 }, true),
-        riding(),
       ],
     }),
     3: (stage, date) => {
@@ -991,7 +1029,6 @@ const ROUTINE_V16_DAYS = [];
           X('v6d5', 'Seated calf raise', 'Heavy. Pads on your thighs just above the knees. Lower over 2 seconds, pause 2 seconds, push up fast. Stop each set with 2 good reps left. Rest 75 seconds.',
             { n: pick(stage, [2, 3, 4, 4]), lo: pick(stage, [12, 10, 8, 8]), hi: pick(stage, [12, 12, 10, 8]), rest: 75 }, true),
           adductor(stage, 'wed'),
-          bike(stage),
         ],
       };
     },
@@ -1002,7 +1039,6 @@ const ROUTINE_V16_DAYS = [];
         X('v6h2', 'Band knee drive', `${stage === 2 ? 'Stronger band. ' : stage === 3 ? 'Fast. ' : ''}Band on the ankle. Knee up fast, lower over 2 seconds. Stop each set with 2 to 3 good reps left. Rest 45 seconds.`,
           { n: pick(stage, [2, 3, 3, 3]), lo: pick(stage, [10, 10, 8, 6]), side: 'leg', rest: 45 }),
         deadBug(stage, false),
-        riding(),
       ],
     }),
     5: (stage, date) => {
@@ -1023,7 +1059,6 @@ const ROUTINE_V16_DAYS = [];
           ...(stage === 0 ? [] : [X('v6f5', 'Calf push and hold', 'On a calf machine that can’t move. Push for 3 seconds, relax for 3 seconds. Pain 3 out of 10 or less. Rest 60 seconds.',
             { n: pick(stage, [0, 4, 5, 5]), lo: 4, rxText: `${pick(stage, [0, 4, 5, 5])} sets of 4 pushes at ${pick(stage, ['', '70%', '85 to 90%', '90%'])}`, rest: 60 })]),
           deadBug(stage, false),
-          bike(stage),
         ],
       };
     },
@@ -1037,9 +1072,9 @@ const ROUTINE_V16_DAYS = [];
     return { ...ex, spec: s, rx: rxOf(s) };
   };
   const phaseOf = date => V16_PHASES.find(p => date >= p.start && date <= p.end);
-  const homeDay = () => ({ label: 'Home: Raine’s exercises', badge: 'day-stretch', rest: true, notes: ['At home: Raine’s five exercises.'], blocks: [['raine', 'Raine’s exercises', 'leaf', RAINE]] });
-  const dayOff = () => ({ label: 'Day off', badge: 'day-rest', rest: true, notes: ['Day off: Raine’s first four exercises and an easy walk.'],
-    blocks: [['raine', 'Raine’s exercises', 'leaf', RAINE.slice(0, 4)], ['walk', 'Walk', 'heart', [C('v6x1', 'Easy walk', 'Easy pace.', '5 minutes')]]] });
+  const homeDay = () => ({ label: 'Home: ride and Raine’s exercises', badge: 'day-stretch', rest: true, notes: ['The 30-minute ride, then Raine’s five exercises.'], blocks: [['ride', 'Daily ride', 'heart', [RIDE]], ['raine', 'Raine’s exercises', 'leaf', RAINE]] });
+  const dayOff = () => ({ label: 'Day off', badge: 'day-rest', rest: true, notes: ['Day off: the 30-minute ride, Raine’s first four exercises and an easy walk.'],
+    blocks: [['ride', 'Daily ride', 'heart', [RIDE]], ['raine', 'Raine’s exercises', 'leaf', RAINE.slice(0, 4)], ['walk', 'Walk', 'heart', [C('v6x1', 'Easy walk', 'Easy pace.', '5 minutes')]]] });
 
   const add = (date, phase, d) => {
     const key = `v16-${date}`;
@@ -1062,7 +1097,7 @@ const ROUTINE_V16_DAYS = [];
       // The first gym day uses week 1's Monday session.
       const m = T[1](0, date);
       add(date, ph, { label: m.label, badge: 'day-full', notes: m.notes,
-        blocks: [['warm', 'Warm-up', 'flame', warmup(true)], ['raine', 'Raine’s exercises', 'leaf', RAINE], ['main', 'Main session', 'dumbbell', m.main]] });
+        blocks: [['warm', 'Warm-up', 'flame', warmup(true)], ['raine', 'Raine’s exercises', 'leaf', RAINE], ['main', 'Main session', 'dumbbell', m.main], ['ride', 'Daily ride', 'heart', [RIDE]]] });
       continue;
     }
     if (ph.key === 'start' || (ph.key === 'gap' && date <= '2027-02-19')) { add(date, ph, dow === 6 && ph.key === 'start' ? homeDay() : dayOff()); continue; }
@@ -1076,10 +1111,17 @@ const ROUTINE_V16_DAYS = [];
     if (ph.key === 'e2') notes.unshift('Easy week: use block 2 weights and do half the sets.');
     add(date, ph, {
       label: t.label, badge: 'day-full', notes,
-      blocks: [
-        ['warm', 'Warm-up', 'flame', warmup(!t.noSquat)],
+      // Lifting days (Monday, Wednesday, Friday) end with the ride; other days start with it, then Raine's.
+      blocks: t.noSquat ? [
+        ['ride', 'Daily ride', 'heart', [RIDE]],
+        ['raine', 'Raine’s exercises', 'leaf', t.raine5 ? RAINE : RAINE.slice(0, 4)],
+        ['warm', 'Warm-up', 'flame', warmup(false, false)],
+        ['main', 'Main session', 'dumbbell', isEasy ? t.main.map(easy) : t.main],
+      ] : [
+        ['warm', 'Warm-up', 'flame', warmup(true)],
         ['raine', 'Raine’s exercises', 'leaf', t.raine5 ? RAINE : RAINE.slice(0, 4)],
         ['main', 'Main session', 'dumbbell', isEasy ? t.main.map(easy) : t.main],
+        ['ride', 'Daily ride', 'heart', [RIDE]],
       ],
     });
   }
@@ -1149,6 +1191,36 @@ function loadLocal() {
 
 function saveLocal() {
   try { localStorage.setItem(LOCAL_KEY, JSON.stringify(real())); } catch (e) {}
+}
+
+// Body weight for calorie estimates. Saved in this browser and, when signed in, with your own workout data.
+const PROFILE_KEY = 'armstrong_profile_v1';
+let profile = { bodyLb: '', updatedAt: 0 };
+let realProfile = null;
+try { Object.assign(profile, JSON.parse(localStorage.getItem(PROFILE_KEY)) || {}); } catch (e) {}
+const bodyKg = () => { const lb = num(profile.bodyLb); return lb && lb >= 60 && lb <= 700 ? lb * 0.45359237 : null; };
+function pushProfile() {
+  if (!dbRef || demo) return;
+  const p = demo ? realProfile : profile;
+  dbRef.doc(`${dbPath}/profile`).set({ bodyLb: String(p.bodyLb || ''), updatedAt: p.updatedAt || 0 }).catch(() => setSync('error'));
+}
+function saveProfile(changes) {
+  profile = { ...profile, ...changes, updatedAt: Date.now() };
+  dataVer++;
+  if (demo) return;
+  try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (e) {}
+  pushProfile();
+}
+function mergeProfile(remote, fromServer) {
+  const mine = demo ? realProfile : profile;
+  if (remote && (remote.updatedAt || 0) > (mine.updatedAt || 0)) {
+    const next = { bodyLb: String(remote.bodyLb || ''), updatedAt: remote.updatedAt };
+    if (demo) realProfile = next; else profile = next;
+    try { localStorage.setItem(PROFILE_KEY, JSON.stringify(next)); } catch (e) {}
+    return true;
+  }
+  if (fromServer && mine.updatedAt && (!remote || (mine.updatedAt || 0) > (remote.updatedAt || 0))) pushProfile();
+  return false;
 }
 
 function getDay(date) {
@@ -1271,7 +1343,10 @@ async function connectDb() {
     dbRef = db;
     db.collection(dbPath).onSnapshot(snap => {
       clearTimeout(timer);
+      const pd = (snap.docs || []).find(d => d.id === 'profile');
+      const profChanged = mergeProfile(pd ? pd.data() : null, !snap.metadata?.fromCache);
       mergeRemote(snap.docs || [], !snap.metadata?.fromCache);
+      if (profChanged && !demo) { dataVer++; render(); }
     }, () => {
       clearTimeout(timer);
       setSync('error');
@@ -1380,6 +1455,7 @@ function specOf(ex) {
 function exKind(ex) {
   if (ex.hasWeight) return 'load';
   const p = specOf(ex);
+  if (p.ride) return 'ride';
   if (p.sec && p.log) return 'loghold';
   if (p.sec) return 'hold';
   if (p.n > 1) return 'sets';
@@ -1395,6 +1471,7 @@ function estimate(dow) {
     const p = specOf(ex);
     if (k === 'load') { sets += p.n || 3; min += (p.n || 3) * 2.75; }
     else if (k === 'sets') { min += p.n * 1.25; }
+    else if (k === 'ride') { min += 30; }
     else if (k === 'hold' || k === 'loghold') { min += (p.n || 1) * ((p.sec || 30) / 60 * 2 + 0.5); }
     else min += p.min || 1.5;
   });
@@ -1430,7 +1507,7 @@ function workSets(e) {
 }
 function exProgress(date, ex) {
   if (specOf(ex).optional) return { total: 0, done: 0 };
-  if (exKind(ex) === 'check') return { total: 1, done: entryOf(date, ex.id)?.done ? 1 : 0 };
+  if (exKind(ex) === 'check' || exKind(ex) === 'ride') return { total: 1, done: entryOf(date, ex.id)?.done ? 1 : 0 };
   const sets = trainSets(date, ex);
   return { total: sets.length, done: sets.filter(s => s.done).length };
 }
@@ -1652,6 +1729,8 @@ function enterDemo() {
   if (demo) return;
   realDays = days;
   days = makeDemo();
+  realProfile = profile;
+  profile = { bodyLb: '180', updatedAt: 1 };
   demo = true;
   dataVer++;
   trainDate = null;
@@ -1662,6 +1741,8 @@ function exitDemo() {
   if (!demo) return;
   days = realDays;
   realDays = null;
+  profile = realProfile || profile;
+  realProfile = null;
   demo = false;
   dataVer++;
   trainDate = null;
@@ -1906,6 +1987,7 @@ function viewOverview() {
   return demoBar() + `<div class="ov">
     <div class="s7">${heroCard()}</div>
     <div class="s5">${weekCard()}</div>
+    ${Object.keys(ix.sess).length ? `<div class="s12">${calorieCard()}</div>` : ''}
     ${hasLoad ? `<div class="s12">${strengthCard()}</div>
       <div class="s7">${loadCardOv()}</div>
       <div class="s5">${balanceCard()}</div>
@@ -2126,7 +2208,7 @@ function sessHead(date) {
       <div class="st"><div class="v" ${started && !finished && !locked && date === dateKey ? 'data-elapsed' : ''}>${elapsed}</div><div class="l">Duration</div></div>
       <div class="st"><div class="v">${prog.done}<span class="muted" style="font-size:.6em">/${prog.total}</span></div><div class="l">Sets done</div></div>
       <div class="st"><div class="v">${fmtK(s?.vol || 0)}</div><div class="l">lbs moved</div></div>
-      <div class="st"><div class="v">${s?.prs.length || 0}</div><div class="l">Records</div></div>
+      <div class="st"><div class="v">${(() => { const k = dayKcal(date); return k ? `${k.bikeOwn ? '' : '≈'}${fmtInt(k.total)}` : '–'; })()}</div><div class="l">${bodyKg() ? 'kcal' : '<a class="lnk" href="#prefs">Add weight</a>'}</div></div>
     </div>
     <div class="pbar" aria-hidden="true"><i style="width:${prog.total ? Math.round((prog.done / prog.total) * 100) : 0}%"></i></div>
     ${notesHtml(P)}
@@ -2163,6 +2245,7 @@ function renderBlock(date, b, locked, next) {
   b.ex.forEach(ex => {
     if (exKind(ex) === 'load') { flush(); html += loadCard(date, ex, locked, ex.id === next); }
     else if (exKind(ex) === 'loghold') { flush(); html += holdCard(date, ex, locked); }
+    else if (exKind(ex) === 'ride') { flush(); html += rideCard(date, ex, locked); }
     else list.push(lightRow(date, ex, locked));
   });
   flush();
@@ -2241,7 +2324,7 @@ function loadCard(date, ex, locked, isNext) {
       <div class="xf">
         ${locked ? '' : `<button class="btn btn-ghost" data-act="add-set" data-id="${ex.id}">${icon('plus', 16)} Set</button>${sets.length > 1 ? `<button class="btn btn-ghost" data-act="rm-set" data-id="${ex.id}">${icon('minus', 16)} Set</button>` : ''}`}
         <a class="btn btn-ghost" href="#lift-${slug}">History ${icon('right', 15)}</a>
-        <span class="xs">${vol ? `${fmtInt(vol)} lbs` : ''}${bestE ? ` · e1RM ${fmtInt(bestE)}` : ''}</span>
+        <span class="xs">${vol ? `${fmtInt(vol)} lbs` : ''}${bestE ? ` · e1RM ${fmtInt(bestE)}` : ''}${(() => { const c = exKcal(date, ex, { sets }); return c ? ` · ≈ ${fmtInt(c.kcal)} kcal` : ''; })()}</span>
       </div>
     </div>`;
   }
@@ -2276,6 +2359,7 @@ function holdCard(date, ex, locked) {
   const used = sets.filter(s => s.done && num(s.w) != null).map(s => num(s.w));
   let meta = `<span class="tag">Timed hold</span><span>${esc(ex.rx)}</span>`;
   meta += complete && used.length ? `<span>${fmtNum(Math.max(...used))} lb</span>` : `<span>Starts at ${esc(holdWeight(date, ex, sets, 0) || '–')} lb</span>`;
+  { const c = exKcal(date, ex, { sets }); if (c) meta += `<span>≈ ${fmtInt(c.kcal)} kcal</span>`; }
   const painIn = (s, i, f, label) => `<input class="si ${num(s[f]) > 3 ? 'hurt' : ''}" type="text" inputmode="numeric" autocomplete="off" data-id="${ex.id}" data-i="${i}" data-f="${f}" value="${esc(s[f])}" placeholder="–" aria-label="Hold ${i + 1} ${label}, 0 to 10" ${dis}>`;
   let body = '';
   if (open) {
@@ -2333,7 +2417,7 @@ function lightRow(date, ex, locked) {
     const d = !!entryOf(date, ex.id)?.done;
     return `<div class="lr ${d ? 'ok' : ''}" id="x-${ex.id}">
       <button class="tick" data-act="check" data-id="${ex.id}" aria-pressed="${d}" aria-label="${esc(ex.name)} done" ${dis}><span class="o">${icon('check', 15, 3)}</span></button>
-      <div class="lr-t"><b>${esc(ex.name)}</b><span class="rx">${esc(ex.rx)}</span>${p.optional ? ' <span class="badge b">Optional</span>' : ''}${ex.desc ? `<p>${esc(ex.desc)}</p>` : ''}</div>
+      <div class="lr-t"><b>${esc(ex.name)}</b><span class="rx">${esc(ex.rx)}</span>${d ? kcalTag(date, ex, { done: true }) : ''}${ex.desc ? `<p>${esc(ex.desc)}</p>` : ''}</div>
     </div>`;
   }
   const sets = trainSets(date, ex);
@@ -2350,7 +2434,7 @@ function lightRow(date, ex, locked) {
   const hold = k === 'hold' && !all && !locked ? `<button class="cs go" data-act="hold" data-id="${ex.id}" data-sec="${p.sec}">${icon('play', 14)} ${p.sec} seconds${p.perSide ? ', each side' : ''}</button>` : '';
   return `<div class="lr ${all ? 'ok' : done ? 'part' : ''}" id="x-${ex.id}">
     <button class="tick" data-act="all" data-id="${ex.id}" aria-pressed="${all}" aria-label="${esc(ex.name)}: all ${sets.length} sets done" ${dis}><span class="o">${icon('check', 15, 3)}</span></button>
-    <div class="lr-t"><b>${esc(ex.name)}</b><span class="rx">${esc(ex.rx)}</span>${p.optional ? ' <span class="badge b">Optional</span>' : ''}${ex.desc ? `<p>${esc(ex.desc)}</p>` : ''}</div>
+    <div class="lr-t"><b>${esc(ex.name)}</b><span class="rx">${esc(ex.rx)}</span>${p.optional ? ' <span class="badge b">Optional</span>' : ''}${done ? kcalTag(date, ex, { sets }) : ''}${ex.desc ? `<p>${esc(ex.desc)}</p>` : ''}</div>
     <div class="cs-row">${chips}${hold}</div>
   </div>`;
 }
@@ -2478,6 +2562,8 @@ function finishSession() {
   const rec = getDay(date);
   const session = { plan: planKey(date), ...(rec.session || {}) };
   if (date === dateKey && session.startedAt) session.finishedAt = Date.now();
+  const kcal = dayKcal(date, true);
+  if (kcal) session.kcal = kcal; else delete session.kcal;
   putDay(date, { locked: true, session });
   if (timer.mode === 'Rest') stopTimer();
   render();
@@ -2501,6 +2587,7 @@ function showSummary(date) {
       <div><span class="v">${s.loadSets}</span><span class="l">Working sets</span></div>
       <div><span class="v">${fmtInt(s.vol)}</span><span class="l">lbs moved${prev ? ` · ${pctDelta(s.vol, prev.vol, ` vs ${fmtShort(prevDate)}`)}` : ''}</span></div>
       <div><span class="v">${prs.length}</span><span class="l">New records</span></div>
+      ${(() => { const k = dayKcal(date); return k ? `<div><span class="v">${k.bikeOwn ? '' : '≈'}${fmtInt(k.total)}</span><span class="l">kcal, estimate</span></div><div><span class="v">${fmtInt(k.bike)}</span><span class="l">from the bike${k.bikeOwn ? ' (bike’s number)' : ''} · ${fmtInt(k.other)} from the rest</span></div>` : '<div style="grid-column:1/-1"><span class="l">Add your body weight in Settings to see calories.</span></div>'; })()}
     </div>
     ${prs.length ? `<ul class="sum-prs">${prs.map(p => `<li><span><b>${esc(LIFTS[p.slug].name)}</b> · ${setTxt(p.top)}</span><span>${fmtInt(p.prev)} → <b>${fmtInt(p.e1)}</b> lbs</span></li>`).join('')}</ul>` : ''}
     <button class="btn btn-primary block" data-act="sum-close">Done</button>`;
@@ -2511,6 +2598,7 @@ function showSummary(date) {
 // ── Timer dock ──
 const timer = { mode: null, end: 0, total: 0, onDone: null, tick: null };
 function startTimer(mode, secs, label, onDone, doneMsg) {
+  if (ride.on) { if (mode !== 'Rest') toast('The ride timer is running. Pause or end it first.'); return; }
   timer.mode = mode;
   timer.doneMsg = doneMsg || null;
   timer.total = secs;
@@ -2541,7 +2629,246 @@ function stopTimer() {
   timer.mode = null;
   clearInterval(timer.tick);
   timer.tick = null;
-  document.getElementById('dock').hidden = true;
+  if (!ride.on) document.getElementById('dock').hidden = true;
+}
+
+
+// ═══════════════════════ DAILY RIDE ═══════════════════════
+// 30 minutes: 5 easy, then every 2 minutes 1:30 seated and 0:30 standing (12 stand-ups, the last at 28:30),
+// then 1 minute easy.
+const RIDE_LEN = 1800;
+const RIDE_SEGS = (() => {
+  const s = [{ from: 0, to: 300, kind: 'easy', label: 'Easy pedalling to warm up' }];
+  for (let t = 300; t < 1740; t += 120) {
+    s.push({ from: t, to: t + 90, kind: 'sit', label: 'Seated, normal riding' });
+    s.push({ from: t + 90, to: t + 120, kind: 'stand', label: 'Stand up, more resistance' });
+  }
+  s.push({ from: 1740, to: RIDE_LEN, kind: 'easy', label: 'Easy, no resistance' });
+  return s;
+})();
+const ride = { on: false, date: null, id: null, start: 0, pausedAt: 0, paused: 0, seg: -1, ac: null, tick: null };
+const rideElapsed = () => Math.max(0, ((ride.pausedAt || Date.now()) - ride.start - ride.paused) / 1000);
+function beep(n) {
+  const ac = ride.ac;
+  if (!ac) return;
+  try {
+    for (let k = 0; k < n; k++) {
+      const o = ac.createOscillator();
+      const g = ac.createGain();
+      o.frequency.value = 880;
+      o.connect(g);
+      g.connect(ac.destination);
+      const t0 = ac.currentTime + k * 0.28;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.35, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.2);
+      o.start(t0);
+      o.stop(t0 + 0.22);
+    }
+  } catch (e) {}
+}
+function startRide(date, id) {
+  if (timer.mode) stopTimer();
+  Object.assign(ride, { on: true, date, id, start: Date.now(), pausedAt: 0, paused: 0, seg: -1 });
+  try { ride.ac = ride.ac || new (window.AudioContext || window.webkitAudioContext)(); ride.ac.resume?.(); } catch (e) { ride.ac = null; }
+  const dock = document.getElementById('dock');
+  dock.hidden = false;
+  dock.classList.add('riding');
+  if (!ride.tick) ride.tick = setInterval(rideTick, 250);
+  rideTick();
+  render();
+}
+function rideTick() {
+  if (!ride.on) return;
+  const t = rideElapsed();
+  if (t >= RIDE_LEN) { finishRide(true); return; }
+  const i = RIDE_SEGS.findIndex(s => t >= s.from && t < s.to);
+  const s = RIDE_SEGS[i];
+  if (i !== ride.seg) {
+    if (ride.seg !== -1) {
+      try { navigator.vibrate?.(s.kind === 'stand' ? [250, 120, 250] : [250]); } catch (e) {}
+      beep(s.kind === 'stand' ? 2 : 1);
+      toast(s.kind === 'stand' ? 'Stand up and add resistance: 30 seconds, firm but controlled.' : s.kind === 'sit' ? 'Sit down and ease the resistance.' : 'Easy pedalling, no resistance, to finish.');
+    }
+    ride.seg = i;
+  }
+  const standNo = RIDE_SEGS.slice(0, i + 1).filter(x => x.kind === 'stand').length;
+  document.getElementById('dockMode').textContent = `Ride · ${clock(t)} of 30:00${ride.pausedAt ? ' · paused' : ''}`;
+  document.getElementById('dockLabel').textContent = s.kind === 'easy' ? s.label : `${s.label} · ${s.kind === 'stand' ? `stand-up ${standNo} of 12` : `next stand-up: ${standNo + 1} of 12`}`;
+  document.getElementById('dockTime').textContent = clock(Math.ceil(s.to - t));
+  document.getElementById('dockFill').style.width = `${(t / RIDE_LEN) * 100}%`;
+  const pb = document.querySelector('[data-act="ride-pause"]');
+  if (pb) pb.textContent = ride.pausedAt ? 'Resume' : 'Pause';
+  const cur = document.getElementById('rideCursor');
+  if (cur) cur.style.left = `${(t / RIDE_LEN) * 100}%`;
+}
+function pauseRide() {
+  if (!ride.on) return;
+  if (ride.pausedAt) { ride.paused += Date.now() - ride.pausedAt; ride.pausedAt = 0; } else ride.pausedAt = Date.now();
+  rideTick();
+}
+function finishRide(complete) {
+  clearInterval(ride.tick);
+  ride.tick = null;
+  const { date, id } = ride;
+  ride.on = false;
+  const dock = document.getElementById('dock');
+  dock.classList.remove('riding');
+  dock.hidden = !timer.mode;
+  if (complete && date && !days[date]?.locked) {
+    writeEntry(date, id, { ...(entryOf(date, id) || {}), done: true });
+    try { navigator.vibrate?.([300, 120, 300, 120, 300]); } catch (e) {}
+    beep(3);
+    toast('Ride done: 30 minutes.');
+  }
+  render();
+}
+function rideCard(date, ex, locked) {
+  const e = entryOf(date, ex.id) || {};
+  const done = !!e.done;
+  const open = openCards.has(ex.id) || (!done && !closedCards.has(ex.id));
+  const running = ride.on && ride.date === date && ride.id === ex.id;
+  const kc = exKcal(date, ex, { ...e, done: true });
+  const kcTxt = num(e.kcalBike) > 0 ? `${fmtInt(num(e.kcalBike))} kcal from the bike` : kc ? `≈ ${fmtInt(kc.kcal)} kcal, estimate` : '';
+  const dis = locked ? 'disabled' : '';
+  const bar = RIDE_SEGS.map(s => `<i class="rs ${s.kind}" style="left:${(s.from / RIDE_LEN) * 100}%;width:${((s.to - s.from) / RIDE_LEN) * 100}%"></i>`).join('');
+  let body = '';
+  if (open) {
+    body = `<div class="xb" id="xb-${ex.id}">
+      <p class="cue">${esc(ex.desc)}</p>
+      <div class="ride-bar" aria-hidden="true">${bar}${running ? `<b class="ride-cur" id="rideCursor" style="left:${(rideElapsed() / RIDE_LEN) * 100}%"></b>` : ''}</div>
+      <div class="ride-l" aria-hidden="true"><span style="left:0">0:00</span><span style="left:16.667%">5:00</span><span style="left:50%">15:00</span><span style="left:100%">30:00</span></div>
+      <p class="set-legend"><span class="sw easy"></span>Easy <span class="sw sit"></span>Seated <span class="sw stand"></span>Stand up, more resistance (firm but controlled, you can still talk)</p>
+      <div class="ride-acts">
+        ${locked ? '' : running
+          ? `<button class="btn btn-sec" data-act="ride-pause">${ride.pausedAt ? 'Resume' : 'Pause'}</button><button class="btn btn-ghost" data-act="ride-end">End ride</button>`
+          : done ? '' : `<button class="btn btn-primary" data-act="ride-start" data-id="${ex.id}">${icon('play', 16)} Start ride timer</button>`}
+        <button class="btn btn-sec" data-act="check" data-id="${ex.id}" aria-pressed="${done}" ${dis}>${icon('check', 16, 2.6)} ${done ? 'Ride done' : 'Mark ride done'}</button>
+      </div>
+      <div class="kb-row"><label for="kb-${ex.id}">Bike’s calorie number, if it shows one</label>
+        <input class="si kb" id="kb-${ex.id}" type="text" inputmode="numeric" autocomplete="off" data-id="${ex.id}" value="${esc(e.kcalBike || '')}" placeholder="kcal" ${dis}>
+        <span class="kc">${esc(kcTxt)}</span></div>
+      <p class="set-legend">The timer beeps and buzzes at each stand-up and sit-down. Keep the screen on so it keeps time.</p>
+    </div>`;
+  }
+  return `<article class="xc ${done ? 'done' : ''}" id="x-${ex.id}">
+    <button class="xh" data-act="card" data-id="${ex.id}" aria-expanded="${open}" aria-controls="xb-${ex.id}">
+      <span class="xh-t"><span class="nm">${esc(ex.name)}</span><span class="xm"><span class="tag">Every day</span><span>${esc(ex.rx)}</span>${kcTxt ? `<span>${esc(kcTxt)}</span>` : ''}</span></span>
+      <span class="xp">${done ? icon('check', 16, 3) : running ? clock(rideElapsed()) : '0/1'}</span>
+      <span class="chev">${icon('chev', 18)}</span>
+    </button>${body}
+  </article>`;
+}
+
+// ═══════════════════════ CALORIES ═══════════════════════
+// Estimate: (MET − 1) × 3.5 × body weight in kg ÷ 200 × minutes, which counts only what the exercise burns on
+// top of resting. MET values from the 2024 Adult Compendium of Physical Activities:
+// 01210 stationary bike, very light to light, 3.5 · 01218 stationary bike, 70–80 W, 5.8 · 01228 stationary bike,
+// 126–150 W, 8.0 · 02054 resistance training, multiple exercises, 3.5 · 02024 calisthenics, light, 2.8 ·
+// 02056 body weight exercises, general, 3.0 · 02101 stretching, mild, 2.3 · 17152 walking, 2.0–2.4 mph, 2.8.
+const MET = { easyBike: 3.5, seatBike: 5.8, standBike: 8.0, hiitBike: 8.8, lift: 3.5, hold: 2.8, body: 3.0, stretch: 2.3, walk: 2.8 };
+const isBikeEx = ex => !!specOf(ex).ride || /bike|riding|cycling/i.test(ex.name);
+function metFor(ex, k) {
+  if (/hiit/i.test(ex.name)) return MET.hiitBike;
+  if (/bike|riding|cycling/i.test(ex.name)) return MET.easyBike;
+  if (/walk/i.test(ex.name)) return MET.walk;
+  if (k === 'load') return MET.lift;
+  if (k === 'hold' || k === 'loghold') return /stretch/i.test(ex.name) ? MET.stretch : MET.hold;
+  if (/^raine:|stretch|rotation|roll|tuck|squeeze|balance/i.test(ex.name)) return MET.stretch;
+  return MET.body;
+}
+const netKcal = (met, min, kg) => Math.max(0, met - 1) * 3.5 * kg / 200 * min;
+function rideKcal(kg) {
+  return RIDE_SEGS.reduce((a, s) => a + netKcal(s.kind === 'stand' ? MET.standBike : s.kind === 'sit' ? MET.seatBike : MET.easyBike, (s.to - s.from) / 60, kg), 0);
+}
+function rxMinutes(rx) {
+  const m = String(rx).match(/(\d+)(?:\s*to\s*\d+)?\s*min/i);
+  return m ? +m[1] : 1;
+}
+// Calories for one exercise's completed work on a date, or null.
+function exKcal(date, ex, e, kgIn) {
+  const kg = kgIn || bodyKg();
+  if (!kg || !e) return null;
+  const k = exKind(ex);
+  const p = specOf(ex);
+  if (k === 'ride') {
+    if (!e.done) return null;
+    if (num(e.kcalBike) > 0) return { kcal: num(e.kcalBike), bike: true, own: true };
+    return { kcal: rideKcal(kg), bike: true };
+  }
+  if (k === 'check') return e.done ? { kcal: netKcal(metFor(ex, k), rxMinutes(ex.rx), kg), bike: isBikeEx(ex) } : null;
+  let sets = Array.isArray(e.sets) && e.sets.length ? e.sets : e.weight ? [{ w: e.weight, r: e.reps, done: true }] : e.done ? Array.from({ length: p.n || 1 }, () => ({ done: true })) : [];
+  sets = sets.filter(s => s && s.done);
+  if (!sets.length) return null;
+  const sides = p.perSide ? 2 : 1;
+  let sec = 0;
+  sets.forEach((s, i) => {
+    if (k === 'load') sec += Math.max(20, (num(s.r) || p.lo || 8) * 4) * sides;
+    else if (k === 'hold' || k === 'loghold') sec += (p.sec || 30) * sides + (p.perSide && p.sideRest ? p.sideRest : 0);
+    else sec += Math.max(20, (p.lo || 10) * 3) * sides;
+    if (i) sec += p.rest || (k === 'load' ? prefs.rest : k === 'hold' || k === 'loghold' ? 20 : 30);
+  });
+  return { kcal: netKcal(metFor(ex, k), sec / 60, kg), bike: false };
+}
+// A day's calories: saved with the session when it was finished, otherwise worked out from what's logged.
+function dayKcal(date, live) {
+  const rec = days[date];
+  if (!rec) return null;
+  if (!live && rec.locked && rec.session?.kcal && Number.isFinite(rec.session.kcal.total)) return rec.session.kcal;
+  const kg = bodyKg();
+  if (!kg) return null;
+  const plan = planExercises(planKey(date));
+  const ids = new Set([...plan.map(x => x.id), ...Object.keys(rec.state || {})]);
+  let bike = 0;
+  let other = 0;
+  let own = false;
+  ids.forEach(id => {
+    const e = rec.state?.[id];
+    const ex = plan.find(x => x.id === id) || EX_BY_ID[id];
+    if (!e || !ex) return;
+    const c = exKcal(date, ex, e, kg);
+    if (!c) return;
+    if (c.bike) { bike += c.kcal; if (c.own) own = true; } else other += c.kcal;
+  });
+  return { total: Math.round(bike + other), bike: Math.round(bike), other: Math.round(other), bikeOwn: own, bodyLb: num(profile.bodyLb) };
+}
+const kcalTag = (date, ex, e) => {
+  const c = exKcal(date, ex, e);
+  return c ? `<span class="kc">${c.own ? '' : '≈ '}${fmtInt(c.kcal)} kcal</span>` : '';
+};
+function weightForm() {
+  return `<div class="wf"><label for="bodyLb">Body weight (lbs)</label>
+    <input class="si" id="bodyLb" type="text" inputmode="decimal" autocomplete="off" value="${esc(profile.bodyLb || '')}" placeholder="lbs">
+    <button class="btn btn-primary" data-act="save-weight">Save</button></div>`;
+}
+let kcalPick = null;
+function calorieCard() {
+  const head = `<div class="ch"><div><h2>Calories burned</h2><span class="sub">Estimate, on top of resting · bike and everything else</span></div><a class="lnk" href="#prefs">How it’s worked out ${icon('right', 16)}</a></div>`;
+  if (!bodyKg()) {
+    return `<section class="card">${head}<div class="cb"><p class="small muted" style="margin-bottom:10px">Calories need your body weight. It’s saved with your own workout data, not in the app’s code.</p>${weightForm()}</div></section>`;
+  }
+  const list = Array.from({ length: 28 }, (_, i) => addDays(dateKey, i - 27)).map(d => ({ d, k: dayKcal(d) || { total: 0, bike: 0, other: 0 } }));
+  const max = Math.max(...list.map(v => v.k.total), 1);
+  const pick = list.find(v => v.d === kcalPick) || (list[27].k.total ? list[27] : [...list].reverse().find(v => v.k.total) || list[27]);
+  const bars = list.map(v => `<button class="kbar ${v.d === dateKey ? 'cur' : ''}" data-act="kday" data-d="${v.d}" aria-pressed="${v === pick}" aria-label="${fmtMid(v.d)}: ${fmtInt(v.k.total)} calories, bike ${fmtInt(v.k.bike)}, everything else ${fmtInt(v.k.other)}">
+      <i class="kb-b" style="height:${(v.k.bike / max) * 100}%"></i><i class="kb-o" style="height:${(v.k.other / max) * 100}%"></i></button>`).join('');
+  const mon = mondayOf(dateKey);
+  const weeks = [-21, -14, -7, 0].map(off => {
+    const m = addDays(mon, off);
+    let bike = 0;
+    let other = 0;
+    for (let i = 0; i < 7; i++) { const k = dayKcal(addDays(m, i)); if (k) { bike += k.bike; other += k.other; } }
+    return { m, bike, other, total: bike + other, cur: off === 0 };
+  });
+  const wmax = Math.max(...weeks.map(w => w.total), 1);
+  return `<section class="card">${head}<div class="cb">
+    <p class="readout" id="kcalReadout"><b>${fmtInt(pick.k.total)}</b>kcal · ${fmtMid(pick.d)} · bike ${fmtInt(pick.k.bike)}${pick.k.bikeOwn ? ' (bike’s number)' : ''} · everything else ${fmtInt(pick.k.other)}</p>
+    <div class="kbars" role="group" aria-label="Calories per day, last 4 weeks">${bars}</div>
+    <div class="vlabels"><span>${fmtShort(list[0].d)}</span><span>${fmtShort(list[14].d)}</span><span>Today</span></div>
+    <div class="legend"><span><i></i>Bike</span><span><i style="background:var(--blue)"></i>Everything else</span></div>
+    <div class="kweeks">${weeks.map(w => `<div><span class="small muted">${w.cur ? 'This week' : `Week of ${fmtShort(w.m)}`}</span><b class="num">${fmtInt(w.total)}</b>
+      <span class="kw"><i class="kb-b" style="width:${(w.bike / wmax) * 100}%"></i><i class="kb-o" style="width:${(w.other / wmax) * 100}%"></i></span></div>`).join('')}</div>
+  </div></section>`;
 }
 
 // ═══════════════════════ LIFTS ═══════════════════════
@@ -2778,6 +3105,7 @@ function sessionRow(date) {
       if (!hs.length) return '';
       return `<div class="sx"><b>${esc(ex.name)}</b><span class="setchips">${hs.map(x => `<span>${x.w ? `${esc(x.w)} lb` : 'Hold'}${x.painR ? ` · right pain ${esc(x.painR)}` : ''}${x.painL ? ` · left pain ${esc(x.painL)}` : ''}${x.pain ? ` · pain ${esc(x.pain)}` : ''}</span>`).join('')}</span></div>`;
     }
+    if (exKind(ex) === 'ride') return e.done ? `<div class="sx"><b>${esc(ex.name)}</b><span class="muted">30 minutes${num(e.kcalBike) > 0 ? ` · bike’s number: ${fmtInt(num(e.kcalBike))} kcal` : ''}</span></div>` : '';
     const n = Array.isArray(e.sets) && e.sets.length ? e.sets.filter(x => x.done).length : (e.done ? 1 : 0);
     if (!n) return '';
     return `<div class="sx"><b>${esc(ex.name)}</b><span class="muted">${Array.isArray(e.sets) && e.sets.length > 1 ? `${n} of ${e.sets.length} sets` : 'Done'}</span></div>`;
@@ -2785,7 +3113,7 @@ function sessionRow(date) {
   const dur = s.startedAt && s.finishedAt && s.finishedAt > s.startedAt ? fmtDur(s.finishedAt - s.startedAt) : null;
   return `<details class="card ses" id="ses-${date}" ${openSession === date ? 'open' : ''}>
     <summary><span class="dbox"><b>${toDate(date).getDate()}</b><span>${DAY_ABBR[toDate(date).getDay()]}</span></span>
-      <span class="t"><b>${esc(planLabel(dow))}</b><span class="smeta">${s.vol ? `<span>${fmtInt(s.vol)} lbs</span>` : ''}${s.loadSets ? `<span>${s.loadSets} working sets</span>` : ''}${s.other ? `<span>${s.other} mobility &amp; rehab</span>` : ''}${dur ? `<span>${dur}</span>` : ''}${s.locked ? '' : '<span>not finished</span>'}</span></span>
+      <span class="t"><b>${esc(planLabel(dow))}</b><span class="smeta">${s.vol ? `<span>${fmtInt(s.vol)} lbs</span>` : ''}${s.loadSets ? `<span>${s.loadSets} working sets</span>` : ''}${s.other ? `<span>${s.other} mobility &amp; rehab</span>` : ''}${dur ? `<span>${dur}</span>` : ''}${(() => { const k = dayKcal(date); return k ? `<span>${k.bikeOwn ? '' : '≈ '}${fmtInt(k.total)} kcal</span>` : ''; })()}${s.locked ? '' : '<span>not finished</span>'}</span></span>
       <span style="display:flex;align-items:center;gap:8px">${s.prs.length ? `<span class="badge">${icon('trophy', 13)} ${s.prs.length}</span>` : ''}<span class="chev">${icon('chev', 18)}</span></span>
     </summary>
     <div class="ses-b">${rows || '<p class="muted">Nothing logged.</p>'}
@@ -2814,7 +3142,7 @@ function programDetail(key) {
         const k = exKind(ex);
         const sp = specOf(ex);
         const sg = k === 'load' ? suggest(LIFT_OF_ID[ex.id], ex, addDays(dateKey, 1)) : null;
-        const kind = k === 'load' ? `${LIFTS[LIFT_OF_ID[ex.id]].group} · weight logged` : { sets: 'Tick off each set', hold: 'Timed hold', loghold: 'Timed hold · weight and pain logged', check: 'Tick off' }[k];
+        const kind = k === 'load' ? `${LIFTS[LIFT_OF_ID[ex.id]].group} · weight logged` : { sets: 'Tick off each set', hold: 'Timed hold', loghold: 'Timed hold · weight and pain logged', ride: 'Every day · ride timer', check: 'Tick off' }[k];
         let side = '';
         if (k === 'load') side = sg ? `Next: ${sg.w ? `${fmtNum(sg.w)} lbs` : 'bodyweight'}${sg.up ? ' ▲' : ''}` : '';
         if (sp.noProgress && !sp.test) side += `${side ? ' · ' : ''}No automatic increase`;
@@ -2906,6 +3234,10 @@ function viewPrefs() {
       </div>
     </section>
     <section class="card">
+      <div class="ch"><h2>Body</h2></div>
+      <div style="padding-top:8px"><div class="srow2"><div class="t"><b>Body weight</b><p>Used only for calorie estimates. Saved with your own workout data, not in the app’s code.</p></div>${weightForm()}</div></div>
+    </section>
+    <section class="card">
       <div class="ch"><h2>Data</h2><span class="sync" data-sync></span></div>
       <div style="padding-top:8px">
         <div class="srow2"><div class="t"><b>${n} session${n === 1 ? '' : 's'} logged</b><p>${first ? `Since ${fmtLong(first)}.` : 'Nothing logged yet.'}${demo ? ' These are sample sessions.' : ''}</p></div></div>
@@ -2921,6 +3253,7 @@ function viewPrefs() {
       <p><b>Volume</b>: weight × reps summed over completed working sets.</p>
       <p><b>Records</b>: a session whose e1RM beats every earlier session for that lift.</p>
       <p><b>Load ratio</b>: last 7 days of volume divided by the weekly average of the last 28 days.</p>
+      <p><b>Calories</b> are an estimate of what each exercise burns on top of resting: (MET − 1) × 3.5 × body weight in kg ÷ 200 × minutes. Minutes come from the sets, holds and rests you complete, and the 30-minute ride. MET values are from the 2024 Adult Compendium of Physical Activities: ride easy minutes 3.5 (01210), seated 5.8 (01218, 70–80 W), stand-ups 8.0 (01228, 126–150 W); weighted lifts 3.5 (02054); timed holds 2.8 (02024); bodyweight sets 3.0 (02056); Raine’s exercises and stretches 2.3 (02101); easy walk 2.8 (17152). If the bike shows its own number, entering it replaces the ride’s estimate.</p>
       <p><b>Targets</b>: double progression. Stay at a weight until every set reaches the top of the rep range, then add the weight jump.</p>
     </div></section>
   </div>`;
@@ -2973,6 +3306,18 @@ function toast(msg, kind = '') {
     if (a === 'set') setAction(id, +t.dataset.i);
     else if (a === 'chip') chipAction(id, +t.dataset.i);
     else if (a === 'hset') holdSetAction(id, +t.dataset.i);
+    else if (a === 'ride-start') { if (!days[tDate()]?.locked) startRide(tDate(), id); }
+    else if (a === 'ride-pause') pauseRide();
+    else if (a === 'ride-end') finishRide(false);
+    else if (a === 'kday') { kcalPick = t.dataset.d; render(); }
+    else if (a === 'save-weight') {
+      const el = document.getElementById('bodyLb');
+      const val = (el?.value || '').replace(/[^0-9.]/g, '');
+      if (!(num(val) >= 60 && num(val) <= 700)) { toast('Enter your body weight in pounds, between 60 and 700.'); el?.focus(); return; }
+      saveProfile({ bodyLb: val });
+      toast(demo ? 'Saved for this preview only.' : 'Body weight saved.');
+      render();
+    }
     else if (a === 'all') allAction(id);
     else if (a === 'check') checkAction(id);
     else if (a === 'fill') fillAction(id);
@@ -3043,7 +3388,16 @@ function toast(msg, kind = '') {
 
   document.addEventListener('input', e => {
     const el = e.target;
-    if (el.classList.contains('si')) onSetInput(el);
+    if (el.classList.contains('kb')) {
+      const date = tDate();
+      if (days[date]?.locked) return;
+      const clean = el.value.replace(/[^0-9]/g, '').slice(0, 5);
+      if (clean !== el.value) el.value = clean;
+      writeEntry(date, el.dataset.id, { ...(entryOf(date, el.dataset.id) || {}), kcalBike: clean });
+      const kc = el.parentElement.querySelector('.kc');
+      if (kc) kc.textContent = num(clean) > 0 ? `${fmtInt(num(clean))} kcal from the bike` : '';
+    }
+    else if (el.classList.contains('si') && el.dataset.f) onSetInput(el);
     else if (el.id === 'liftSearch') { liftQuery = el.value; document.getElementById('liftList').innerHTML = liftRows(); }
     else if (el.id === 'importText') previewImport();
   });
@@ -3106,7 +3460,7 @@ function toast(msg, kind = '') {
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) flushAll();
-    else { refreshDay(); tickTimer(); }
+    else { refreshDay(); tickTimer(); rideTick(); }
   });
   window.addEventListener('pagehide', flushAll);
   setInterval(refreshDay, 60000);
@@ -3129,6 +3483,7 @@ connectDb();
   const hot = window.claude?.hot;
   hot?.snapshot?.(() => ({
     trainDate, liftSort, liftGroup, liftMetric, progKey, progView,
+    ride: ride.on ? { date: ride.date, id: ride.id, start: ride.start, pausedAt: ride.pausedAt, paused: ride.paused } : null,
     imp: document.getElementById('importText').value,
     open: document.getElementById('importModal').classList.contains('show'),
   }));
@@ -3141,6 +3496,12 @@ connectDb();
     if (typeof d.progKey === 'string' && PLAN_DAYS[d.progKey]) progKey = d.progKey;
     if (d.progView === 'v16' || d.progView === 'split') progView = d.progView;
     if (d.imp) document.getElementById('importText').value = d.imp;
+    if (d.ride && DATE_RE.test(d.ride.date) && typeof d.ride.start === 'number') {
+      Object.assign(ride, { on: true, date: d.ride.date, id: d.ride.id, start: d.ride.start, pausedAt: d.ride.pausedAt || 0, paused: d.ride.paused || 0, seg: -1 });
+      document.getElementById('dock').hidden = false;
+      document.getElementById('dock').classList.add('riding');
+      if (!ride.tick) ride.tick = setInterval(rideTick, 250);
+    }
     render();
     if (d.open) openImport();
   };
