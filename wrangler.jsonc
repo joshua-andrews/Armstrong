@@ -1,0 +1,18 @@
+// Cloudflare Worker for Armstrong: the app's files plus a small API over one D1 database.
+// Deployed by Cloudflare's Git integration (Workers Builds) running `npx wrangler deploy`.
+// The passcode is the secret PASSCODE, set by hand in the Cloudflare dashboard. It is never stored here.
+{
+  "name": "armstrong",
+  "main": "worker/index.js",
+  "compatibility_date": "2025-09-01",
+  // The app's files are served straight from the repo; .assetsignore keeps everything else private.
+  "assets": { "directory": ".", "binding": "ASSETS" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "armstrong",
+      "database_id": "5b7b5d2f-00cf-4ff8-954b-8830e4f6ce78",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

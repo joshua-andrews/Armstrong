@@ -2,8 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Armstrong</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Armstrong">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f3f3f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0e" media="(prefers-color-scheme: dark)">
 <meta name="claude:search" content="Armstrong is a strength and conditioning training log built around the set. Log weight, reps and RPE for every set with rest timers and automatic progressive-overload targets, then review estimated 1-rep max trends, weekly training load, movement-pattern balance, personal records, a training calendar and the weekly program. It has a sidebar on desktop and a tab bar on mobile, with a red, graphite and white athletic look, similar to apps like Strong or TrainHeroic.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -84,7 +93,7 @@ svg { flex: none; }
 /* ── Shell ── */
 .side { display: none; }
 .topbar {
-  position: sticky; top: 0; z-index: 40; height: 58px; padding: 0 8px 0 16px;
+  position: sticky; top: 0; z-index: 40; height: calc(58px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 8px 0 16px;
   display: flex; align-items: center; gap: 10px;
   background: var(--bg); border-bottom: 1px solid var(--line);
 }
@@ -683,6 +692,15 @@ button.hc:hover { box-shadow: inset 0 0 0 2px var(--muted); }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .toast.pr { background: var(--accent); border-color: var(--accent); color: #fff; }
 @media (min-width: 1024px) { .toast { bottom: 128px; left: calc(50% + 122px); } }
+.login { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 24px 24px calc(24px + env(safe-area-inset-bottom)); background: var(--bg); color: var(--ink); }
+.login[hidden] { display: none; }
+.login-card { width: 100%; max-width: 360px; display: grid; gap: 12px; text-align: center; }
+.login-logo { width: 64px; height: 64px; border-radius: 18px; margin: 0 auto 4px; display: grid; place-items: center; background: var(--accent); color: #fff; }
+.login-card h1 { font-weight: 800; font-stretch: 72%; font-size: 40px; line-height: 1; }
+.login-card p { color: var(--muted); font-size: 15px; line-height: 1.45; }
+.login-card input[type=password] { width: 100%; min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--panel); color: var(--ink); font: inherit; font-size: 18px; text-align: center; }
+.login-card .btn { min-height: 52px; font-size: 17px; }
+.login-msg { min-height: 1.4em; color: var(--acc-ink) !important; font-weight: 600; }
 .overlay { display: none; position: fixed; inset: 0; z-index: 100; padding: 16px; align-items: center; justify-content: center; background: rgba(8,8,10,.72); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 .overlay.show { display: flex; }
 .sheet { width: 100%; max-width: 540px; max-height: 90vh; overflow: auto; padding: 22px; border-radius: 22px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); }
@@ -757,13 +775,24 @@ button.hc:hover { box-shadow: inset 0 0 0 2px var(--muted); }
   <div class="sheet" id="sumBody"></div>
 </div>
 
+<div class="login" id="login" hidden>
+  <form class="login-card" id="loginForm">
+    <div class="login-logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg></div>
+    <h1>Armstrong</h1>
+    <p>Enter your passcode to open your training log.</p>
+    <input type="text" name="username" autocomplete="username" value="Armstrong" hidden>
+    <input type="password" id="loginPass" name="password" autocomplete="current-password" placeholder="Passcode" aria-label="Passcode">
+    <button class="btn btn-primary block" id="loginBtn" type="submit">Sign in</button>
+    <p class="login-msg" id="loginMsg" role="alert"></p>
+  </form>
+</div>
+
 <div class="overlay" id="importModal" role="dialog" aria-modal="true" aria-labelledby="importTitle">
   <div class="sheet">
-    <h2 id="importTitle">Import old workouts</h2>
+    <h2 id="importTitle">Bring over data</h2>
     <ol class="steps">
-      <li>On the phone you used before, open your old RepFlow app the same way you always did (browser or home-screen icon): <a href="https://joshua-andrews.github.io/gym-tracker/" target="_blank" rel="noopener">joshua-andrews.github.io/gym-tracker</a></li>
-      <li>Scroll to the bottom and tap <b>📤 Copy data for import</b>.</li>
-      <li>Come back here and paste it below. An Armstrong backup works here too.</li>
+      <li>Open the copy of Armstrong you’ve been using, go to <b>Settings</b> and tap <b>Copy backup</b>.</li>
+      <li>Come back here and paste it below. Your body weight comes too. Anything already here is kept.</li>
     </ol>
     <textarea id="importText" placeholder="Paste your copied workout data here" aria-label="Workout data to import"></textarea>
     <label class="modal-file">Or choose a saved file
@@ -1346,7 +1375,9 @@ function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs
 // One record per date: { date, state: { [exerciseId]: entry }, locked, session: { dow, startedAt, finishedAt }, updatedAt }.
 // An entry holds { sets: [{ w, r, left, pain, painR, painL, rpe, done }], done, weight, reps }: left = good reps left, pain = 0 to 10
 // (painR and painL for each leg on weighted holds), rpe from older logs. Older entries have only weight/reps/done.
-// Records sync to your Claude account (private to you), with a copy in this browser.
+// Records sync to your Claude account (private to you) or, on the Cloudflare copy, to its shared log, with a copy in this browser.
+// Each entry carries t, the time it last changed, and each day metaAt, the time it was last finished or reopened,
+// so copies from two devices merge without an older copy overwriting newer entries.
 const LOCAL_KEY = 'repflow_days_v1';
 let days = {};
 let realDays = null;
@@ -1379,7 +1410,9 @@ let realProfile = null;
 try { Object.assign(profile, JSON.parse(localStorage.getItem(PROFILE_KEY)) || {}); } catch (e) {}
 const bodyKg = () => { const lb = num(profile.bodyLb); return lb && lb >= 60 && lb <= 700 ? lb * 0.45359237 : null; };
 function pushProfile() {
-  if (!dbRef || demo) return;
+  if (demo) return;
+  if (cloud.on) { cloudMark('profile'); return; }
+  if (!dbRef) return;
   const p = demo ? realProfile : profile;
   dbRef.doc(`${dbPath}/profile`).set({ bodyLb: String(p.bodyLb || ''), updatedAt: p.updatedAt || 0 }).catch(() => setSync('error'));
 }
@@ -1407,7 +1440,20 @@ function getDay(date) {
 }
 
 function putDay(date, changes) {
-  days[date] = { ...getDay(date), ...changes, date, updatedAt: Date.now() };
+  const prev = getDay(date);
+  const now = Date.now();
+  const next = { ...prev, ...changes, date, updatedAt: now };
+  if (changes.state) {
+    const st = {};
+    Object.entries(changes.state).forEach(([id, e]) => {
+      const old = prev.state?.[id];
+      const same = old && e && (old === e || JSON.stringify({ ...old, t: 0 }) === JSON.stringify({ ...e, t: 0 }));
+      st[id] = same ? old : e && typeof e === 'object' ? { ...e, t: now } : e;
+    });
+    next.state = st;
+  }
+  if (('locked' in changes && !!changes.locked !== !!prev.locked) || ('session' in changes && JSON.stringify(changes.session || null) !== JSON.stringify(prev.session || null))) next.metaAt = now;
+  days[date] = next;
   dataVer++;
   if (!demo) queueWrite(date);
 }
@@ -1420,15 +1466,17 @@ function setSync(mode) {
     saving: ['Saving…', 'busy'],
     local: ['This device only', 'warn'],
     error: ['Offline, retrying', 'warn'],
+    queued: ['Saved on this device, will sync', 'warn'],
   }[mode];
   document.querySelectorAll('[data-sync]').forEach(el => {
-    el.textContent = el.closest('.topbar') ? (mode === 'synced' ? 'Synced' : text) : text;
+    el.textContent = el.closest('.topbar') ? ({ synced: 'Synced', queued: 'Saved here' }[mode] || text) : text;
     el.className = `sync ${cls}`;
   });
 }
 
 function queueWrite(date) {
   saveLocal();
+  if (cloud.on) { cloudMark(date); return; }
   if (!dbRef) return;
   pending[date] = true;
   setSync('saving');
@@ -1510,7 +1558,7 @@ function mergeRemote(docs, fromServer) {
 }
 
 async function connectDb() {
-  if (!window.claude?.use) { setSync('local'); return; }
+  if (!window.claude?.use) { cloudConnect(); return; }
   setSync('loading');
   const timer = setTimeout(() => { if (syncMode === 'loading') setSync('local'); }, 10000);
   try {
@@ -1536,6 +1584,261 @@ async function connectDb() {
     setSync('local');
   }
 }
+
+// ═══════════════════════ CLOUD SYNC (Cloudflare copy) ═══════════════════════
+// When the app is served by its Cloudflare Worker, one private log is shared by every signed-in device.
+// Everything is saved in this browser first. Changes are sent a few seconds later, and again whenever the
+// connection or the database comes back, so nothing is lost without signal. Only what changed is sent
+// or fetched, to keep the database's daily reads and writes small.
+const CLOUD_KEY = 'armstrong_cloud_v1';
+const cloud = { on: false, signedIn: false, rev: 0, dirty: {}, busy: false, timer: null, retry: 0, lastPull: 0, needLogin: false };
+try { Object.assign(cloud, JSON.parse(localStorage.getItem(CLOUD_KEY)) || {}, { busy: false, timer: null, needLogin: false }); } catch (e) {}
+const saveCloud = () => { try { localStorage.setItem(CLOUD_KEY, JSON.stringify({ on: cloud.on, signedIn: cloud.signedIn, rev: cloud.rev, dirty: cloud.dirty })); } catch (e) {} };
+const cloudApi = (path, opts = {}) => fetch(`api/${path}`, { credentials: 'same-origin', cache: 'no-store', ...opts, headers: { 'X-Armstrong': '1', ...(opts.body ? { 'Content-Type': 'application/json' } : {}), ...(opts.headers || {}) } });
+
+// A workout day merged from two copies: each exercise keeps whichever copy changed it last, and whether the day
+// is finished follows whichever copy changed that last. Keep in step with mergeDay in worker/index.js.
+function mergeDay(a, b) {
+  if (!a) return b;
+  if (!b) return a;
+  const ta = a.updatedAt || 0;
+  const tb = b.updatedAt || 0;
+  const newer = tb > ta ? b : a;
+  const state = {};
+  const sa = a.state || {};
+  const sb = b.state || {};
+  new Set([...Object.keys(sa), ...Object.keys(sb)]).forEach(id => {
+    const ea = sa[id];
+    const eb = sb[id];
+    if (!ea || !eb) { state[id] = ea || eb; return; }
+    const xa = ea.t || 0;
+    const xb = eb.t || 0;
+    state[id] = xb > xa ? eb : xa > xb ? ea : newer === b ? eb : ea;
+  });
+  const ma = a.metaAt || 0;
+  const mb = b.metaAt || 0;
+  const meta = mb > ma ? b : ma > mb ? a : newer;
+  const out = { ...newer, date: a.date || b.date, state, locked: !!meta.locked, updatedAt: Math.max(ta, tb) };
+  if (meta.session) out.session = meta.session; else delete out.session;
+  if (ma || mb) out.metaAt = Math.max(ma, mb);
+  return out;
+}
+
+function cloudMark(id) {
+  if (!cloud.on) return;
+  cloud.dirty[id] = true;
+  saveCloud();
+  if (!cloud.signedIn) { setSync('queued'); return; }
+  setSync('saving');
+  clearTimeout(cloud.timer);
+  cloud.timer = setTimeout(cloudPush, 2500);
+}
+
+function docFor(id) {
+  if (id === 'profile') { const p = demo ? realProfile : profile; return { bodyLb: String(p.bodyLb || ''), updatedAt: p.updatedAt || 0 }; }
+  return real()[id] || null;
+}
+
+async function cloudPush(keepalive) {
+  if (!cloud.on || !cloud.signedIn || cloud.busy) return;
+  const ids = Object.keys(cloud.dirty).filter(id => cloud.dirty[id]).slice(0, 25);
+  if (!ids.length) { await cloudPull(); return; }
+  cloud.busy = true;
+  clearTimeout(cloud.timer);
+  const sent = {};
+  const docs = ids.map(id => { const data = docFor(id); sent[id] = JSON.stringify(data); return { id, data }; }).filter(d => d.data);
+  try {
+    const res = await cloudApi('push', { method: 'POST', body: JSON.stringify({ docs }), keepalive: !!keepalive });
+    if (res.status === 401) { cloud.busy = false; cloudSignedOut(); return; }
+    if (!res.ok) throw new Error(`push ${res.status}`);
+    const out = await res.json();
+    let changed = false;
+    (out.docs || []).forEach(d => {
+      // Clear a change only if nothing new was typed while it was on its way.
+      if (JSON.stringify(docFor(d.id)) !== sent[d.id]) return;
+      delete cloud.dirty[d.id];
+      if (JSON.stringify(d.data) !== sent[d.id]) changed = applyDoc(d) || changed;
+    });
+    ids.forEach(id => { if (!docs.some(d => d.id === id)) delete cloud.dirty[id]; });
+    saveCloud();
+    cloud.retry = 0;
+    cloud.busy = false;
+    if (changed) afterRemoteChange();
+    if (Object.keys(cloud.dirty).length) { cloud.timer = setTimeout(cloudPush, 500); return; }
+    await cloudPull();
+  } catch (e) {
+    cloud.busy = false;
+    cloudLater();
+  }
+}
+
+// Try again later: 15 seconds, then longer each time, up to 5 minutes. Coming back online tries at once.
+function cloudLater() {
+  setSync('queued');
+  cloud.retry = Math.min(cloud.retry + 1, 6);
+  clearTimeout(cloud.timer);
+  cloud.timer = setTimeout(cloudPush, Math.min(300000, 15000 * 2 ** (cloud.retry - 1)));
+}
+
+function applyDoc(d) {
+  if (d.id === 'profile') return mergeProfile(d.data, false);
+  if (!DATE_RE.test(d.id) || !d.data) return false;
+  const store = real();
+  const merged = mergeDay(store[d.id], d.data);
+  const before = JSON.stringify(store[d.id] || null);
+  if (JSON.stringify(merged) === before) return false;
+  store[d.id] = merged;
+  // This device had something the other copy didn't: send the merged day back.
+  if (JSON.stringify(merged) !== JSON.stringify(d.data)) cloud.dirty[d.id] = true;
+  return true;
+}
+
+function afterRemoteChange() {
+  saveLocal();
+  if (demo) return;
+  dataVer++;
+  const f = document.activeElement;
+  if (f && /INPUT|TEXTAREA|SELECT/.test(f.tagName)) needsRender = true;
+  else render();
+}
+
+async function cloudPull() {
+  if (!cloud.on || !cloud.signedIn) return;
+  cloud.lastPull = Date.now();
+  try {
+    let more = true;
+    let changed = false;
+    const first = !cloud.rev;
+    const seen = new Set();
+    for (let guard = 0; more && guard < 20; guard++) {
+      const res = await cloudApi(`pull?since=${cloud.rev}`);
+      if (res.status === 401) { cloudSignedOut(); return; }
+      if (!res.ok) throw new Error(`pull ${res.status}`);
+      const out = await res.json();
+      (out.docs || []).forEach(d => { seen.add(d.id); changed = applyDoc(d) || changed; });
+      cloud.rev = out.rev || cloud.rev;
+      more = !!out.more;
+    }
+    if (first) {
+      // First sync on this device: send anything logged here that the shared log doesn't have.
+      Object.keys(real()).forEach(id => { if (DATE_RE.test(id) && !seen.has(id)) cloud.dirty[id] = true; });
+      if ((profile.updatedAt || 0) && !seen.has('profile')) cloud.dirty.profile = true;
+    }
+    saveCloud();
+    if (changed) afterRemoteChange();
+    if (Object.keys(cloud.dirty).length) { clearTimeout(cloud.timer); cloud.timer = setTimeout(cloudPush, 300); setSync('saving'); }
+    else setSync('synced');
+  } catch (e) {
+    if (Object.keys(cloud.dirty).length) cloudLater(); else setSync('queued');
+  }
+}
+
+function cloudSignedOut() {
+  cloud.signedIn = false;
+  saveCloud();
+  showLogin();
+  setSync('queued');
+}
+
+async function cloudConnect() {
+  // GitHub Pages and files opened directly have no API: they keep data in this browser only.
+  if (location.protocol === 'file:' || /github\.io$/.test(location.hostname)) { setSync('local'); return; }
+  let s = null;
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 8000);
+    const res = await fetch('api/session', { credentials: 'same-origin', cache: 'no-store', signal: ctrl.signal });
+    clearTimeout(t);
+    if (res.ok && (res.headers.get('Content-Type') || '').includes('json')) s = await res.json();
+    if (!s || s.app !== 'armstrong') s = null;
+  } catch (e) {
+    // No signal. If this device has synced before, carry on from what's saved here and sync later.
+    if (cloud.on) { setSync('queued'); window.addEventListener('online', cloudConnect, { once: true }); }
+    else setSync('local');
+    return;
+  }
+  if (!s) { setSync('local'); return; }
+  cloud.on = true;
+  cloud.signedIn = !!s.signedIn;
+  saveCloud();
+  if (!cloud.signedIn) { showLogin(s.ready === false); setSync('queued'); return; }
+  hideLogin();
+  setSync(Object.keys(cloud.dirty).length ? 'saving' : 'loading');
+  await cloudPull();
+}
+
+// ───────── Login screen ─────────
+function showLogin(notReady) {
+  cloud.needLogin = true;
+  const el = document.getElementById('login');
+  el.hidden = false;
+  document.getElementById('loginMsg').textContent = notReady ? 'The passcode hasn’t been set up yet.' : '';
+  setTimeout(() => document.getElementById('loginPass')?.focus(), 50);
+}
+function hideLogin() {
+  cloud.needLogin = false;
+  document.getElementById('login').hidden = true;
+}
+async function submitLogin(e) {
+  e.preventDefault();
+  const input = document.getElementById('loginPass');
+  const msg = document.getElementById('loginMsg');
+  const btn = document.getElementById('loginBtn');
+  if (!input.value) { input.focus(); return; }
+  btn.disabled = true;
+  msg.textContent = '';
+  try {
+    const res = await cloudApi('login', { method: 'POST', body: JSON.stringify({ passcode: input.value }) });
+    const out = await res.json().catch(() => ({}));
+    if (res.ok && out.ok) {
+      input.value = '';
+      cloud.on = true;
+      cloud.signedIn = true;
+      saveCloud();
+      hideLogin();
+      setSync('loading');
+      await cloudPull();
+    } else if (res.status === 429) {
+      msg.textContent = `Too many wrong tries. Try again in ${out.minutes || 15} minute${out.minutes === 1 ? '' : 's'}.`;
+    } else if (res.status === 503) {
+      msg.textContent = out.error === 'not-ready' ? 'The passcode hasn’t been set up yet.' : 'Can’t reach the server right now. Try again in a minute.';
+    } else {
+      msg.textContent = out.left === 0 ? 'Wrong passcode. That was the last try for now.' : 'Wrong passcode.';
+      input.select();
+    }
+  } catch (err) {
+    msg.textContent = 'No connection. Connect to the internet to sign in.';
+  }
+  btn.disabled = false;
+}
+async function signOut() {
+  if (!cloud.on) return;
+  await cloudPush();
+  const unsent = Object.keys(cloud.dirty).length;
+  if (unsent && !confirm(`${unsent} change${unsent === 1 ? ' hasn’t' : 's haven’t'} reached the shared log yet and will be lost on this device. Sign out anyway?`)) return;
+  try { await cloudApi('logout', { method: 'POST', body: '{}' }); } catch (e) {}
+  // Nothing stays on this device after signing out.
+  days = {};
+  profile = { bodyLb: '', updatedAt: 0 };
+  cloud.dirty = {};
+  cloud.rev = 0;
+  cloud.signedIn = false;
+  try { localStorage.removeItem(LOCAL_KEY); localStorage.removeItem(PROFILE_KEY); } catch (e) {}
+  saveCloud();
+  dataVer++;
+  render();
+  showLogin();
+}
+
+// Sync when the app comes back to the screen (at most every 30 seconds), every 5 minutes while it's open,
+// and send any waiting changes as it goes to the background.
+document.addEventListener('visibilitychange', () => {
+  if (!cloud.on || !cloud.signedIn) return;
+  if (document.visibilityState === 'hidden') { if (Object.keys(cloud.dirty).length) cloudPush(true); }
+  else if (Date.now() - cloud.lastPull > 30000) cloudPush();
+});
+window.addEventListener('online', () => { if (cloud.on && cloud.signedIn) { cloud.retry = 0; cloudPush(); } });
+setInterval(() => { if (cloud.on && cloud.signedIn && document.visibilityState === 'visible' && !cloud.busy) cloudPush(); }, 300000);
 
 // ═══════════════════════ PROGRAM MODEL ═══════════════════════
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -1944,6 +2247,7 @@ function cleanEntry(v) {
   ['weight', 'reps'].forEach(f => {
     if (v[f] !== undefined && v[f] !== null && String(v[f]).trim() !== '') e[f] = String(v[f]).trim().slice(0, 12);
   });
+  if (num(v.kcalBike) > 0) e.kcalBike = String(Math.round(num(v.kcalBike))).slice(0, 5);
   if (v.skip && typeof v.skip === 'object') e.skip = { reason: String(v.skip.reason || 'Other').slice(0, 40), note: String(v.skip.note || '').slice(0, 200) };
   if (Array.isArray(v.sets)) {
     e.sets = v.sets.slice(0, 30).filter(s => s && typeof s === 'object').map(s => ({ w: clip(s.w), r: clip(s.r), left: clip(s.left), pain: clip(s.pain), painR: clip(s.painR), painL: clip(s.painL), rpe: clip(s.rpe), done: s.done === true }));
@@ -1974,6 +2278,7 @@ function parseImport(text) {
   try { raw = JSON.parse(text); } catch (e) {
     return { error: 'That doesn’t look like workout data. Copy it again and paste the whole thing.' };
   }
+  const prof = raw && raw.profile && typeof raw.profile === 'object' && num(raw.profile.bodyLb) >= 60 && num(raw.profile.bodyLb) <= 700 ? { bodyLb: String(raw.profile.bodyLb).slice(0, 10), updatedAt: Number(raw.profile.updatedAt) || 0 } : null;
   if (raw && raw.days && typeof raw.days === 'object') raw = raw.days;
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { error: 'That doesn’t look like workout data.' };
   const found = {};
@@ -1997,8 +2302,8 @@ function parseImport(text) {
   const dates = Object.keys(found)
     .filter(d => !isNaN(toDate(d)) && (found[d].locked || Object.keys(found[d].state).length))
     .sort();
-  if (!dates.length) return { error: 'No workouts found in that data.' };
-  return { days: found, dates };
+  if (!dates.length && !prof) return { error: 'No workouts found in that data.' };
+  return { days: found, dates, profile: prof };
 }
 function previewImport() {
   const text = document.getElementById('importText').value.trim();
@@ -2013,8 +2318,8 @@ function previewImport() {
   const n = r.dates.length;
   const lifts = r.dates.reduce((sum, d) => sum + Object.values(r.days[d].state).filter(e => e.weight || (e.sets || []).some(s => s.w)).length, 0);
   const overlap = r.dates.filter(d => real()[d]).length;
-  const range = n === 1 ? fmtShort(r.dates[0]) : `${fmtShort(r.dates[0])} – ${fmtShort(r.dates[n - 1])}`;
-  el.textContent = `Found ${n} workout day${n === 1 ? '' : 's'} (${range}) with ${lifts} logged lift${lifts === 1 ? '' : 's'}.`
+  const range = !n ? '' : n === 1 ? fmtShort(r.dates[0]) : `${fmtShort(r.dates[0])} – ${fmtShort(r.dates[n - 1])}`;
+  el.textContent = (n ? `Found ${n} workout day${n === 1 ? '' : 's'} (${range}) with ${lifts} logged lift${lifts === 1 ? '' : 's'}.` : 'No workout days in it.') + (r.profile ? ' Body weight included.' : '')
     + (overlap ? ` ${overlap} of those days already ${overlap === 1 ? 'has' : 'have'} entries here, and those entries are kept.` : '');
   el.className = 'import-preview ok';
   btn.disabled = false;
@@ -2041,15 +2346,17 @@ function runImport() {
     if (session) changes.session = session;
     putDay(date, changes);
   });
+  if (r.profile && (!num(profile.bodyLb) || (r.profile.updatedAt || 0) > (profile.updatedAt || 0))) saveProfile({ bodyLb: r.profile.bodyLb });
   document.getElementById('importText').value = '';
   document.getElementById('importFile').value = '';
   parsedImport = null;
   closeImport();
-  toast(`Imported ${r.dates.length} workout day${r.dates.length === 1 ? '' : 's'}.`);
+  toast(`Brought over ${r.dates.length} workout day${r.dates.length === 1 ? '' : 's'}${r.profile ? ' and your body weight' : ''}.`);
   go('history');
 }
 async function copyBackup() {
-  const text = JSON.stringify({ app: 'Armstrong', version: 2, exported: new Date().toISOString(), days: real() });
+  const p = demo ? realProfile : profile;
+  const text = JSON.stringify({ app: 'Armstrong', version: 3, exported: new Date().toISOString(), days: real(), profile: { bodyLb: String(p.bodyLb || ''), updatedAt: p.updatedAt || 0 } });
   try {
     await navigator.clipboard.writeText(text);
     toast('Backup copied. Paste it somewhere safe, like a note or an email to yourself.');
@@ -3889,8 +4196,10 @@ function viewPrefs() {
       <div class="ch"><h2>Data</h2><span class="sync" data-sync></span></div>
       <div style="padding-top:8px">
         <div class="srow2"><div class="t"><b>${n} session${n === 1 ? '' : 's'} logged</b><p>${first ? `Since ${fmtLong(first)}.` : 'Nothing logged yet.'}${demo ? ' These are sample sessions.' : ''}</p></div></div>
-        <div class="srow2"><div class="t"><b>Copy a backup</b><p>Every session as text you can keep anywhere and import later.</p></div><button class="btn btn-sec" data-act="backup">${icon('copy', 18)} Copy backup</button>
+        ${cloud.on && cloud.signedIn ? `<div class="srow2"><div class="t"><b>Signed in on this device</b><p>Your log is shared by every device signed in with your passcode.</p></div><button class="btn btn-sec" data-act="signout">Sign out</button></div>` : ''}
+        <div class="srow2"><div class="t"><b>Copy a backup</b><p>Everything you’ve logged and your body weight, as text. Keep it anywhere, or paste it into another copy of Armstrong.</p></div><button class="btn btn-sec" data-act="backup">${icon('copy', 18)} Copy backup</button>
           <textarea class="backup" id="backupBox" readonly hidden aria-label="Backup data"></textarea></div>
+        <div class="srow2"><div class="t"><b>Bring over data</b><p>Paste a backup from another copy of Armstrong. Anything already here is kept.</p></div><button class="btn btn-sec" data-act="import">${icon('download', 18)} Bring over</button></div>
         <div class="srow2"><div class="t"><b>Sample data preview</b><p>Look around with ten weeks of made-up training. Your own data isn’t touched.</p></div>
           ${demo ? '<button class="btn btn-sec" data-act="demo-off">Back to my data</button>' : `<button class="btn btn-sec" data-act="demo-on">${icon('eye', 18)} Preview</button>`}</div>
       </div>
@@ -4041,6 +4350,7 @@ function toast(msg, kind = '') {
       render();
     }
     else if (a === 'import') openImport();
+    else if (a === 'signout') signOut();
     else if (a === 'backup') copyBackup();
     else if (a === 'demo-on') enterDemo();
     else if (a === 'demo-off') exitDemo();
@@ -4142,7 +4452,12 @@ function toast(msg, kind = '') {
 loadLocal();
 render();
 setSync('local');
+document.getElementById('loginForm').addEventListener('submit', submitLogin);
 connectDb();
+// Offline support and home-screen install, outside Claude.
+if ('serviceWorker' in navigator && window.isSecureContext && window.self === window.top && !window.claude) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
 
 // Keep in-memory state, and any half-finished paste, if the page reloads for an update.
 {

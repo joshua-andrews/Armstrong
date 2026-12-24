@@ -6,8 +6,38 @@ A strength and conditioning training log built around the set. It's a single HTM
 
 **History:** the days you trained, each exercise's weight over time (tap for a chart and full set history), calories by day and week, and every workout by week, including skipped exercises.
 
-**Settings:** rest times, tracking options, body weight for calorie estimates, and a copyable backup.
+**Settings:** rest times, tracking options, body weight for calorie estimates, a copyable backup, and Bring over data (paste a backup from another copy).
 
 The plan is Routine v1.6, a dated routine in phases. Older workouts keep their original labels.
 
-When opened as a Claude artifact, workouts sync to the viewer's Claude account. Elsewhere they save in the browser. A sample-data preview shows the analysis without touching real data.
+Where it saves:
+
+| Copy | Saving |
+|---|---|
+| Claude artifact | Syncs to the viewer's Claude account |
+| Cloudflare Worker (below) | One private log shared by every device signed in with the passcode |
+| GitHub Pages, or the file opened directly | This browser only |
+
+A sample-data preview shows the analysis without touching real data.
+
+## Cloudflare copy
+
+One Cloudflare Worker serves the app and a small API, with one D1 database as the log. It's installable on iPhone from Safari (Share, then Add to Home Screen) and works offline.
+
+| File | What it does |
+|---|---|
+| `wrangler.jsonc` | Worker name, the D1 binding, and static files served from the repo |
+| `.assetsignore` | Keeps everything but the app's own files private |
+| `worker/index.js` | Login, sync API, and the merge rules |
+| `migrations/0001_init.sql` | The tables. The Worker also creates them on first use |
+| `manifest.webmanifest`, `icons/`, `sw.js` | Home-screen install and offline support |
+| `_headers` | Security headers for the app's files |
+
+How it works:
+
+- **Login.** One passcode, stored as the Worker secret `PASSCODE` (never in this repo). Signing in sets a 400-day cookie on that device. Changing the passcode signs every device out. Wrong tries are limited to 5 per network address per 15 minutes, and 20 overall per hour. Without signing in, no data is readable.
+- **Saving.** Everything is saved in the browser first, then sent a few seconds later. It's sent again whenever the connection or the database comes back, so nothing is lost without signal or during a database outage.
+- **Merging.** Each exercise entry carries the time it last changed, so an older copy never overwrites a newer entry. Entries logged on different devices are all kept.
+- **Database use.** A device asks only for what changed since its last sync. A sync with nothing new reads about one row, and one check-off writes about two.
+
+Setup is done by hand in the Cloudflare dashboard: connect this repo to a Worker named `armstrong` (deploy command `npx wrangler deploy`, no build command), then add the secret `PASSCODE`. Use a long passcode, for example four or more random words. To move data in, open the old copy's Settings, tap Copy backup, then use Bring over data in the new one.

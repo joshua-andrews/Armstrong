@@ -1,0 +1,8 @@
+# The Worker serves this folder as static files. Everything is excluded except the app itself.
+# (_headers is still read for response headers; it just isn't served as a file.)
+*
+!index.html
+!manifest.webmanifest
+!sw.js
+!icons/
+!icons/*.png
