@@ -10,6 +10,6 @@ A strength and conditioning training log built around the set. It's a single HTM
 
 **History:** a training calendar shaded by volume, and week-by-week sessions you can reopen and edit.
 
-**Program:** the weekly split, with an option to train any day's plan today.
+**Program:** the active plan (Routine v1.6, a dated day-by-day routine), with an option to train any day's plan today. The earlier weekly split is kept read-only so older workouts keep their labels.
 
 When opened as a Claude artifact, workouts sync to the viewer's Claude account. Elsewhere they save in the browser. Data from the old RepFlow app (gym-tracker) can be imported, and a sample-data preview shows the analysis without touching real data.
