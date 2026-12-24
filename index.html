@@ -1254,13 +1254,13 @@ const ROUTINE_V16_DAYS = [];
   const POST_S = ['post', 'Post-workout stretches and recovery', 'leaf', [...STRETCH, ...ROLL]];
   const weekend = () => ({ label: 'Weekend', badge: 'day-rest', rest: true, notes: PAIN_ONLY, blocks: [EVERY_S, RIDE_S] });
   const noGym = dow => ({ label: 'Mobility day', badge: 'day-rest', rest: true, notes: PAIN_ONLY,
-    blocks: [EVERY_S, ['before', 'Pre-workout stretches', 'flame', BEFORE(dow)], RIDE_S, POST_S] });
-  // Gym days: everyday stretches, pre-workout stretches, the ride, the main exercises
+    blocks: [EVERY_S, RIDE_S, ['before', 'Pre-workout stretches', 'flame', BEFORE(dow)], POST_S] });
+  // Gym days: everyday stretches, the ride, pre-workout stretches, the main exercises
   // (short Nordics last on Monday and Friday from Dec 28), then post-workout stretches and rolling.
   const gymBlocks = (dow, main, beforeDow) => [
     EVERY_S,
-    ['before', 'Pre-workout stretches', 'flame', BEFORE(beforeDow ?? dow)],
     RIDE_S,
+    ['before', 'Pre-workout stretches', 'flame', BEFORE(beforeDow ?? dow)],
     ['main', 'Main exercises', 'dumbbell', main],
     POST_S,
   ];
