@@ -488,6 +488,32 @@ svg { flex: none; }
 .prow .ps { grid-area: s; }
 .prow .spark { height: 24px; margin-top: 2px; }
 
+.ts { margin-top: 12px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); overflow: hidden; }
+.ts-h { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 0 14px 0 16px; text-align: left; }
+.ts-h.static { cursor: default; }
+.ts-n { flex: 1; font-weight: 800; font-stretch: 75%; font-size: 21px; line-height: 1.1; }
+.ts-c { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 600; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ts.fin .ts-c { color: var(--acc-ink); }
+.ts-h[aria-expanded=false] .chev { transform: rotate(-90deg); }
+.ts-b { padding: 0 10px 12px; border-top: 1px solid var(--line); }
+.ts-b .tl { padding-top: 10px; }
+.ts-b .tr { box-shadow: none; }
+.ts-tools { display: flex; justify-content: flex-end; padding: 4px 4px 0; }
+.ml { display: grid; }
+.mr { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 4px; border-top: 1px solid var(--line); }
+.ml .mr:first-child { border-top: 0; }
+.mr-c { width: 44px; height: 44px; display: grid; place-items: center; color: transparent; }
+.mr-c svg { width: 26px; height: 26px; padding: 4px; border-radius: 50%; border: 2px solid var(--line-2); box-sizing: border-box; }
+.mr.ok .mr-c svg { background: var(--accent); border-color: var(--accent); color: #fff; }
+.mr.skip .mr-c { color: var(--muted); }
+.mr-t { display: block; text-align: left; padding: 9px 0; min-height: 44px; }
+.mr-t b { font-weight: 650; font-size: 15px; }
+.mr-a { font-size: 13px; color: var(--muted); }
+.mr-q { display: block; font-size: 13px; color: var(--muted); line-height: 1.35; margin-top: 1px; }
+.mr.ok .mr-t b { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.mr.ok .mr-q { display: none; }
+.mr-s { min-height: 44px; padding: 0 8px; font-size: 13px; font-weight: 600; color: var(--blue); }
+
 /* ── Lifts ── */
 .toolbar { display: grid; gap: 10px; margin-bottom: 14px; }
 @media (min-width: 900px) { .toolbar { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } }
@@ -944,7 +970,7 @@ const ROUTINE_V16 = {
   start: '2026-12-24',
   notes: [
     'Stage 1 checks: 5 holds of 30 seconds with pain 3 out of 10 or less, normal the next morning, and no sharp pain for 7 days.',
-    'Still locked until cleared: lifting with two legs and lowering with one, the Askling Diver, Extender and Glider, Nordics, ankle hops, one-leg Romanian deadlift, hard bike intervals, running, bar squats and deadlifts, and all upper-body lifts.',
+    'Still locked until cleared: lifting with two legs and lowering with one, the Askling Diver, Extender and Glider, full Nordics, ankle hops (a slow step-down check comes first), one-leg Romanian deadlift, hard bike intervals, running, bar squats and deadlifts, and all upper-body lifts.',
   ],
 };
 const V16_PHASES = [
@@ -1035,6 +1061,51 @@ const ROUTINE_V16_DAYS = [];
     X('v6r5', 'Raine: one-leg balance', 'Beside a wall, knee slightly bent, hips level, LEFT hand only for support. Rest 20 seconds between legs. Stop if the knee gives way or pain passes 3 out of 10.', { n: 3, sec: 30, side: 'leg', sideRest: 20 }),
   ];
   // The daily ride replaces the easy bike after lifting, the steady bike and the easy riding.
+  // Mobility: slim rows you tick off. `min` is only used for the calorie estimate.
+  const M = (id, name, rx, cue, min) => ({ id, name, rx, cue, desc: cue, type: 'reps', spec: { n: 1, mob: true, min } });
+  const EVERY = [
+    M('v6w3', 'Glute bridge', '2 sets of 10, hold 3 seconds', 'Feet close to your buttocks. Squeeze, lift, lower slowly', 2),
+    M('v6r1', 'Chin tucks', '2 sets of 10, hold 3 seconds', 'Slide your head straight back, don’t tip it', 2),
+    M('v6r2', 'Neck rotations', '2 sets of 8 each side', 'Slow, only as far as is comfortable', 1.5),
+    M('v6r3', 'Shoulder blade squeezes', '2 sets of 10, hold 5 seconds', 'No weight. Shoulders away from your ears', 2.5),
+    M('v6r4', 'Shoulder rolls', '2 sets of 10 each way', 'Backward, then forward. Small and slow', 1.5),
+    M('v6r5', 'One-leg balance', '3 holds of 30 seconds each leg', 'Knee slightly bent, left hand for support', 3.5),
+  ];
+  const BEFORE = dow => [
+    M('v7b1', 'Arm circles, small', '10 each way, each arm', 'Left arm out to the side. Right arm hanging low, only if pain-free', 1),
+    M('v7b2', 'Arm circles, big', '10 each way, left arm', 'LEFT ARM ONLY. Full slow circles', 1),
+    M('v7b3', 'Pelvic tilts', '10', 'On your back. Press your lower back flat, then arch gently', 1),
+    M('v7b4', 'Lying glute lifts', '10 each leg', 'On your stomach, one knee bent. Squeeze that buttock, lift the thigh a little', 1.5),
+    M('v7b5', 'Moving figure four', '8 each side', 'On your back, ankle over the other knee. Pull that thigh in with your left hand, let go', 1.5),
+    M('v7b6', '90-90s', '6 each side', 'Sit against a wall, feet wide. Drop both knees side to side. Lie down if your knees hurt', 1),
+    M('v7b7', 'Ankle rocks', '10 each leg', 'Heel down. Bend your knee to the wall and back', 1),
+    M('v7b8', 'Leg swings, front to back', '10 each leg', 'Left hand on a wall. Knee a little bent, foot below knee height, no pull in the hamstring', 1),
+    M('v7b9', 'Leg swings, side to side', '10 each leg', 'Left hand on a wall. Low and easy', 1),
+    M('v7b10', 'Knee lifts', '10 each leg', 'Left hand on a wall. Lift one bent knee, lower slowly', 1),
+    M('v7b11', 'Low leg circles', '5 each way, each leg', 'Left hand on a wall, foot just off the floor', 1),
+    M('v7b12', 'Bent-knee openers', '8 each leg', 'Left hand on a wall. Knee below hip height, open it to the side, lower slowly', 1),
+    M('v7b13', 'Seated upper-back turns', '6 each side', 'Arms folded. Turn your chest slowly, hips still', 1),
+    M('v7b14', 'Seated foot swings', '5 holds of 5 seconds each way, each leg', 'Thigh still. Swing your foot out, hold, then in, hold', 2),
+    ...(dow === 3 || dow === 5 ? [M('v7b15', 'Side leg raises', '20 each leg', 'Left hand on a wall. Lift one straight leg out to the side', 1.5)] : []),
+    ...(dow === 1 || dow === 3 || dow === 5 ? [M('v6w4', 'Bodyweight squat', '10', 'Feet shoulder width apart, down as far as is comfortable', 1)] : []),
+  ];
+  const NORDIC = M('v7n1', 'Short Nordics', '1 set of 5, hold 3 seconds, rest 10 seconds between reps', 'Kneel, heels held down, body straight. Lean a hand’s width, come back up. Never so far that you need your hands. Stop at any pull behind the knee', 1.5);
+  const STRETCH = [
+    M('v6h1', 'Kneeling hip-flexor stretch', '75 seconds each side', 'Tuck your hips under, move forward a little', 2.5),
+    M('v7s2', 'Front-of-thigh stretch', '75 seconds each leg', 'Left hand on a wall, foot on a chair behind you. Skip it if your knee hurts', 2.5),
+    M('v7s3', 'Calf stretch', '75 seconds each side', 'Both knees bent, back heel down, left hand on a wall', 2.5),
+    M('v7s4', 'Hamstring stretch', '30 seconds each leg', 'On your back, heel on a door frame, knee a little bent. FIRST PULL ONLY', 1),
+    M('v7s5', 'Figure four, held', '75 seconds each side', 'On your back, ankle over the other knee. Pull that thigh in with your left hand', 2.5),
+    M('v7s6', 'Butterfly', '75 seconds', 'On your back, soles together. Let your knees fall open', 1.25),
+  ];
+  const ROLL = [
+    M('v7r1', 'Foam roller: upper back', '60 seconds', 'Standing, roller against a wall. NOT your lower back or neck', 1),
+    M('v7r2', 'Foam roller: hamstrings', '60 seconds each leg', 'On a firm chair, middle of the thigh. Stay well above the knee', 2),
+    M('v7r3', 'Lacrosse ball: base of neck', '60 seconds each side', 'Against a wall, muscle between shoulder blade and spine. Skip the sore spot', 2),
+    M('v7r4', 'Lacrosse ball: buttocks', '60 seconds each side', 'Against a wall. Hold still on tight spots', 2),
+    M('v7r5', 'Lacrosse ball: front of hip', '60 seconds each side', 'Against a wall, just below and outside the front hip bone. Hold still', 2),
+    M('v7r6', 'Massage gun: quads', '90 seconds each thigh', 'Light, gun in your left hand', 3),
+  ];
   const RIDE = {
     id: 'v6ride', name: '30-minute ride', type: 'cardio', rx: '30 minutes, 12 stand-ups',
     desc: 'Easy for the first 5 minutes. Then every 2 minutes: 1 minute 30 seconds seated at a normal pace, then stand up and add resistance for 30 seconds, firm but controlled so you can still talk. 12 stand-ups in all, the last from 28:30 to 29:00. Finish with 1 minute easy, no resistance.',
@@ -1127,7 +1198,6 @@ const ROUTINE_V16_DAYS = [];
     4: stage => ({
       label: 'Balance, hip flexors and easy riding', notes: [PAIN], raine5: true, noSquat: true,
       main: [
-        X('v6h1', 'Half-kneeling hip-flexor stretch', 'One knee down. Squeeze the glute on that side and shift your hips forward, staying tall. Then go straight into the band knee drive.', { n: 2, sec: 30, side: 'side' }),
         X('v6h2', 'Band knee drive', `${stage === 2 ? 'Stronger band. ' : stage === 3 ? 'Fast. ' : ''}Band on the ankle. Knee up fast, lower over 2 seconds. Stop each set with 2 to 3 good reps left. Rest 45 seconds.`,
           { n: pick(stage, [2, 3, 3, 3]), lo: pick(stage, [10, 10, 8, 6]), side: 'leg', rest: 45 }),
         deadBug(stage, false),
@@ -1141,8 +1211,8 @@ const ROUTINE_V16_DAYS = [];
         label: 'Glutes, back of the legs and calves', notes,
         main: [
           X('v6f1', 'Back extension warm-up', 'Easy sets on the 45° bench with a shorter range. No plate.', { n: stage === 0 ? 2 : 3, rxText: `${stage === 0 ? 2 : 3} easy sets` }),
-          X('v6f2', '45° back extension', 'Hips on the pad, ankles under the rollers. 3 seconds down, 1 second up. When it’s easy, hug a plate with both arms (skip the plate if the shoulder complains). Stop the set at any pulling or pinch behind the knee. Stop each set with 3 good reps left. Rest 2.5 minutes.',
-            { n: pick(stage, [2, 3, 4, 4]), lo: pick(stage, [10, 10, 8, 8]), rest: 150, bw: true }, true),
+          X('v6f2', '45° back extension', 'Bodyweight only for now. Hips on the pad, ankles under the rollers. 3 seconds down, 1 second up. Stop the set at any pulling or pinch behind the knee. Stop each set with 3 good reps left. Rest 2.5 minutes.',
+            { n: pick(stage, [2, 3, 4, 4]), lo: pick(stage, [10, 10, 8, 8]), rest: 150, bw: true, noProgress: true }, true),
           X('v6f3', 'Hip thrust, glute machine', 'On the glute machine, not a barbell. Squeeze 1 second, lower over 2 seconds. Stop each set with 2 to 3 good reps left. Rest 2 minutes.',
             { n: pick(stage, [2, 3, 4, 3]), lo: pick(stage, [8, 8, 6, 5]), rest: 120 }, true),
           ...(stage === 0 ? [] : [X('v6f4', 'Hip thrust push and hold', `Only after the stage 1 checks. Push into the machine without moving it, build up smoothly, then hold. ${pick(stage, ['', 'At 60% effort.', 'At 80% effort.', 'All-out effort.'])} Rest 90 seconds.`,
@@ -1158,15 +1228,28 @@ const ROUTINE_V16_DAYS = [];
   // Easy weeks: the block's weights, half the sets, no automatic increases.
   const WARMUP_IDS = new Set(['v6m1', 'v6d1', 'v6f1']);
   const easy = ex => {
-    if (!ex.spec || WARMUP_IDS.has(ex.id)) return ex;
+    if (!ex.spec || WARMUP_IDS.has(ex.id) || ex.spec.mob) return ex;
     const s = { ...ex.spec, n: Math.ceil(ex.spec.n / 2), noProgress: true };
     if (s.rxText) s.rxText = s.rxText.replace(/^\d+/, String(s.n));
     return { ...ex, spec: s, rx: rxOf(s) };
   };
   const phaseOf = date => V16_PHASES.find(p => date >= p.start && date <= p.end);
-  const homeDay = () => ({ label: 'Home: ride and Raine’s exercises', badge: 'day-stretch', rest: true, notes: ['The 30-minute ride, then Raine’s five exercises.'], blocks: [['ride', 'Daily ride', 'heart', [RIDE]], ['raine', 'Raine’s exercises', 'leaf', RAINE]] });
-  const dayOff = () => ({ label: 'Day off', badge: 'day-rest', rest: true, notes: ['Day off: the 30-minute ride, Raine’s first four exercises and an easy walk.'],
-    blocks: [['ride', 'Daily ride', 'heart', [RIDE]], ['raine', 'Raine’s exercises', 'leaf', RAINE.slice(0, 4)], ['walk', 'Walk', 'heart', [C('v6x1', 'Easy walk', 'Easy pace.', '5 minutes')]]] });
+  // Weekends: the ride and "Every day". Weekdays with no gym session: the ride and the mobility sections.
+  const PAIN_ONLY = ['Stop any set if pain passes 3 out of 10.'];
+  const weekend = () => ({ label: 'Weekend', badge: 'day-rest', rest: true, notes: PAIN_ONLY,
+    blocks: [['ride', 'Ride', 'heart', [RIDE]], ['every', 'Every day', 'leaf', EVERY]] });
+  const noGym = dow => ({ label: 'Mobility day', badge: 'day-rest', rest: true, notes: PAIN_ONLY,
+    blocks: [['ride', 'Ride', 'heart', [RIDE]], ['before', 'Before your workout', 'flame', BEFORE(dow)], ['stretch', 'Stretches', 'leaf', STRETCH], ['roll', 'Rolling', 'target', ROLL], ['every', 'Every day', 'leaf', EVERY]] });
+  // Gym days: ride first, then before your workout, the workout (short Nordics last on Monday and Friday from Dec 28),
+  // stretches, rolling, and "Every day".
+  const gymBlocks = (dow, main, beforeDow) => [
+    ['ride', 'Ride', 'heart', [RIDE]],
+    ['before', 'Before your workout', 'flame', BEFORE(beforeDow ?? dow)],
+    ['main', 'Workout', 'dumbbell', main],
+    ['stretch', 'Stretches', 'leaf', STRETCH],
+    ['roll', 'Rolling', 'target', ROLL],
+    ['every', 'Every day', 'leaf', EVERY],
+  ];
 
   const add = (date, phase, d) => {
     const key = `v16-${date}`;
@@ -1189,13 +1272,11 @@ const ROUTINE_V16_DAYS = [];
     if (date === '2026-12-24') {
       // The first gym day uses week 1's Monday session.
       const m = T[1](0, date);
-      add(date, ph, { label: m.label, badge: 'day-full', notes: m.notes,
-        blocks: [['warm', 'Warm-up', 'flame', warmup(true)], ['raine', 'Raine’s exercises', 'leaf', RAINE], ['main', 'Main session', 'dumbbell', m.main], ['ride', 'Daily ride', 'heart', [RIDE]]] });
+      add(date, ph, { label: m.label, badge: 'day-full', notes: m.notes, blocks: gymBlocks(dow, m.main, 1) });
       continue;
     }
-    if (ph.key === 'start' || (ph.key === 'gap' && date <= '2027-02-19')) { add(date, ph, dow === 6 && ph.key === 'start' ? homeDay() : dayOff()); continue; }
-    if (dow === 6) { add(date, ph, homeDay()); continue; }
-    if (dow === 0) { add(date, ph, dayOff()); continue; }
+    if (dow === 6 || dow === 0) { add(date, ph, weekend()); continue; }
+    if (ph.key === 'start' || (ph.key === 'gap' && date <= '2027-02-19')) { add(date, ph, noGym(dow)); continue; }
     const stage = { w1: 0, b1: 1, e1: 1, b2: 2, e2: 2, b3: 3 }[ph.key];
     const isEasy = ph.key === 'e1' || ph.key === 'e2';
     const t = T[dow](stage, isEasy ? '' : date);
@@ -1204,20 +1285,11 @@ const ROUTINE_V16_DAYS = [];
     if (ph.key === 'e2') notes.unshift('Easy week: use block 2 weights and do half the sets.');
     add(date, ph, {
       label: t.label, badge: 'day-full', notes,
-      // Lifting days (Monday, Wednesday, Friday) end with the ride; other days start with it, then Raine's.
-      blocks: t.noSquat ? [
-        ['ride', 'Daily ride', 'heart', [RIDE]],
-        ['raine', 'Raine’s exercises', 'leaf', t.raine5 ? RAINE : RAINE.slice(0, 4)],
-        ['warm', 'Warm-up', 'flame', warmup(false, false)],
-        ['main', 'Main session', 'dumbbell', isEasy ? t.main.map(easy) : t.main],
-      ] : [
-        ['warm', 'Warm-up', 'flame', warmup(true)],
-        ['raine', 'Raine’s exercises', 'leaf', t.raine5 ? RAINE : RAINE.slice(0, 4)],
-        ['main', 'Main session', 'dumbbell', isEasy ? t.main.map(easy) : t.main],
-        ['ride', 'Daily ride', 'heart', [RIDE]],
-      ],
+      blocks: gymBlocks(dow, [...(isEasy ? t.main.map(easy) : t.main), ...((dow === 1 || dow === 5) && date >= '2026-12-28' ? [NORDIC] : [])]),
     });
   }
+  // No longer in the plan: kept so anything logged with them still shows by name.
+  EXERCISES['v16-retired'] = [...warmup(true), ...RAINE, C('v6x1', 'Easy walk', 'Easy pace.', '5 minutes')];
 }
 
 // ═══════════════════════ BASICS ═══════════════════════
@@ -2885,6 +2957,7 @@ function rideCard(date, ex, locked) {
 const MET = { easyBike: 3.5, seatBike: 5.8, standBike: 8.0, hiitBike: 8.8, lift: 3.5, hold: 2.8, body: 3.0, stretch: 2.3, walk: 2.8 };
 const isBikeEx = ex => !!specOf(ex).ride || /bike|riding|cycling/i.test(ex.name);
 function metFor(ex, k) {
+  if (specOf(ex).mob) return MET.stretch;
   if (/hiit/i.test(ex.name)) return MET.hiitBike;
   if (/bike|riding|cycling/i.test(ex.name)) return MET.easyBike;
   if (/walk/i.test(ex.name)) return MET.walk;
@@ -2912,7 +2985,7 @@ function exKcal(date, ex, e, kgIn) {
     if (num(e.kcalBike) > 0) return { kcal: num(e.kcalBike), bike: true, own: true };
     return { kcal: rideKcal(kg), bike: true };
   }
-  if (k === 'check') return e.done ? { kcal: netKcal(metFor(ex, k), rxMinutes(ex.rx), kg), bike: isBikeEx(ex) } : null;
+  if (k === 'check') return e.done ? { kcal: netKcal(metFor(ex, k), p.min || rxMinutes(ex.rx), kg), bike: isBikeEx(ex) } : null;
   let sets = Array.isArray(e.sets) && e.sets.length ? e.sets : e.weight ? [{ w: e.weight, r: e.reps, done: true }] : e.done ? Array.from({ length: p.n || 1 }, () => ({ done: true })) : [];
   sets = sets.filter(s => s && s.done);
   if (!sets.length) return null;
@@ -3003,7 +3076,7 @@ function exState(date, ex) {
   const e = entryOf(date, ex.id) || {};
   if (e.skip) return 'skip';
   const k = exKind(ex);
-  if (k === 'check' || k === 'ride') return e.done ? 'done' : 'todo';
+  if (k === 'check' || k === 'ride') return e.done || (specOf(ex).mob && (e.sets || []).some(s => s && s.done)) ? 'done' : 'todo';
   const sets = trainSets(date, ex);
   const d = sets.filter(s => s.done).length;
   return d && d === sets.length ? 'done' : d ? 'part' : 'todo';
@@ -3114,6 +3187,61 @@ function editBlock(date, ex, locked) {
   const inner = k === 'load' ? loadCard(date, ex, locked, false) : k === 'loghold' ? holdCard(date, ex, locked) : k === 'ride' ? rideCard(date, ex, locked) : `<div class="xl">${lightRow(date, ex, locked)}</div>`;
   return `<div class="tr-edit">${inner}<button class="btn btn-sec tr-close" data-act="edit-close" data-id="${ex.id}">Close</button></div>`;
 }
+// ── Sections and mobility rows ──
+const MOB_SECTIONS = /-(before|stretch|roll|every)$/;
+const secToggle = {};
+const sectionUndo = {};
+function sectionCounts(date, b) {
+  let done = 0;
+  let skipped = 0;
+  let total = 0;
+  b.ex.forEach(ex => {
+    if (specOf(ex).optional) return;
+    total++;
+    const s = exState(date, ex);
+    if (s === 'done') done++;
+    else if (s === 'skip') skipped++;
+  });
+  return { done, skipped, total, finished: total > 0 && done + skipped >= total };
+}
+function mobRow(date, ex, locked) {
+  const st = exState(date, ex);
+  const e = entryOf(date, ex.id) || {};
+  const done = st === 'done';
+  const dis = locked ? 'disabled' : '';
+  if (st === 'skip') {
+    return `<div class="mr skip" id="x-${ex.id}"><span class="mr-c">${icon('x', 13, 2.6)}</span>
+      <span class="mr-t"><b>${esc(ex.name)}</b><span class="mr-q">Skipped · ${esc(e.skip.reason || 'Other')}${e.skip.note ? ` · ${esc(e.skip.note)}` : ''}</span></span>
+      ${locked ? '' : `<button class="mr-s" data-act="undo" data-id="${ex.id}">Undo</button>`}</div>`;
+  }
+  return `<div class="mr ${done ? 'ok' : ''}" id="x-${ex.id}">
+    <button class="mr-c" data-act="mtoggle" data-id="${ex.id}" aria-pressed="${done}" aria-label="${esc(ex.name)} done" ${dis}>${icon('check', 15, 3)}</button>
+    <button class="mr-t" data-act="mtoggle" data-id="${ex.id}" ${dis}><b>${esc(ex.name)}</b> <span class="mr-a">${esc(ex.rx)}</span><span class="mr-q">${esc(ex.cue || '')}</span></button>
+    ${locked || done ? '' : `<button class="mr-s" data-act="skip" data-id="${ex.id}">Skip</button>`}
+  </div>`;
+}
+function checkAll(key) {
+  const date = tDate();
+  if (days[date]?.locked) return;
+  const b = blocksFor(planKey(date)).find(x => x.key === key);
+  if (!b) return;
+  sectionUndo[`${date}|${key}`] = JSON.stringify(b.ex.map(ex => [ex.id, entryOf(date, ex.id) || null]));
+  secToggle[`${date}|${key}`] = true; // stay open so Undo is in reach
+  b.ex.forEach(ex => {
+    if (exState(date, ex) === 'done' || exState(date, ex) === 'skip') return;
+    writeEntry(date, ex.id, { ...(entryOf(date, ex.id) || {}), done: true });
+  });
+  render();
+}
+function undoCheckAll(key) {
+  const date = tDate();
+  const saved = sectionUndo[`${date}|${key}`];
+  if (!saved) return;
+  delete sectionUndo[`${date}|${key}`];
+  JSON.parse(saved).forEach(([id, e]) => writeEntry(date, id, e || { done: false }));
+  render();
+}
+
 function viewToday() {
   const date = tDate();
   const key = planKey(date);
@@ -3123,7 +3251,7 @@ function viewToday() {
   const prog = todayProgress(date);
   let next = null;
   for (const ex of planExercises(key)) {
-    if (specOf(ex).optional) continue;
+    if (specOf(ex).optional || specOf(ex).mob) continue;
     const s = exState(date, ex);
     if (s === 'todo' || s === 'part') { next = ex.id; break; }
   }
@@ -3138,10 +3266,36 @@ function viewToday() {
       ${notesHtml(P)}
       ${locked ? `<div class="done-row">${icon('check', 20, 2.5)}<span>Workout finished${finished(days[date]) ? ` at ${new Date(days[date].session.finishedAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}` : ''}</span><button class="btn btn-sec" data-act="unfinish">Edit</button></div>` : ''}
     </section>`;
+  // Open the first unfinished section; the rest stay closed unless tapped.
+  const firstOpen = blocks.find(b => !sectionCounts(date, b).finished)?.key;
+  const sec = b => {
+    const c = sectionCounts(date, b);
+    const isMob = MOB_SECTIONS.test(b.key);
+    const t = secToggle[`${date}|${b.key}`];
+    const open = t != null ? t : b.key === firstOpen;
+    const undoable = sectionUndo[`${date}|${b.key}`];
+    const rows = b.ex.map(ex => (openEdit.has(ex.id) ? editBlock(date, ex, locked) : isMob ? mobRow(date, ex, locked) : todayRow(date, ex, locked, ex.id === next))).join('');
+    return `<section class="ts ${c.finished ? 'fin' : ''}">
+      <button class="ts-h" data-act="sec" data-key="${b.key}" aria-expanded="${open}">
+        <span class="ts-n">${esc(b.label)}</span>
+        <span class="ts-c">${c.finished && !c.skipped ? icon('check', 15, 3) : ''}${c.done} of ${c.total} done${c.skipped ? ` · ${c.skipped} skipped` : ''}</span>
+        <span class="chev">${icon('chev', 18)}</span>
+      </button>
+      ${open ? `<div class="ts-b">
+        ${isMob && !locked && (undoable || !c.finished) ? `<div class="ts-tools">${undoable ? `<button class="lk" data-act="checkall-undo" data-key="${b.key}">Undo check all</button>` : `<button class="lk" data-act="checkall" data-key="${b.key}">Check all</button>`}</div>` : ''}
+        <div class="${isMob ? 'ml' : 'tl'}">${rows}</div>
+      </div>` : ''}
+    </section>`;
+  };
+  // Anything logged today that isn't in today's plan stays visible.
+  const planIds = new Set(planExercises(key).map(ex => ex.id));
+  const extras = Object.entries(days[date]?.state || {}).filter(([id, e]) => !planIds.has(id) && e && (e.done || (e.sets || []).some(s => s && s.done)) && EX_BY_ID[id]);
+  const extraHtml = extras.length ? `<section class="ts fin"><div class="ts-h static"><span class="ts-n">Also logged</span><span class="ts-c">${extras.length}</span></div>
+      <div class="ts-b"><div class="ml">${extras.map(([id]) => `<div class="mr ok"><span class="mr-c">${icon('check', 15, 3)}</span><span class="mr-t"><b>${esc(EX_BY_ID[id].name)}</b></span></div>`).join('')}</div></div></section>` : '';
   const body = blocks.length
-    ? blocks.map(b => `<h2 class="tb-h">${esc(b.label)}</h2><div class="tl">${b.ex.map(ex => (openEdit.has(ex.id) ? editBlock(date, ex, locked) : todayRow(date, ex, locked, ex.id === next))).join('')}</div>`).join('')
+    ? blocks.map(sec).join('') + extraHtml
       + (locked || !(prog.done || prog.skipped) ? '' : `<button class="btn btn-primary block" data-act="finish" style="margin-top:18px">Finish workout</button>`)
-    : `<div class="card empty">${icon('moon', 32)}<p style="margin-top:8px">Nothing planned for this day.</p></div>`;
+    : `<div class="card empty">${icon('moon', 32)}<p style="margin-top:8px">Nothing planned for this day.</p></div>${extraHtml}`;
   return demoBar() + (date !== dateKey ? `<div class="note">${icon('calendar', 18)}<span>Editing <b>${fmtLong(date)}</b></span><button class="btn btn-sec" data-act="today">Back to today</button></div>` : '') +
     `<div class="today">${head}${body}</div>`;
 }
@@ -3153,7 +3307,7 @@ function withoutSkip(date, id) {
   if (e && e.skip) { const { skip, ...rest } = e; writeEntry(date, id, rest); }
 }
 // Log the recommendation in one tap.
-function quickDone(id) {
+function quickDone(id, quiet) {
   const date = tDate();
   if (days[date]?.locked) return;
   const ex = exInPlan(date, id);
@@ -3163,6 +3317,7 @@ function quickDone(id) {
   if (k === 'check' || k === 'ride') {
     if (k === 'ride' && ride.on && ride.id === id) finishRide(false);
     writeEntry(date, id, { ...(entryOf(date, id) || {}), done: true });
+    if (quiet) { render(); return; }
   } else {
     const sets = trainSets(date, ex);
     if (k === 'load') {
@@ -3213,7 +3368,7 @@ function undoEx(id) {
     return;
   }
   withoutSkip(date, id);
-  if (k === 'check' || k === 'ride') writeEntry(date, id, { ...(entryOf(date, id) || {}), done: false });
+  if (k === 'check' || k === 'ride') { const cur = entryOf(date, id) || {}; writeEntry(date, id, { ...cur, done: false, ...(Array.isArray(cur.sets) ? { sets: cur.sets.map(s => ({ ...s, done: false })) } : {}) }); }
   else saveSets(date, ex, trainSets(date, ex).map(s => ({ ...s, done: false })));
   render();
 }
@@ -3526,7 +3681,7 @@ function notesHtml(P) {
   const shown = notes.filter(key).map(n => (/pain passes 3/.test(n) ? 'Stop if pain passes 3 out of 10.' : n));
   const rest = notes.filter(n => !key(n));
   if (!shown.length && !rest.length) return '';
-  return `${shown.length ? `<div class="plan-note">${icon('target', 18)}<span>${shown.map(esc).join(' ')}</span></div>` : ''}${rest.length ? `<details class="howto" data-id="notes" ${openHow.has('notes') ? 'open' : ''}><summary>Notes</summary><p>${rest.map(esc).join(' ')}</p></details>` : ''}`;
+  return shown.length ? `<div class="plan-note">${icon('target', 18)}<span>${shown.map(esc).join(' ')}</span></div>` : '';
 }
 function planSummary(key) {
   const e = estimate(key);
@@ -3715,6 +3870,10 @@ function toast(msg, kind = '') {
       document.querySelectorAll('[data-act="skip-reason"]').forEach(b => b.setAttribute('aria-pressed', String(b === t)));
     }
     else if (a === 'skip-save') saveSkip();
+    else if (a === 'mtoggle') { if (exState(tDate(), exInPlan(tDate(), id)) === 'done') undoEx(id); else { quickDone(id, true); } }
+    else if (a === 'checkall') checkAll(t.dataset.key);
+    else if (a === 'checkall-undo') undoCheckAll(t.dataset.key);
+    else if (a === 'sec') { const k2 = `${tDate()}|${t.dataset.key}`; secToggle[k2] = t.getAttribute('aria-expanded') !== 'true'; render(); }
     else if (a === 'ride-start') { if (!days[tDate()]?.locked) startRide(tDate(), id); }
     else if (a === 'ride-pause') pauseRide();
     else if (a === 'ride-end') finishRide(false);
