@@ -114,7 +114,7 @@ svg { flex: none; }
 .view { max-width: 1280px; margin: 0 auto; padding: 18px 16px calc(112px + env(safe-area-inset-bottom)); }
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
   background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom);
 }
 .tabbar a { height: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; font-weight: 600; color: var(--muted); }
@@ -531,6 +531,40 @@ svg { flex: none; }
 .shop { list-style: none; display: grid; }
 .shop li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 15px; }
 .shop li:first-child { border-top: 0; }
+.meals-page { max-width: 760px; margin: 0 auto; display: grid; gap: 12px; }
+.meals-page .ph { margin-bottom: 2px; }
+.mday { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; overflow: visible; }
+.mday .chip { display: grid; place-items: center; min-width: 0; min-height: 52px; padding: 4px 0; border-radius: 14px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.mday .chip span { font-size: 11px; font-weight: 700; }
+.mday .chip[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.mday .chip.today:not([aria-pressed=true]) { border-color: var(--accent); color: var(--acc-ink); }
+.meal-sum { padding: 16px; display: grid; gap: 10px; }
+.ms-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ms { display: grid; align-content: start; gap: 2px; padding: 10px; border-radius: 12px; background: var(--panel-2); }
+.ms .l { font-size: 12px; font-weight: 700; color: var(--muted); }
+.ms .v { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ms .v b { font-size: 20px; color: var(--ink); font-weight: 800; font-stretch: 80%; }
+.ms .q { font-size: 11px; line-height: 1.3; color: var(--muted); }
+.meal-card { padding: 4px 12px 14px; }
+.mc-h { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 4px; }
+.mc-t { display: grid; gap: 1px; padding: 10px 0; text-align: left; }
+.mc-w { font-size: 12px; font-weight: 700; color: var(--muted); }
+.mc-t b { font-size: 17px; font-weight: 700; line-height: 1.25; }
+.mc-m { font-size: 13px; color: var(--muted); }
+.meal-card .mr-c { color: transparent; }
+.meal-card.ok .mr-c svg { background: var(--accent); border-color: var(--accent); color: #fff; }
+.meal-card.ok .mc-t b { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.mt { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 2px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.mt th { padding: 6px 2px; border-bottom: 1px solid var(--line); text-align: right; font-size: 11px; font-weight: 700; color: var(--muted); }
+.mt th:first-child { width: 44%; }
+.mt th:first-child, .mt td:first-child { text-align: left; padding-left: 4px; }
+.mt td { padding: 7px 2px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; }
+.mt td:first-child b { display: block; font-size: 13px; font-weight: 600; line-height: 1.3; }
+.mt td:first-child span { display: block; font-size: 12px; color: var(--muted); }
+.mt tfoot td { padding-top: 8px; border-bottom: 0; font-weight: 800; }
+.mt-note { padding: 2px 4px 0 48px; }
+.mc-steps { padding: 10px 4px 0; font-size: 14px; line-height: 1.45; }
+.mc-steps ol { display: grid; gap: 3px; margin: 4px 0 0 18px; }
 .ts-undo { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px 6px; margin-top: -8px; font-size: 13px; color: var(--muted); }
 .mr { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 4px; border-top: 1px solid var(--line); }
 .ml .mr:first-child { border-top: 0; }
@@ -2389,6 +2423,7 @@ const ICONS = {
   dumbbell: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
   grid: '<rect x="3.5" y="3.5" width="7" height="8" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.5"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.5"/><rect x="3.5" y="14.5" width="7" height="6" rx="1.5"/>',
   trend: '<path d="m3.5 17 6-6 4 4 7-7"/><path d="M15 8h5.5v5.5"/>',
+  bowl: '<path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M8 8c0-1.2.8-2 2-2.2M12.5 8c0-1.6 1-2.8 2.5-3.2"/>',
   calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
@@ -2418,10 +2453,11 @@ const icon = (name, size = 20, sw = 2) =>
 // ═══════════════════════ ROUTING ═══════════════════════
 const NAV = [
   { id: 'today', label: 'Today', icon: 'dumbbell' },
+  { id: 'meals', label: 'Meals', icon: 'bowl' },
   { id: 'history', label: 'History', icon: 'calendar' },
   { id: 'prefs', label: 'Settings', icon: 'gear' },
 ];
-const ROUTES = ['today', 'history', 'prefs'];
+const ROUTES = ['today', 'meals', 'history', 'prefs'];
 const OLD_ROUTES = { train: 'today', overview: 'today', program: 'today', lifts: 'history' };
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
@@ -3656,7 +3692,7 @@ function viewToday() {
   const firstUnfinished = () => blocks.find((b, i) => !counts[i].finished)?.key || '';
   let openKey = openSec[date];
   const oi = blocks.findIndex(b => b.key === openKey);
-  if (openKey === undefined || (openKey && openKey !== 'meals' && oi < 0)) openKey = firstUnfinished();
+  if (openKey === undefined || (openKey && oi < 0)) openKey = firstUnfinished();
   else if (oi >= 0 && counts[oi].finished && secWasFinished[`${date}|${openKey}`] === false) {
     // The open section was just finished: open the next unfinished one after it.
     const order = blocks.map((b, i) => i).slice(oi + 1).concat(blocks.map((b, i) => i).slice(0, oi));
@@ -3697,9 +3733,9 @@ function viewToday() {
   const extraHtml = extras.length ? `<section class="ts fin"><div class="ts-h static"><span class="ts-n">Also logged</span><span class="ts-c">${extras.length}</span></div>
       <div class="ts-b"><div class="ml">${extras.map(([id]) => `<div class="mr ok"><span class="mr-c">${icon('check', 15, 3)}</span><span class="mr-t"><b>${esc(EX_BY_ID[id].name)}</b></span></div>`).join('')}</div></div></section>` : '';
   const body = blocks.length
-    ? blocks.map(sec).join('') + extraHtml + mealsSection(date, openKey === 'meals')
+    ? blocks.map(sec).join('') + extraHtml
       + (locked || !(prog.done || prog.skipped) ? '' : `<button class="btn btn-primary block" data-act="finish" style="margin-top:18px">Finish workout</button>`)
-    : `<div class="card empty">${icon('moon', 32)}<p style="margin-top:8px">Nothing planned for this day.</p></div>${extraHtml}${mealsSection(date, openKey === 'meals')}`;
+    : `<div class="card empty">${icon('moon', 32)}<p style="margin-top:8px">Nothing planned for this day.</p></div>${extraHtml}`;
   return demoBar() + (date !== dateKey ? `<div class="note">${icon('calendar', 18)}<span>Editing <b>${fmtLong(date)}</b></span><button class="btn btn-sec" data-act="today">Back to today</button></div>` : '') +
     `<div class="today">${head}${body}</div>`;
 }
@@ -3830,40 +3866,53 @@ function exerciseProgress() {
 }
 
 // ═══════════════════════ MEALS ═══════════════════════
-// The daily meal plan. All numbers are estimates. Meals are checked off like stretches and saved with the day
-// (ids start with "meal_"), but they never count as training and never touch the calories-burned bar.
-const MEAL_TARGET = 'About 1,900 to 2,000 calories and 135 to 165 g protein a day.';
+// The daily meal plan, on its own page. All numbers are estimates. Meals are checked off and saved with the day
+// (ids start with "meal_"), but never count as training and never touch the calories-burned bar.
+// Every total is added up from the ingredients shown; only the displayed number is rounded.
+// Ingredient rows: [name, amount, calories, protein g, carbs g, fat g, weekdays only].
+const MEAL_TARGET = 'Estimates. Target about 1,900 to 2,000 calories and 135 to 165 g protein a day.';
 const MEAL_RECIPES = {
   smoothie: {
-    name: 'Mangosicle smoothie', kcal: 370, p: 27, c: 60, f: 3, makes: 'About 1 litre',
-    ing: wk => ['640 ml cold water', '31 g vanilla whey', ...(wk ? ['5 g matcha (weekdays)'] : []), '15 ml lime juice', '225 g frozen mango', '75 g frozen pineapple', '40 g vanilla frozen yogurt', '2 g ginger'],
+    name: 'Mangosicle smoothie', makes: 'Makes about 1 litre.',
+    ing: [
+      ['Cold water', '640 ml', 0, 0, 0, 0], ['Vanilla whey', '31 g', 120, 24, 3, 1.5], ['Matcha (weekdays)', '5 g', 13, 1.5, 2, 0.3, true],
+      ['Lime juice', '15 ml', 4, 0.1, 1.3, 0], ['Frozen mango', '225 g', 145, 1.5, 35, 0.7], ['Frozen pineapple', '75 g', 38, 0.4, 9.5, 0.1],
+      ['Vanilla frozen yogurt', '40 g', 48, 1.2, 8.4, 1.1], ['Ginger', '2 g', 2, 0, 0.4, 0],
+    ],
     steps: ['Water first, then the whey, then the rest.', 'Blend for 60 seconds.'],
   },
   burrito: {
-    name: 'Beef and bean burrito', kcal: 609, p: 42, c: 76, f: 14,
-    ing: () => ['1 large flour tortilla', '120 g extra-lean ground beef (raw)', '60 g black beans', '70 g cooked white rice', '30 g bell pepper', '20 g onion', '30 g 1% cottage cheese', '15 g Bone Suckin’ Sauce', '0.5 g salt'],
+    name: 'Beef and bean burrito',
+    ing: [
+      ['Large flour tortilla', '1', 210, 6, 35, 5], ['Extra-lean ground beef, raw', '120 g', 182, 25.1, 0, 8.4], ['Black beans', '60 g', 68, 4.5, 12.2, 0.2],
+      ['Cooked white rice', '70 g', 91, 1.9, 19.7, 0.2], ['Bell pepper', '30 g', 8, 0.3, 1.8, 0.1], ['Onion', '20 g', 8, 0.2, 1.9, 0],
+      ['1% cottage cheese', '30 g', 22, 3.7, 0.8, 0.3], ['Bone Suckin’ Sauce', '15 g', 20, 0, 5, 0], ['Salt', '0.5 g', 0, 0, 0, 0],
+    ],
     steps: ['From the fridge: microwave 2 to 2.5 minutes, flipping halfway.', 'From frozen: 4 minutes at 70% power.'],
   },
   salmon: {
-    name: 'Teriyaki salmon bowl', kcal: 623, p: 54, c: 64, f: 18,
-    ing: () => ['170 g sockeye salmon (raw)', '160 g cooked white rice', '75 g shelled edamame', '100 g broccoli', '15 g Bone Suckin’ Teriyaki', '5 g olive oil'],
+    name: 'Teriyaki salmon bowl',
+    ing: [
+      ['Sockeye salmon, raw', '170 g', 223, 37.9, 0, 8], ['Cooked white rice', '160 g', 208, 4.3, 45.1, 0.5], ['Shelled edamame', '75 g', 91, 8.9, 6.7, 3.9],
+      ['Broccoli', '100 g', 35, 2.4, 7.2, 0.4], ['Bone Suckin’ Teriyaki', '15 g', 23, 0, 5, 0], ['Olive oil', '5 g', 44, 0, 0, 5],
+    ],
     steps: ['Thaw the salmon in the fridge the night before.', 'Bake at 400°F for 12 to 14 minutes.', 'Microwave the rice, edamame and broccoli for 3 to 4 minutes.'],
   },
   penne: {
-    name: 'Creamy chicken penne', kcal: 606, p: 57, c: 63, f: 13,
-    ing: () => ['70 g dry penne', '130 g chicken breast (raw)', '100 g 1% cottage cheese', '10 g parmesan', '100 g broccoli', '5 g olive oil', '0.5 g salt'],
+    name: 'Creamy chicken penne',
+    ing: [
+      ['Dry penne', '70 g', 260, 9.1, 52.5, 1], ['Chicken breast, raw', '130 g', 156, 29.3, 0, 3.4], ['1% cottage cheese', '100 g', 72, 12.4, 2.7, 1],
+      ['Parmesan', '10 g', 39, 3.6, 0.3, 2.6], ['Broccoli', '100 g', 35, 2.4, 7.2, 0.4], ['Olive oil', '5 g', 44, 0, 0, 5], ['Salt', '0.5 g', 0, 0, 0, 0],
+    ],
     steps: ['From the fridge: microwave 2 to 3 minutes, stirring halfway.', 'If frozen, thaw overnight in the fridge first.'],
   },
   home: {
-    name: 'Strawberries and cottage cheese', kcal: 354, p: 32, c: 52, f: 4,
-    ing: () => ['600 g strawberries (about 4 cups)', '225 g 1% cottage cheese'],
+    name: 'Strawberries and cottage cheese',
+    ing: [['Strawberries (about 4 cups)', '600 g', 192, 4, 46.1, 1.8], ['1% cottage cheese', '225 g', 162, 27.9, 6.1, 2.3]],
     steps: [],
   },
-  out: {
-    name: 'Chicken salad, dressing on the side', kcal: 425, p: 30, approx: true,
-    ing: () => [],
-    steps: ['About 425 calories and 30 g protein. Carbs and fat vary.'],
-  },
+  // Restaurants vary, so there's no ingredient table: about 425 calories and 30 g protein, carbs and fat not counted.
+  out: { name: 'Chicken salad, dressing on the side', out: { kcal: 425, p: 30 }, ing: [], steps: [] },
 };
 const MEAL_PREP = [
   'Rice: cook 380 g dry (about 1,130 g cooked).',
@@ -3881,9 +3930,23 @@ const MEAL_SHOP = [
   ['Bell peppers', '210 g'], ['Onion', '140 g'], ['Limes', '4'], ['Ginger', '14 g'], ['Matcha', '25 g'], ['Parmesan', '30 g'], ['Olive oil', '35 g'],
   ['Bone Suckin’ Sauce', '105 g'], ['Bone Suckin’ Teriyaki', '60 g'],
 ];
-const openRecipe = new Set();
+let mealDate = null;
+const mDate = () => (mealDate && DATE_RE.test(mealDate) ? mealDate : dateKey);
+// Round to one decimal first, so 53.4999… from adding rows shows as 54, like its 53.5 total.
+const r0 = n => Math.round(Math.round(n * 10) / 10);
+const g1 = n => { const r = Math.round(n * 10) / 10; return Number.isInteger(r) ? String(r) : r.toFixed(1); };
 
-// That day's four meals, in order. Salmon on Monday, Wednesday, Friday and Sunday; penne on the other days.
+// A meal's ingredients for a date (weekends leave out the matcha) and its totals.
+function mealIngredients(r, date) {
+  const weekday = ![0, 6].includes(toDate(date).getDay());
+  return MEAL_RECIPES[r].ing.filter(x => weekday || !x[6]);
+}
+function mealSum(r, date) {
+  const R = MEAL_RECIPES[r];
+  if (R.out) return { kcal: R.out.kcal, p: R.out.p, c: null, f: null };
+  return mealIngredients(r, date).reduce((a, x) => ({ kcal: a.kcal + x[2], p: a.p + x[3], c: a.c + x[4], f: a.f + x[5] }), { kcal: 0, p: 0, c: 0, f: 0 });
+}
+// That day's four meals. Salmon on Monday, Wednesday, Friday and Sunday; penne on the other days.
 function mealsFor(date) {
   const dow = toDate(date).getDay();
   const st = days[date]?.state || {};
@@ -3893,62 +3956,62 @@ function mealsFor(date) {
     { id: 'meal_late', when: 'Late morning', r: 'burrito' },
     { id: 'meal_lunch', when: 'Big lunch', r: [1, 3, 5, 0].includes(dow) ? 'salmon' : 'penne' },
     { id: 'meal_evening', when: out ? 'Evening out' : 'Evening', r: out ? 'out' : 'home', evening: true },
-  ].map(m => ({ ...m, ...MEAL_RECIPES[m.r], done: !!st[m.id]?.done }));
+  ].map(m => ({ ...m, name: MEAL_RECIPES[m.r].name, sum: mealSum(m.r, date), done: !!st[m.id]?.done }));
 }
 function mealTotals(date) {
   const ms = mealsFor(date);
-  const sum = (list, k) => list.reduce((a, m) => a + m[k], 0);
+  const add = (list, k) => list.reduce((a, m) => a + (m.sum[k] || 0), 0);
   const eaten = ms.filter(m => m.done);
-  return { n: eaten.length, total: ms.length, kcal: sum(eaten, 'kcal'), p: sum(eaten, 'p'), planKcal: sum(ms, 'kcal'), planP: sum(ms, 'p') };
+  return {
+    n: eaten.length, total: ms.length,
+    kcal: add(eaten, 'kcal'), p: add(eaten, 'p'), c: add(eaten, 'c'), f: add(eaten, 'f'),
+    planKcal: add(ms, 'kcal'), planP: add(ms, 'p'), planC: add(ms, 'c'), planF: add(ms, 'f'),
+    outVaries: ms.some(m => m.r === 'out'),
+  };
 }
 function writeMeal(date, id, changes) {
   const rec = getDay(date);
   putDay(date, { state: { ...(rec.state || {}), [id]: { ...(rec.state?.[id] || {}), ...changes } } });
 }
-function mealRow(date, m) {
-  const wk = ![0, 6].includes(toDate(date).getDay());
+
+function mealCard(date, m) {
   const R = MEAL_RECIPES[m.r];
-  const facts = `${m.approx ? 'About ' : ''}${fmtInt(m.kcal)} cal · ${m.p} g protein`;
-  const recipe = openRecipe.has(m.id) ? `<div class="meal-r">
-      ${R.makes ? `<p class="small muted">${esc(R.makes)} · ${R.c} g carbs · ${R.f} g fat</p>` : R.c != null ? `<p class="small muted">${R.c} g carbs · ${R.f} g fat</p>` : ''}
-      ${R.ing(wk).length ? `<ul>${R.ing(wk).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-      ${R.steps.length ? `<ol>${R.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
-    </div>` : '';
-  return `<div class="mr meal ${m.done ? 'ok' : ''}" id="x-${m.id}">
+  const s = m.sum;
+  const macros = R.out ? `About ${fmtInt(s.kcal)} cal · ${s.p} g protein · carbs and fat vary` : `${fmtInt(s.kcal)} cal · ${r0(s.p)} g protein · ${r0(s.c)} g carbs · ${r0(s.f)} g fat`;
+  const rows = mealIngredients(m.r, date);
+  const table = rows.length ? `<table class="mt">
+      <thead><tr><th scope="col">Ingredient</th><th scope="col">Cal</th><th scope="col">Protein</th><th scope="col">Carbs</th><th scope="col">Fat</th></tr></thead>
+      <tbody>${rows.map(x => `<tr><td><b>${esc(x[0])}</b><span>${esc(x[1])}</span></td><td>${fmtInt(x[2])}</td><td>${g1(x[3])}</td><td>${g1(x[4])}</td><td>${g1(x[5])}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td>Total</td><td>${fmtInt(s.kcal)}</td><td>${g1(s.p)}</td><td>${g1(s.c)}</td><td>${g1(s.f)}</td></tr></tfoot>
+    </table>` : `<p class="small muted mt-note">Restaurants vary, so there’s no ingredient list. Counted as about ${fmtInt(s.kcal)} calories and ${s.p} g protein; carbs and fat aren’t counted.</p>`;
+  return `<section class="card meal-card ${m.done ? 'ok' : ''}" id="x-${m.id}">
+    <div class="mc-h">
       <button class="mr-c" data-act="meal" data-id="${m.id}" aria-pressed="${m.done}" aria-label="${esc(m.when)}: ${esc(m.name)} eaten">${icon('check', 15, 3)}</button>
-      <button class="mr-t" data-act="meal" data-id="${m.id}"><span class="mr-a">${esc(m.when)}</span><b>${esc(m.name)}</b><span class="mr-k">${facts}</span></button>
-      <button class="mr-s" data-act="recipe" data-id="${m.id}" aria-expanded="${openRecipe.has(m.id)}">${R.ing(wk).length || R.steps.length ? (openRecipe.has(m.id) ? 'Hide' : 'Recipe') : ''}</button>
+      <button class="mc-t" data-act="meal" data-id="${m.id}"><span class="mc-w">${esc(m.when)}</span><b>${esc(m.name)}</b><span class="mc-m">${macros}</span></button>
     </div>
     ${m.evening ? `<div class="meal-where"><span>Tonight</span><div class="seg" role="group" aria-label="Evening meal">
       <button data-act="meal-where" data-w="home" aria-pressed="${m.r === 'home'}">Home</button><button data-act="meal-where" data-w="out" aria-pressed="${m.r === 'out'}">Out</button></div></div>` : ''}
-    ${recipe}`;
-}
-function mealsSection(date, open) {
-  const t = mealTotals(date);
-  const done = t.n === t.total;
-  return `<section class="ts meals ${done ? 'fin' : ''}" id="s-meals">
-    <button class="ts-h" data-act="sec" data-key="meals" aria-expanded="${open}">
-      <span class="ts-n">Meals</span>
-      <span class="ts-c">${done ? icon('check', 15, 3) : ''}${t.n} of ${t.total} eaten</span>
-      <span class="chev">${icon('chev', 18)}</span>
-    </button>
-    ${open ? `<div class="ts-b">
-      <div class="meal-tot"><span><b>${fmtInt(t.kcal)}</b> of ≈ ${fmtInt(t.planKcal)} calories eaten</span><span>${t.p} of ${t.planP} g protein</span></div>
-      <div class="pbar" aria-hidden="true"><i style="width:${t.planKcal ? Math.min(100, Math.round((t.kcal / t.planKcal) * 100)) : 0}%"></i></div>
-      <div class="ml">${mealsFor(date).map(m => mealRow(date, m)).join('')}</div>
-      <div class="ts-tools" style="justify-content:space-between"><span class="small muted">Estimates.</span><button class="lk" data-act="meal-prep">Sunday prep and shopping list</button></div>
-    </div>` : ''}
+    ${table}
+    ${R.makes || R.steps.length ? `<div class="mc-steps">${R.makes ? `<p class="small muted">${esc(R.makes)}</p>` : ''}${R.steps.length ? `<ol>${R.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}</div>` : ''}
   </section>`;
 }
-function openMealPrep() {
-  document.getElementById('sumBody').innerHTML = `
-    <h2 id="sumTitle">Sunday prep</h2>
-    <p class="small muted" style="margin-bottom:10px">${esc(MEAL_TARGET)}</p>
-    <ol class="prep">${MEAL_PREP.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
-    <h3 class="tb-h" style="margin:18px 0 6px">Weekly shopping</h3>
-    <ul class="shop">${MEAL_SHOP.map(([n, q]) => `<li><span>${esc(n)}</span><b>${esc(q)}</b></li>`).join('')}</ul>
-    <div class="modal-actions" style="margin-top:16px"><button class="btn btn-primary" data-act="sum-close">Done</button></div>`;
-  document.getElementById('summary').classList.add('show');
+
+function viewMeals() {
+  const date = mDate();
+  const t = mealTotals(date);
+  const mon = mondayOf(date);
+  const picker = `<div class="chips mday" role="group" aria-label="Day">${Array.from({ length: 7 }, (_, i) => addDays(mon, i)).map(d => `<button class="chip ${d === dateKey ? 'today' : ''}" data-act="meal-day" data-date="${d}" aria-pressed="${d === date}"><span>${toDate(d).toLocaleDateString('en-US', { weekday: 'short' })}</span> ${toDate(d).getDate()}</button>`).join('')}</div>`;
+  const stat = (label, eaten, plan, unit, varies) => `<div class="ms"><span class="l">${label}</span><span class="v"><b>${unit === 'cal' ? fmtInt(eaten) : r0(eaten)}</b> / ${unit === 'cal' ? fmtInt(plan) : r0(plan)}${unit === 'cal' ? '' : ' g'}</span>${varies ? '<span class="q">plus the evening out</span>' : ''}</div>`;
+  const summary = `<section class="card meal-sum">
+      <div class="kc-line"><span><b>${fmtInt(t.kcal)}</b> of ≈ ${fmtInt(t.planKcal)} calories eaten</span><span class="kc-s">${t.n} of ${t.total} meals</span></div>
+      <div class="pbar kcbar" aria-hidden="true"><i style="width:${t.planKcal ? Math.min(100, Math.round((t.kcal / t.planKcal) * 100)) : 0}%"></i></div>
+      <div class="ms-row">${stat('Protein', t.p, t.planP, 'g')}${stat('Carbs', t.c, t.planC, 'g', t.outVaries)}${stat('Fat', t.f, t.planF, 'g', t.outVaries)}</div>
+    </section>`;
+  const prep = `<section class="card"><div class="ch"><h2>Sunday prep</h2></div><div class="cb"><ol class="prep">${MEAL_PREP.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div></section>
+    <section class="card"><div class="ch"><h2>Weekly shopping</h2></div><div class="cb"><ul class="shop">${MEAL_SHOP.map(([n, q]) => `<li><span>${esc(n)}</span><b>${esc(q)}</b></li>`).join('')}</ul></div></section>`;
+  return demoBar() + `<div class="meals-page">${ph('Meals', `${date === dateKey ? 'Today' : fmtLong(date)}. ${MEAL_TARGET}`)}${picker}${summary}
+    ${mealsFor(date).map(m => mealCard(date, m)).join('')}
+    ${prep}</div>`;
 }
 
 // ═══════════════════════ LIFTS ═══════════════════════
@@ -4365,7 +4428,7 @@ function renderNav(r) {
   const spN = sectionProgress(date);
   document.getElementById('topProg').style.width = active === 'today' && spN.total ? `${(spN.done / spN.total) * 100}%` : '0';
 }
-const VIEWS = { today: viewToday, lift: r => viewLift(r.slug), history: viewHistory, prefs: viewPrefs };
+const VIEWS = { today: viewToday, meals: viewMeals, lift: r => viewLift(r.slug), history: viewHistory, prefs: viewPrefs };
 function render() {
   const r = route();
   CHARTS = {};
@@ -4486,10 +4549,9 @@ function toast(msg, kind = '') {
     }
     else if (a === 'import') openImport();
     else if (a === 'signout') signOut();
-    else if (a === 'meal') { const d = tDate(); writeMeal(d, id, { done: !days[d]?.state?.[id]?.done }); render(); }
-    else if (a === 'recipe') { if (openRecipe.has(id)) openRecipe.delete(id); else openRecipe.add(id); render(); }
-    else if (a === 'meal-where') { writeMeal(tDate(), 'meal_evening', { where: t.dataset.w }); render(); }
-    else if (a === 'meal-prep') openMealPrep();
+    else if (a === 'meal') { const d = mDate(); writeMeal(d, id, { done: !days[d]?.state?.[id]?.done }); render(); }
+    else if (a === 'meal-where') { writeMeal(mDate(), 'meal_evening', { where: t.dataset.w }); render(); }
+    else if (a === 'meal-day') { mealDate = t.dataset.date === dateKey ? null : t.dataset.date; render(); }
     else if (a === 'backup') copyBackup();
     else if (a === 'demo-on') enterDemo();
     else if (a === 'demo-off') exitDemo();
