@@ -455,6 +455,12 @@ svg { flex: none; }
 .today-h { display: grid; gap: 10px; padding: 2px 2px 4px; }
 .today-h h1 { font-weight: 800; font-stretch: 70%; font-size: clamp(34px, 8.5vw, 48px); line-height: 1; letter-spacing: -0.01em; }
 .th-line { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; font-weight: 600; color: var(--muted); }
+.kc-line { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 15px; font-weight: 600; color: var(--muted); }
+.kc-line b { font-weight: 800; font-stretch: 75%; font-size: 26px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.kc-s { font-size: 13px; }
+.kcbar { height: 10px; border-radius: 5px; }
+.kcbar i { border-radius: 5px; }
+.kc-need { display: grid; gap: 8px; margin-top: 4px; }
 .tb-h { font-size: 13px; font-weight: 700; color: var(--muted); margin: 20px 4px 8px; }
 .tl { display: grid; gap: 8px; }
 .tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 14px 12px 12px 16px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); }
@@ -2993,7 +2999,7 @@ function exKcal(date, ex, e, kgIn) {
     if (num(e.kcalBike) > 0) return { kcal: num(e.kcalBike), bike: true, own: true };
     return { kcal: rideKcal(kg), bike: true };
   }
-  if (k === 'check') return e.done ? { kcal: netKcal(metFor(ex, k), p.min || rxMinutes(ex.rx), kg), bike: isBikeEx(ex) } : null;
+  if (k === 'check') return e.done || (p.mob && (e.sets || []).some(s => s && s.done)) ? { kcal: netKcal(metFor(ex, k), p.min || rxMinutes(ex.rx), kg), bike: isBikeEx(ex) } : null;
   let sets = Array.isArray(e.sets) && e.sets.length ? e.sets : e.weight ? [{ w: e.weight, r: e.reps, done: true }] : e.done ? Array.from({ length: p.n || 1 }, () => ({ done: true })) : [];
   sets = sets.filter(s => s && s.done);
   if (!sets.length) return null;
@@ -3006,6 +3012,43 @@ function exKcal(date, ex, e, kgIn) {
     if (i) sec += p.rest || (k === 'load' ? prefs.rest : k === 'hold' || k === 'loghold' ? 20 : 30);
   });
   return { kcal: netKcal(metFor(ex, k), sec / 60, kg), bike: false };
+}
+// Today's calorie bar. The total counts every planned exercise as done with its recommended sets, holds and rests;
+// once an exercise is fully done, its logged work (or the bike's own number) takes its place, so a finished day fills the bar.
+// Skipped exercises add nothing burned and leave the total as it was. Optional exercises count only once logged.
+function updateKcalBar() {
+  const b = document.querySelector('[data-kc-burned]');
+  const pk = b && dayPlanKcal(tDate());
+  if (!pk) return;
+  b.textContent = fmtInt(pk.burned);
+  document.querySelector('[data-kc-total]').textContent = fmtInt(pk.total);
+  const bar = document.querySelector('.kcbar');
+  bar.querySelector('i').style.width = `${pk.total ? Math.min(100, Math.round((pk.burned / pk.total) * 100)) : 0}%`;
+  bar.setAttribute('aria-label', `${fmtInt(pk.burned)} of about ${fmtInt(pk.total)} calories`);
+}
+function dayPlanKcal(date) {
+  const kg = bodyKg();
+  if (!kg) return null;
+  const plan = planExercises(planKey(date));
+  const st = days[date]?.state || {};
+  let total = 0;
+  let burned = 0;
+  plan.forEach(ex => {
+    const e = st[ex.id];
+    const actual = e ? exKcal(date, ex, e, kg) : null;
+    if (actual) burned += actual.kcal;
+    if (actual && exState(date, ex) === 'done') total += actual.kcal;
+    else if (!specOf(ex).optional) total += exKcal(date, ex, { done: true }, kg)?.kcal || 0;
+    else if (actual) total += actual.kcal;
+  });
+  Object.entries(st).forEach(([id, e]) => {
+    if (plan.some(x => x.id === id) || !EX_BY_ID[id] || !e) return;
+    const c = exKcal(date, EX_BY_ID[id], e, kg);
+    if (c) { burned += c.kcal; total += c.kcal; }
+  });
+  burned = Math.round(burned);
+  total = Math.max(Math.round(total), burned);
+  return { burned, total };
 }
 // A day's calories: saved with the session when it was finished, otherwise worked out from what's logged.
 function dayKcal(date, live) {
@@ -3275,13 +3318,17 @@ function viewToday() {
   }
   const kc = dayKcal(date);
   const sp = sectionProgress(date);
+  const pk = dayPlanKcal(date);
   const pct = sp.total ? Math.round((sp.done / sp.total) * 100) : 0;
   const finished = rec => rec?.session?.finishedAt;
   const head = `<section class="today-h">
       <p class="eyebrow">${date === dateKey ? `Today · ${fmtLong(date)}` : fmtLong(date)}</p>
       <h1>${blocks.length ? esc(P.label) : 'Nothing planned'}</h1>
-      ${blocks.length ? `<div class="th-line"><span>${sp.done} of ${sp.total} sections done</span>${kc ? `<span>${kc.bikeOwn ? '' : '≈ '}${fmtInt(kc.total)} kcal</span>` : ''}</div>
-      <div class="pbar" aria-hidden="true"><i style="width:${pct}%"></i></div>` : ''}
+      ${!blocks.length ? '' : pk ? `<div class="kc-line"><span><b data-kc-burned>${fmtInt(pk.burned)}</b> of ≈ <span data-kc-total>${fmtInt(pk.total)}</span> calories</span><span class="kc-s">${sp.done} of ${sp.total} sections done</span></div>
+      <div class="pbar kcbar" role="img" aria-label="${fmtInt(pk.burned)} of about ${fmtInt(pk.total)} calories"><i style="width:${pk.total ? Math.min(100, Math.round((pk.burned / pk.total) * 100)) : 0}%"></i></div>`
+      : `<div class="th-line"><span>${sp.done} of ${sp.total} sections done</span></div>
+      <div class="pbar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+      <div class="kc-need"><p class="small muted">Calories need your body weight. It’s saved with your own workout data, not in the app’s code.</p>${weightForm()}</div>`}
       ${notesHtml(P)}
       ${locked ? `<div class="done-row">${icon('check', 20, 2.5)}<span>Workout finished${finished(days[date]) ? ` at ${new Date(days[date].session.finishedAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}` : ''}</span><button class="btn btn-sec" data-act="unfinish">Edit</button></div>` : ''}
     </section>`;
@@ -4014,8 +4061,9 @@ function toast(msg, kind = '') {
       writeEntry(date, el.dataset.id, { ...(entryOf(date, el.dataset.id) || {}), kcalBike: clean });
       const kc = el.parentElement.querySelector('.kc');
       if (kc) kc.textContent = num(clean) > 0 ? `${fmtInt(num(clean))} kcal from the bike` : '';
+      updateKcalBar();
     }
-    else if (el.classList.contains('si') && el.dataset.f) onSetInput(el);
+    else if (el.classList.contains('si') && el.dataset.f) { onSetInput(el); updateKcalBar(); }
     else if (el.id === 'liftSearch') { liftQuery = el.value; document.getElementById('liftList').innerHTML = liftRows(); }
     else if (el.id === 'importText') previewImport();
   });
