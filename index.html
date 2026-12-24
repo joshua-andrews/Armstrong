@@ -848,7 +848,7 @@ const SECTION_LABELS = {
 // ═══════════════════════ ROUTINE v1.6 ═══════════════════════
 // The active plan from Dec 24. It changes by date: each phase uses its own version of the weekday templates
 // below. Exercises carry a `spec` the logger reads: n = sets, lo/hi = rep range, sec/secHi = hold length,
-// side = per leg or per side, rest = seconds, sideRest = seconds between sides, noProgress = no automatic
+// side = per leg or per side, log = a timed hold that also logs weight and pain, w0 = starting weight, rest = seconds, sideRest = seconds between sides, noProgress = no automatic
 // weight increases, bw = bodyweight by default, optional = not counted in progress, test = a test set that
 // targets ignore, ramp = warm-up sets as a share of another lift's weight.
 const ROUTINE_V16 = {
@@ -893,9 +893,9 @@ const ROUTINE_V16_DAYS = [];
   // Warm-up and Raine's exercises
   const warmup = withSquat => [
     C('v6w1', 'Easy bike', 'Seat high enough that the knee stays slightly bent at the bottom. Easy, no pain.', '5 minutes'),
-    C('v6w2', 'Leg swings', 'LEFT hand on a rack. Easy, no pain.', '10 each way, per leg'),
-    C('v6w3', 'Glute bridge', 'Easy, no pain.', '10 reps'),
-    ...(withSquat ? [C('v6w4', 'Bodyweight squat', 'Easy, no pain.', '10 reps')] : []),
+    C('v6w2', 'Leg swings', 'LEFT hand on a rack. Front to back, then side to side. Easy, no pain.', '10 each way, per leg'),
+    C('v6w3', 'Glute bridge', 'On your back, feet flat. Squeeze your glutes, lift your hips, then lower. Easy, no pain.', '10 reps'),
+    ...(withSquat ? [C('v6w4', 'Bodyweight squat', 'Feet shoulder width apart, down as far as is comfortable. Easy, no pain.', '10 reps')] : []),
   ];
   const RAINE = [
     X('v6r1', 'Raine: chin tucks', 'Hold each one for 3 seconds. Slide your head straight back, like making a double chin. Don’t tip it. Keep pain under 3 out of 10. Rest 30 seconds.', { n: 2, lo: 10, rest: 30 }),
@@ -908,18 +908,18 @@ const ROUTINE_V16_DAYS = [];
     stage >= 2 ? 'Steady pace.' : 'At a pace where you can talk in full sentences.',
     `${pick(stage, ['25 to 30 minutes', '30 minutes', '30 minutes', '30 to 35 minutes'])}, then 5 minutes of easy pedalling to cool down`);
   const riding = () => C('v6t3', 'Easy riding', 'At a pace where you can talk in full sentences. No hard intervals.', '30 minutes, then 5 minutes of easy pedalling to cool down');
-  const deadBug = (stage, band) => X('v6m8', 'Dead bug', `Arms straight up, never behind the head, lower back flat.${band ? ' With a band.' : ''} Rest 45 seconds.`,
+  const deadBug = (stage, band) => X('v6m8', 'Dead bug', `On your back, arms straight up and never behind your head. Slowly lower one leg while keeping your lower back flat, then switch.${band ? ' With a band.' : ''} Rest 45 seconds.`,
     { n: pick(stage, [2, 3, 3, 3]), lo: pick(stage, [8, 8, 10, 10]), side: 'side', rest: 45 });
   const adductor = (stage, day) => X('v6t1', 'Adductor machine',
-    day === 'tue' ? 'Pads inside the knees. Squeeze for 2 seconds, pause 1 second, open over 1 second. Stop each set with 2 to 3 good reps left. Rest 60 seconds.' : 'Pads inside the knees. Stop each set with 2 good reps left. Rest 60 seconds.',
+    day === 'tue' ? 'Pads inside the knees. Squeeze for 2 seconds, pause 1 second, open over 1 second. Stop each set with 2 to 3 good reps left. Rest 60 seconds.' : 'Pads inside the knees. Squeeze them together, then open slowly. Stop each set with 2 good reps left. Rest 60 seconds.',
     day === 'tue'
       ? { n: pick(stage, [2, 2, 3, 3]), lo: pick(stage, [15, 15, 12, 10]), hi: pick(stage, [15, 15, 12, 12]), rest: 60 }
       : { n: pick(stage, [2, 3, 3, 3]), lo: pick(stage, [15, 15, 12, 10]), rest: 60 }, true);
   const legCurl = (stage, heavy, test) => test
-    ? X('v6c1', 'Seated leg curl, one leg', 'Test, one set per leg at your current weight: reps until 2 good reps are left, up to 20. 1 second down, 3 seconds back. Rest 90 seconds.', { n: 2, lo: 20, rxText: 'Test: reps per leg, up to 20', rest: 90, noProgress: true, test: true, side: 'leg' }, true)
+    ? X('v6c1', 'Seated leg curl, one leg', 'Lower pad just above your heels. Test, one set per leg at your current weight: reps until 2 good reps are left, up to 20. 1 second down, 3 seconds back. Rest 90 seconds.', { n: 2, lo: 20, rxText: 'Test: reps per leg, up to 20', rest: 90, noProgress: true, test: true, side: 'leg' }, true)
     : heavy
-      ? X('v6c1', 'Seated leg curl, one leg', 'Heavier day, at 20 lb. Move to 25 lb only after 7 days with no sharp pain. 1 second down, 3 seconds back. Stop each set with 2 to 3 good reps left. Rest 90 seconds.', { n: pick(stage, [2, 3]), lo: 8, hi: 10, side: 'leg', rest: 90, noProgress: true }, true)
-      : X('v6c1', 'Seated leg curl, one leg', `Light, about 20 lb. 2 seconds down, ${stage >= 2 ? '4' : '3'} seconds back. Stop each set with 3 good reps left. Rest 75 seconds.`, { n: pick(stage, [2, 3, 3, 3]), lo: pick(stage, [10, 10, 8, 6]), side: 'leg', rest: 75, noProgress: true }, true);
+      ? X('v6c1', 'Seated leg curl, one leg', 'Heavier day, at 20 lb. Lower pad just above your heels. Move to 25 lb only after 7 days with no sharp pain. 1 second down, 3 seconds back. Stop each set with 2 to 3 good reps left. Rest 90 seconds.', { n: pick(stage, [2, 3]), lo: 8, hi: 10, side: 'leg', rest: 90, noProgress: true }, true)
+      : X('v6c1', 'Seated leg curl, one leg', `Light, about 20 lb. Lower pad just above your heels. 2 seconds down, ${stage >= 2 ? '4' : '3'} seconds back. Stop each set with 3 good reps left. Rest 75 seconds.`, { n: pick(stage, [2, 3, 3, 3]), lo: pick(stage, [10, 10, 8, 6]), side: 'leg', rest: 75, noProgress: true }, true);
 
   // Weekday templates. stage: 0 = week 1, 1 = block 1, 2 = block 2, 3 = block 3.
   const T = {
@@ -943,18 +943,18 @@ const ROUTINE_V16_DAYS = [];
             : X('v6m2', 'Leg press', `${stage === 0 ? 'Start light. ' : ''}${lpDesc} Stop each set with ${pick(stage, ['3 to 4', '3 to 4', '2 to 3', '2'])} good reps left. Rest 3 minutes.`,
               { n: pick(stage, [3, 4, 5, 4]), lo: pick(stage, [8, 8, 6, 5]), rest: 180 }, true),
           X('v6m3', 'Leg press push and hold',
-            `${pick(stage, ['Half effort.', 'At 60 to 70% effort.', 'At 85 to 90% effort.', 'All-out effort.'])} Safety stops set so the sled can’t move, knees at about 90 degrees. Knee pain 3 out of 10 or less. Rest ${stage === 3 ? '2 minutes' : stage === 2 ? '90 seconds' : '60 to 90 seconds'}.`,
+            `${pick(stage, ['Half effort.', 'At 60 to 70% effort.', 'At 85 to 90% effort.', 'All-out effort.'])} Safety stops set so the sled can’t move, knees at about 90 degrees. Build up smoothly, then hold. Knee pain 3 out of 10 or less. Rest ${stage === 3 ? '2 minutes' : stage === 2 ? '90 seconds' : '60 to 90 seconds'}.`,
             { n: pick(stage, [3, 5, 5, 6]), sec: pick(stage, [5, 5, 3, 3]), rest: pick(stage, [75, 75, 90, 120]) }),
           X('v6m4', 'Seated leg curl hold, one leg',
-            stage === 0 ? 'Use 20 lb. Knee bent 30 to 45 degrees. Pain 3 out of 10 or less. Rest 60 seconds.'
-              : stage === 1 ? 'Knee bent 30 to 45 degrees. After the stage 1 checks: 3 holds of 30 seconds, add 5 lb, then 5 lb more whenever it feels 5 out of 10 or easier. Pain 3 out of 10 or less. Rest 60 seconds.'
-                : 'Knee bent 15 to 20 degrees. Pain 3 out of 10 or less. Rest 60 seconds.',
-            { n: pick(stage, [4, 5, 3, 3]), sec: pick(stage, [20, 30, 30, 30]), side: 'leg', rest: 60 }),
-          X('v6m5', 'Leg extension', 'Only between 90 and 45 degrees of knee bend. 3 seconds down, 1 second pause, 1 second up. Stop each set with 2 to 3 good reps left. Rest 90 seconds.',
+            stage === 0 ? 'Use 20 lb. Lower pad just above your heels. Knee bent 30 to 45 degrees. Effort about 6 out of 10. Pain 3 out of 10 or less; note right versus left. Rest 60 seconds.'
+              : stage === 1 ? 'Lower pad just above your heels. Knee bent 30 to 45 degrees. After the stage 1 checks: 3 holds of 30 seconds, add 5 lb, then 5 lb more whenever it feels 5 out of 10 or easier. Pain 3 out of 10 or less; note right versus left. Rest 60 seconds.'
+                : 'Lower pad just above your heels. Knee bent 15 to 20 degrees. Pain 3 out of 10 or less; note right versus left. Rest 60 seconds.',
+            { n: pick(stage, [4, 5, 3, 3]), sec: pick(stage, [20, 30, 30, 30]), side: 'leg', rest: 60, log: true, noProgress: true, ...(stage === 0 ? { w0: 20 } : {}) }),
+          X('v6m5', 'Leg extension', 'Pad on the front of your ankles. Only between 90 and 45 degrees of knee bend. 3 seconds down, 1 second pause, 1 second up. Stop each set with 2 to 3 good reps left. Rest 90 seconds.',
             { n: pick(stage, [2, 3, 3, 3]), lo: pick(stage, [12, 12, 10, 8]), hi: pick(stage, [15, 15, 12, 10]), rest: 90, noProgress: true }, true),
-          X('v6m6', 'One-leg calf raise on a step', `${stage === 0 ? 'Bodyweight. ' : ''}Straight knee, pause 1 second in the stretch, push up fast. Any weight goes in the LEFT hand, or use the calf machine. Stop each set with 2 good reps left. Rest 90 seconds.`,
+          X('v6m6', 'One-leg calf raise on a step', `${stage === 0 ? 'Bodyweight. ' : ''}Straight knee, heel hanging off the step. Lower, pause 1 second, push up fast. Any weight goes in your LEFT hand, or use the calf machine. Stop each set with 2 good reps left. Rest 90 seconds.`,
             { n: pick(stage, [2, 3, 4, 4]), lo: pick(stage, [10, 8, 6, 6]), hi: pick(stage, [10, 10, 8, 6]), side: 'leg', rest: 90, bw: true }, true),
-          X('v6m7', 'Hip abduction machine', `${stage === 3 ? 'Heavier. ' : ''}Push the knees apart, pause 1 second, return slowly. Stop each set with 2 good reps left. Rest 60 seconds.`,
+          X('v6m7', 'Hip abduction machine', `${stage === 3 ? 'Heavier. ' : ''}Pads outside your knees. Push them apart, pause 1 second, return slowly. Stop each set with 2 good reps left. Rest 60 seconds.`,
             { n: 2, lo: pick(stage, [15, 15, 15, 12]), hi: pick(stage, [15, 20, 20, 15]), rest: 60 }, true),
           deadBug(stage, stage === 3),
           bike(stage),
@@ -977,18 +977,18 @@ const ROUTINE_V16_DAYS = [];
       return {
         label: 'One-leg strength and hamstring', notes,
         main: [
-          X('v6d1', 'Split squat warm-up', 'Easy sets.', { n: stage === 0 ? 2 : 3, rxText: `${stage === 0 ? 2 : 3} easy sets` }),
+          X('v6d1', 'Split squat warm-up', 'Easy sets of the split squat with a shorter range, to warm up the movement.', { n: stage === 0 ? 2 : 3, rxText: `${stage === 0 ? 2 : 3} easy sets` }),
           X('v6d2', 'Bulgarian split squat', `Bodyweight only, no dumbbells yet. Back foot on a bench, lower over 2 seconds, drive up fast, right leg first. Or use a one-leg leg press instead. Stop each set with ${stage === 3 ? 2 : 3} good reps left. Rest 2 minutes.`,
             { n: pick(stage, [2, 3, 4, 3]), lo: pick(stage, [8, 8, 6, 5]), side: 'leg', rest: 120, bw: true, noProgress: true }, true),
           test
-            ? X('v6d3r', 'One-leg bridge, heel on a bench', 'Test, one set per leg: as many reps as you can until 2 good reps are left or pain reaches 3 out of 10. Rest 60 seconds.', { n: 2, lo: 15, rxText: 'Test: reps per leg', side: 'leg', rest: 60, bw: true, noProgress: true, test: true }, true)
+            ? X('v6d3r', 'One-leg bridge, heel on a bench', 'On your back, one heel on the bench, knee slightly bent. Test, one set per leg: as many reps as you can until 2 good reps are left or pain reaches 3 out of 10. Rest 60 seconds.', { n: 2, lo: 15, rxText: 'Test: reps per leg', side: 'leg', rest: 60, bw: true, noProgress: true, test: true }, true)
             : stage >= 2
-              ? X('v6d3r', 'One-leg bridge, heel on a bench', 'Rest 60 seconds.', { n: 3, lo: 12, hi: 15, side: 'leg', rest: 60, bw: true, noProgress: true }, true)
-              : X('v6d3', 'One-leg bridge hold, heel on a bench', 'Rest 60 seconds.', { n: 3, sec: stage === 0 ? 20 : 30, side: 'leg', rest: 60 }),
+              ? X('v6d3r', 'One-leg bridge, heel on a bench', 'On your back, one heel on the bench, knee slightly bent. Push the heel down to lift your hips, then lower. Rest 60 seconds.', { n: 3, lo: 12, hi: 15, side: 'leg', rest: 60, bw: true, noProgress: true }, true)
+              : X('v6d3', 'One-leg bridge hold, heel on a bench', 'On your back, one heel on the bench, knee slightly bent. Push the heel down, lift your hips and hold them level. Rest 60 seconds.', { n: 3, sec: stage === 0 ? 20 : 30, side: 'leg', rest: 60 }),
           legCurl(stage, false),
-          X('v6d4', 'Wall sit', `${stage === 1 ? 'Hold 30 to 45 seconds. ' : ''}${stage === 2 ? 'With a 10 lb plate. ' : stage === 3 ? 'With a 20 lb plate. ' : ''}At a knee angle where pain stays 3 out of 10 or less. Rest 60 seconds.`,
+          X('v6d4', 'Wall sit', `Back flat against the wall, feet about a foot out, slide down and hold. ${stage === 1 ? 'Hold 30 to 45 seconds. ' : ''}${stage === 2 ? 'With a 10 lb plate. ' : stage === 3 ? 'With a 20 lb plate. ' : ''}At a knee angle where pain stays 3 out of 10 or less. Rest 60 seconds.`,
             { n: 3, sec: pick(stage, [30, 30, 45, 45]), ...(stage === 1 ? { secHi: 45 } : {}), rest: 60 }),
-          X('v6d5', 'Seated calf raise', 'Heavy. Lower over 2 seconds, pause 2 seconds, push up fast. Stop each set with 2 good reps left. Rest 75 seconds.',
+          X('v6d5', 'Seated calf raise', 'Heavy. Pads on your thighs just above the knees. Lower over 2 seconds, pause 2 seconds, push up fast. Stop each set with 2 good reps left. Rest 75 seconds.',
             { n: pick(stage, [2, 3, 4, 4]), lo: pick(stage, [12, 10, 8, 8]), hi: pick(stage, [12, 12, 10, 8]), rest: 75 }, true),
           adductor(stage, 'wed'),
           bike(stage),
@@ -998,7 +998,7 @@ const ROUTINE_V16_DAYS = [];
     4: stage => ({
       label: 'Balance, hip flexors and easy riding', notes: [PAIN], raine5: true, noSquat: true,
       main: [
-        X('v6h1', 'Half-kneeling hip-flexor stretch', 'Then go straight into the band knee drive.', { n: 2, sec: 30, side: 'side' }),
+        X('v6h1', 'Half-kneeling hip-flexor stretch', 'One knee down. Squeeze the glute on that side and shift your hips forward, staying tall. Then go straight into the band knee drive.', { n: 2, sec: 30, side: 'side' }),
         X('v6h2', 'Band knee drive', `${stage === 2 ? 'Stronger band. ' : stage === 3 ? 'Fast. ' : ''}Band on the ankle. Knee up fast, lower over 2 seconds. Stop each set with 2 to 3 good reps left. Rest 45 seconds.`,
           { n: pick(stage, [2, 3, 3, 3]), lo: pick(stage, [10, 10, 8, 6]), side: 'leg', rest: 45 }),
         deadBug(stage, false),
@@ -1012,12 +1012,12 @@ const ROUTINE_V16_DAYS = [];
       return {
         label: 'Glutes, back of the legs and calves', notes,
         main: [
-          X('v6f1', 'Back extension warm-up', 'No plate.', { n: stage === 0 ? 2 : 3, rxText: `${stage === 0 ? 2 : 3} easy sets` }),
-          X('v6f2', '45° back extension', '3 seconds down, 1 second up. When it’s easy, hug a plate with both arms (skip the plate if the shoulder complains). Stop the set at any pulling or pinch behind the knee. Stop each set with 3 good reps left. Rest 2.5 minutes.',
+          X('v6f1', 'Back extension warm-up', 'Easy sets on the 45° bench with a shorter range. No plate.', { n: stage === 0 ? 2 : 3, rxText: `${stage === 0 ? 2 : 3} easy sets` }),
+          X('v6f2', '45° back extension', 'Hips on the pad, ankles under the rollers. 3 seconds down, 1 second up. When it’s easy, hug a plate with both arms (skip the plate if the shoulder complains). Stop the set at any pulling or pinch behind the knee. Stop each set with 3 good reps left. Rest 2.5 minutes.',
             { n: pick(stage, [2, 3, 4, 4]), lo: pick(stage, [10, 10, 8, 8]), rest: 150, bw: true }, true),
           X('v6f3', 'Hip thrust, glute machine', 'On the glute machine, not a barbell. Squeeze 1 second, lower over 2 seconds. Stop each set with 2 to 3 good reps left. Rest 2 minutes.',
             { n: pick(stage, [2, 3, 4, 3]), lo: pick(stage, [8, 8, 6, 5]), rest: 120 }, true),
-          ...(stage === 0 ? [] : [X('v6f4', 'Hip thrust push and hold', `Only after the stage 1 checks. ${pick(stage, ['', 'At 60% effort.', 'At 80% effort.', 'All-out effort.'])} Rest 90 seconds.`,
+          ...(stage === 0 ? [] : [X('v6f4', 'Hip thrust push and hold', `Only after the stage 1 checks. Push into the machine without moving it, build up smoothly, then hold. ${pick(stage, ['', 'At 60% effort.', 'At 80% effort.', 'All-out effort.'])} Rest 90 seconds.`,
             { n: pick(stage, [0, 3, 4, 5]), sec: pick(stage, [0, 5, 5, 3]), rest: 90, optional: true })]),
           legCurl(stage, true, test),
           ...(stage === 0 ? [] : [X('v6f5', 'Calf push and hold', 'On a calf machine that can’t move. Push for 3 seconds, relax for 3 seconds. Pain 3 out of 10 or less. Rest 60 seconds.',
@@ -1039,7 +1039,7 @@ const ROUTINE_V16_DAYS = [];
   const phaseOf = date => V16_PHASES.find(p => date >= p.start && date <= p.end);
   const homeDay = () => ({ label: 'Home: Raine’s exercises', badge: 'day-stretch', rest: true, notes: ['At home: Raine’s five exercises.'], blocks: [['raine', 'Raine’s exercises', 'leaf', RAINE]] });
   const dayOff = () => ({ label: 'Day off', badge: 'day-rest', rest: true, notes: ['Day off: Raine’s first four exercises and an easy walk.'],
-    blocks: [['raine', 'Raine’s exercises', 'leaf', RAINE.slice(0, 4)], ['walk', 'Walk', 'heart', [C('v6x1', 'Easy walk', '', '5 minutes')]]] });
+    blocks: [['raine', 'Raine’s exercises', 'leaf', RAINE.slice(0, 4)], ['walk', 'Walk', 'heart', [C('v6x1', 'Easy walk', 'Easy pace.', '5 minutes')]]] });
 
   const add = (date, phase, d) => {
     const key = `v16-${date}`;
@@ -1123,7 +1123,8 @@ function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs
 
 // ═══════════════════════ STORAGE ═══════════════════════
 // One record per date: { date, state: { [exerciseId]: entry }, locked, session: { dow, startedAt, finishedAt }, updatedAt }.
-// An entry holds { sets: [{ w, r, left, pain, rpe, done }], done, weight, reps }: left = good reps left, pain = 0 to 10, rpe from older logs. Older entries have only weight/reps/done.
+// An entry holds { sets: [{ w, r, left, pain, painR, painL, rpe, done }], done, weight, reps }: left = good reps left, pain = 0 to 10
+// (painR and painL for each leg on weighted holds), rpe from older logs. Older entries have only weight/reps/done.
 // Records sync to your Claude account (private to you), with a copy in this browser.
 const LOCAL_KEY = 'repflow_days_v1';
 let days = {};
@@ -1379,6 +1380,7 @@ function specOf(ex) {
 function exKind(ex) {
   if (ex.hasWeight) return 'load';
   const p = specOf(ex);
+  if (p.sec && p.log) return 'loghold';
   if (p.sec) return 'hold';
   if (p.n > 1) return 'sets';
   return 'check';
@@ -1393,7 +1395,7 @@ function estimate(dow) {
     const p = specOf(ex);
     if (k === 'load') { sets += p.n || 3; min += (p.n || 3) * 2.75; }
     else if (k === 'sets') { min += p.n * 1.25; }
-    else if (k === 'hold') { min += (p.n || 1) * ((p.sec || 30) / 60 * 2 + 0.5); }
+    else if (k === 'hold' || k === 'loghold') { min += (p.n || 1) * ((p.sec || 30) / 60 * 2 + 0.5); }
     else min += p.min || 1.5;
   });
   return { sets, min: Math.max(5, Math.round(min / 5) * 5) };
@@ -1407,10 +1409,10 @@ function entryOf(date, id) {
 function trainSets(date, ex) {
   const e = entryOf(date, ex.id);
   if (e && Array.isArray(e.sets) && e.sets.length) {
-    return e.sets.map(s => ({ w: String(s.w ?? ''), r: String(s.r ?? ''), left: String(s.left ?? ''), pain: String(s.pain ?? ''), rpe: String(s.rpe ?? ''), done: !!s.done }));
+    return e.sets.map(s => ({ w: String(s.w ?? ''), r: String(s.r ?? ''), left: String(s.left ?? ''), pain: String(s.pain ?? ''), painR: String(s.painR ?? ''), painL: String(s.painL ?? ''), rpe: String(s.rpe ?? ''), done: !!s.done }));
   }
   const p = specOf(ex);
-  const arr = Array.from({ length: Math.max(1, p.n || (exKind(ex) === 'load' ? 3 : 1)) }, () => ({ w: '', r: '', left: '', pain: '', rpe: '', done: false }));
+  const arr = Array.from({ length: Math.max(1, p.n || (exKind(ex) === 'load' ? 3 : 1)) }, () => ({ w: '', r: '', left: '', pain: '', painR: '', painL: '', rpe: '', done: false }));
   if (e) {
     if (exKind(ex) === 'load' && e.weight) arr[0] = { w: String(e.weight), r: String(e.reps ?? ''), left: '', pain: '', rpe: '', done: true };
     else if (e.done) arr.forEach(s => { s.done = true; });
@@ -1439,7 +1441,7 @@ function sessionProgress(date) {
   return { total, done };
 }
 function saveSets(date, ex, sets) {
-  const clean = sets.map(s => ({ w: String(s.w ?? ''), r: String(s.r ?? ''), left: String(s.left ?? ''), pain: String(s.pain ?? ''), rpe: String(s.rpe ?? ''), done: !!s.done }));
+  const clean = sets.map(s => ({ w: String(s.w ?? ''), r: String(s.r ?? ''), left: String(s.left ?? ''), pain: String(s.pain ?? ''), painR: String(s.painR ?? ''), painL: String(s.painL ?? ''), rpe: String(s.rpe ?? ''), done: !!s.done }));
   const entry = { ...(entryOf(date, ex.id) || {}), sets: clean, done: clean.length > 0 && clean.every(s => s.done) };
   if (exKind(ex) === 'load') {
     const top = clean.filter(s => s.done && num(s.w) !== null)
@@ -1679,7 +1681,7 @@ function cleanEntry(v) {
     if (v[f] !== undefined && v[f] !== null && String(v[f]).trim() !== '') e[f] = String(v[f]).trim().slice(0, 12);
   });
   if (Array.isArray(v.sets)) {
-    e.sets = v.sets.slice(0, 30).filter(s => s && typeof s === 'object').map(s => ({ w: clip(s.w), r: clip(s.r), left: clip(s.left), pain: clip(s.pain), rpe: clip(s.rpe), done: s.done === true }));
+    e.sets = v.sets.slice(0, 30).filter(s => s && typeof s === 'object').map(s => ({ w: clip(s.w), r: clip(s.r), left: clip(s.left), pain: clip(s.pain), painR: clip(s.painR), painL: clip(s.painL), rpe: clip(s.rpe), done: s.done === true }));
   }
   return Object.keys(e).length ? e : null;
 }
@@ -2160,6 +2162,7 @@ function renderBlock(date, b, locked, next) {
   const flush = () => { if (list.length) { html += `<div class="xl">${list.join('')}</div>`; list = []; } };
   b.ex.forEach(ex => {
     if (exKind(ex) === 'load') { flush(); html += loadCard(date, ex, locked, ex.id === next); }
+    else if (exKind(ex) === 'loghold') { flush(); html += holdCard(date, ex, locked); }
     else list.push(lightRow(date, ex, locked));
   });
   flush();
@@ -2249,6 +2252,77 @@ function loadCard(date, ex, locked, isNext) {
       <span class="chev">${icon('chev', 18)}</span>
     </button>${body}
   </article>`;
+}
+
+// Timed holds that also log the weight and pain for each leg, one row per hold. No automatic increases:
+// the weight carries over from the last time.
+function holdWeight(date, ex, sets, i) {
+  for (let j = i - 1; j >= 0; j--) { if (sets[j].w !== '') return sets[j].w; }
+  const before = Object.keys(days).filter(d => DATE_RE.test(d) && d < date).sort().reverse();
+  for (const d of before) {
+    const used = (days[d].state?.[ex.id]?.sets || []).filter(x => x && x.done && String(x.w ?? '') !== '');
+    if (used.length) return String(used[used.length - 1].w);
+  }
+  const w0 = specOf(ex).w0;
+  return w0 != null ? String(w0) : '';
+}
+function holdCard(date, ex, locked) {
+  const p = specOf(ex);
+  const sets = trainSets(date, ex);
+  const done = sets.filter(s => s.done).length;
+  const complete = sets.length > 0 && done === sets.length;
+  const open = openCards.has(ex.id) || (!complete && !closedCards.has(ex.id));
+  const dis = locked ? 'disabled' : '';
+  const used = sets.filter(s => s.done && num(s.w) != null).map(s => num(s.w));
+  let meta = `<span class="tag">Timed hold</span><span>${esc(ex.rx)}</span>`;
+  meta += complete && used.length ? `<span>${fmtNum(Math.max(...used))} lb</span>` : `<span>Starts at ${esc(holdWeight(date, ex, sets, 0) || '–')} lb</span>`;
+  const painIn = (s, i, f, label) => `<input class="si ${num(s[f]) > 3 ? 'hurt' : ''}" type="text" inputmode="numeric" autocomplete="off" data-id="${ex.id}" data-i="${i}" data-f="${f}" value="${esc(s[f])}" placeholder="–" aria-label="Hold ${i + 1} ${label}, 0 to 10" ${dis}>`;
+  let body = '';
+  if (open) {
+    const rows = sets.map((s, i) => `<div class="sr ${s.done ? 'ok' : ''}">
+        <span class="sn">${i + 1}</span>
+        <input class="si" type="text" inputmode="decimal" autocomplete="off" data-id="${ex.id}" data-i="${i}" data-f="w" value="${esc(s.w)}" placeholder="${esc(holdWeight(date, ex, sets, i) || 'lbs')}" aria-label="Hold ${i + 1} weight in pounds" ${dis}>
+        ${p.perSide ? painIn(s, i, 'painR', 'right leg pain') + painIn(s, i, 'painL', 'left leg pain') : painIn(s, i, 'pain', 'pain')}
+        <button class="sc" data-act="hset" data-id="${ex.id}" data-i="${i}" aria-pressed="${s.done}" aria-label="Hold ${i + 1} done" ${dis}>${icon('check', 20, 2.6)}</button>
+      </div>`).join('');
+    const cols = p.perSide
+      ? '--cols:42px minmax(0, 1fr) 72px 72px 44px;--cols-m:38px minmax(0, 1fr) minmax(0, .9fr) minmax(0, .9fr) 44px'
+      : '--cols:42px minmax(0, 1fr) 72px 44px;--cols-m:38px minmax(0, 1fr) minmax(0, .9fr) 44px';
+    body = `<div class="xb" id="xb-${ex.id}">
+      <p class="cue">${esc(ex.desc)}</p>
+      <div class="sets" style="${cols}" role="group" aria-label="${esc(ex.name)} holds">
+        <div class="sr h" aria-hidden="true"><span>Hold</span><span>lbs</span>${p.perSide ? '<span>Right</span><span>Left</span>' : '<span>Pain</span>'}<span></span></div>
+        ${rows}
+      </div>
+      <p class="set-legend">${p.perSide ? 'Right and Left: pain from 0 to 10 for each leg' : 'Pain from 0 to 10'}, stop above 3. The weight stays the same unless you change it.</p>
+      <div class="xf">
+        ${complete || locked ? '' : `<button class="btn btn-sec" data-act="hold" data-id="${ex.id}" data-sec="${p.sec}">${icon('play', 15)} Start ${p.sec}-second hold${p.perSide ? ', right then left' : ''}</button>`}
+      </div>
+    </div>`;
+  }
+  return `<article class="xc ${complete ? 'done' : ''}" id="x-${ex.id}">
+    <button class="xh" data-act="card" data-id="${ex.id}" aria-expanded="${open}" aria-controls="xb-${ex.id}">
+      <span class="xh-t"><span class="nm">${esc(ex.name)}</span><span class="xm">${meta}</span></span>
+      <span class="xp">${complete ? icon('check', 16, 3) : `${done}/${sets.length}`}</span>
+      <span class="chev">${icon('chev', 18)}</span>
+    </button>${body}
+  </article>`;
+}
+function holdSetAction(id, i, forceDone) {
+  const date = tDate();
+  if (days[date]?.locked) return;
+  const ex = exInPlan(date, id);
+  const sets = trainSets(date, ex);
+  const s = sets[i];
+  if (!s) return;
+  if (s.done && !forceDone) { s.done = false; saveSets(date, ex, sets); render(); return; }
+  if (s.w === '') s.w = holdWeight(date, ex, sets, i);
+  s.done = true;
+  saveSets(date, ex, sets);
+  const p = specOf(ex);
+  if ([s.painR, s.painL, s.pain].some(x => num(x) > 3)) toast(`Pain above 3 out of 10. Stop ${ex.name} for today.`, 'pr');
+  else if (!forceDone && p.rest && prefs.autoRest && sets.some(x => !x.done)) startTimer('Rest', p.rest, ex.name);
+  render();
 }
 
 function lightRow(date, ex, locked) {
@@ -2377,9 +2451,9 @@ function onSetInput(el) {
   const i = +el.dataset.i;
   const f = el.dataset.f;
   let clean = el.value.replace(/[^0-9.]/g, '').slice(0, 7);
-  if (f === 'pain' && num(clean) > 10) clean = '10';
+  if (/^pain/.test(f) && num(clean) > 10) clean = '10';
   if (clean !== el.value) el.value = clean;
-  if (f === 'pain') {
+  if (/^pain/.test(f)) {
     el.classList.toggle('hurt', num(clean) > 3);
     if (num(clean) > 3) toast(`Pain above 3 out of 10. Stop ${ex.name} for today.`, 'pr');
   }
@@ -2387,7 +2461,9 @@ function onSetInput(el) {
   if (!sets[i]) return;
   sets[i][f] = clean;
   saveSets(date, ex, sets);
-  if (f === 'w') {
+  if (f === 'w' && exKind(ex) === 'loghold') {
+    document.querySelectorAll(`.si[data-id="${ex.id}"][data-f="w"]`).forEach(inp => { inp.placeholder = holdWeight(date, ex, sets, +inp.dataset.i) || 'lbs'; });
+  } else if (f === 'w') {
     const sg = suggest(LIFT_OF_ID[ex.id], ex, date);
     const p = specOf(ex);
     document.querySelectorAll(`.si[data-id="${ex.id}"][data-f="w"]`).forEach(inp => {
@@ -2697,6 +2773,11 @@ function sessionRow(date) {
       return `<div class="sx"><b>${esc(ex.name)}${s.prs.includes(LIFT_OF_ID[id]) ? ` <span class="badge">${icon('trophy', 13)} Record</span>` : ''}</b>
         <span class="setchips">${ws.map(x => `<span>${setTxt(x)}${setMeta(x)}</span>`).join('')}</span></div>`;
     }
+    if (exKind(ex) === 'loghold' && Array.isArray(e.sets)) {
+      const hs = e.sets.filter(x => x && x.done);
+      if (!hs.length) return '';
+      return `<div class="sx"><b>${esc(ex.name)}</b><span class="setchips">${hs.map(x => `<span>${x.w ? `${esc(x.w)} lb` : 'Hold'}${x.painR ? ` · right pain ${esc(x.painR)}` : ''}${x.painL ? ` · left pain ${esc(x.painL)}` : ''}${x.pain ? ` · pain ${esc(x.pain)}` : ''}</span>`).join('')}</span></div>`;
+    }
     const n = Array.isArray(e.sets) && e.sets.length ? e.sets.filter(x => x.done).length : (e.done ? 1 : 0);
     if (!n) return '';
     return `<div class="sx"><b>${esc(ex.name)}</b><span class="muted">${Array.isArray(e.sets) && e.sets.length > 1 ? `${n} of ${e.sets.length} sets` : 'Done'}</span></div>`;
@@ -2733,7 +2814,7 @@ function programDetail(key) {
         const k = exKind(ex);
         const sp = specOf(ex);
         const sg = k === 'load' ? suggest(LIFT_OF_ID[ex.id], ex, addDays(dateKey, 1)) : null;
-        const kind = k === 'load' ? `${LIFTS[LIFT_OF_ID[ex.id]].group} · weight logged` : { sets: 'Tick off each set', hold: 'Timed hold', check: 'Tick off' }[k];
+        const kind = k === 'load' ? `${LIFTS[LIFT_OF_ID[ex.id]].group} · weight logged` : { sets: 'Tick off each set', hold: 'Timed hold', loghold: 'Timed hold · weight and pain logged', check: 'Tick off' }[k];
         let side = '';
         if (k === 'load') side = sg ? `Next: ${sg.w ? `${fmtNum(sg.w)} lbs` : 'bodyweight'}${sg.up ? ' ▲' : ''}` : '';
         if (sp.noProgress && !sp.test) side += `${side ? ' · ' : ''}No automatic increase`;
@@ -2891,6 +2972,7 @@ function toast(msg, kind = '') {
     const id = t.dataset.id;
     if (a === 'set') setAction(id, +t.dataset.i);
     else if (a === 'chip') chipAction(id, +t.dataset.i);
+    else if (a === 'hset') holdSetAction(id, +t.dataset.i);
     else if (a === 'all') allAction(id);
     else if (a === 'check') checkAction(id);
     else if (a === 'fill') fillAction(id);
@@ -2909,12 +2991,13 @@ function toast(msg, kind = '') {
       const finish = () => {
         if (tDate() !== date) return;
         const k = trainSets(date, ex).findIndex(s => !s.done);
-        if (k >= 0) chipAction(id, k, true);
+        if (k >= 0) { if (exKind(ex) === 'loghold') holdSetAction(id, k, true); else chipAction(id, k, true); }
         if (sp.rest && prefs.autoRest && trainSets(date, ex).some(s => !s.done)) startTimer('Rest', sp.rest, ex.name);
       };
-      const second = () => startTimer('Hold', sec, `${ex.name} · second side`, finish);
+      const [sideA, sideB] = exKind(ex) === 'loghold' ? ['right leg', 'left leg'] : ['first side', 'second side'];
+      const second = () => startTimer('Hold', sec, `${ex.name} · ${sideB}`, finish);
       const between = sp.sideRest ? () => startTimer('Rest', sp.sideRest, `${ex.name} · then the second side`, second, 'Second side now.') : second;
-      if (sp.perSide) startTimer('Hold', sec, `${ex.name} · first side`, between, sp.sideRest ? 'Rest, then the second side.' : 'Switch sides.');
+      if (sp.perSide) startTimer('Hold', sec, `${ex.name} · ${sideA}`, between, sp.sideRest ? 'Rest, then the second side.' : 'Switch sides.');
       else startTimer('Hold', sec, ex.name, finish);
     }
     else if (a === 't-adj') {
