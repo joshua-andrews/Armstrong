@@ -114,7 +114,7 @@ svg { flex: none; }
 .view { max-width: 1280px; margin: 0 auto; padding: 18px 16px calc(112px + env(safe-area-inset-bottom)); }
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
   background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom);
 }
 .tabbar a { height: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; font-weight: 600; color: var(--muted); }
@@ -565,6 +565,45 @@ svg { flex: none; }
 .mt-note { padding: 2px 4px 0 48px; }
 .mc-steps { padding: 10px 4px 0; font-size: 14px; line-height: 1.45; }
 .mc-steps ol { display: grid; gap: 3px; margin: 4px 0 0 18px; }
+.shop-hero { display: grid; gap: 10px; padding: 16px; }
+.sh-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.sh-l { display: block; font-size: 12px; font-weight: 700; color: var(--muted); }
+.sh-d { font-weight: 800; font-stretch: 75%; font-size: 26px; line-height: 1.1; }
+.sh-n { display: grid; text-align: right; }
+.sh-n b { font-weight: 800; font-stretch: 75%; font-size: 42px; line-height: 1; font-variant-numeric: tabular-nums; }
+.sh-n span { font-size: 12px; font-weight: 700; color: var(--muted); }
+.sh-hint { padding: 10px 12px; border-radius: 12px; background: var(--panel-2); font-size: 14px; line-height: 1.45; }
+.shop-list, .left-list { padding-top: 0; }
+.sr { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; align-items: center; gap: 4px; border-top: 1px solid var(--line); }
+.ml-sub + .sr, .ml-sub + .lr { border-top: 0; }
+.sr .mr-c { color: transparent; }
+.sr.ok .mr-c svg { background: var(--accent); border-color: var(--accent); color: #fff; }
+.sr-t { display: grid; min-height: 44px; padding: 10px 0; text-align: left; }
+.sr-t b { font-size: 15px; font-weight: 650; }
+.sr-t span { font-size: 12px; color: var(--muted); }
+.sr.ok .sr-t b { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.sr-q { font-size: 15px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sr.ok .sr-q { color: var(--muted); }
+.sr-e { min-height: 44px; padding: 0 4px 0 10px; font-size: 13px; font-weight: 600; color: var(--blue); }
+.sr-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 2px 4px 12px 48px; }
+.sr-edit label { width: 100%; font-size: 12px; font-weight: 700; color: var(--muted); }
+.sr-edit .si { width: 110px; min-height: 44px; }
+.enough summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; list-style: none; cursor: pointer; }
+.enough summary::-webkit-details-marker { display: none; }
+.enough .cb { padding-top: 0; }
+.en { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.en span:last-child { color: var(--muted); white-space: nowrap; }
+.lr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n q" "b b"; gap: 6px 12px; width: 100%; padding: 11px 0; border-top: 1px solid var(--line); text-align: left; }
+.lr-n { grid-area: n; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.lr-n b { font-size: 15px; font-weight: 650; }
+.lr-q { grid-area: q; font-size: 14px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lr-q span { font-weight: 500; color: var(--muted); }
+.lr-b { grid-area: b; height: 8px; border-radius: 4px; }
+.lr-b i { border-radius: 4px; }
+.lr.low .lr-b i { background: #e8a33d; }
+.tag { padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; }
+.tag.low { background: rgba(232, 163, 61, .2); color: #a86400; }
+.tag.out { background: var(--accent); color: #fff; }
 .ts-undo { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px 6px; margin-top: -8px; font-size: 13px; color: var(--muted); }
 .mr { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 4px; border-top: 1px solid var(--line); }
 .ml .mr:first-child { border-top: 0; }
@@ -2087,7 +2126,7 @@ function index() {
     let skips = 0;
     const groups = {};
     Object.entries(st).forEach(([id, e]) => {
-      if (!e || id.startsWith('meal_')) return;
+      if (!e || /^(meal|buy|fix)_/.test(id)) return;
       if (e.skip) skips++;
       const sl = LIFT_OF_ID[id];
       if (sl) {
@@ -2294,6 +2333,7 @@ function cleanEntry(v) {
     if (v[f] !== undefined && v[f] !== null && String(v[f]).trim() !== '') e[f] = String(v[f]).trim().slice(0, 12);
   });
   if (v.where === 'out' || v.where === 'home') e.where = v.where;
+  if (num(v.amt) != null && num(v.amt) >= 0) e.amt = num(v.amt);
   if (num(v.kcalBike) > 0) e.kcalBike = String(Math.round(num(v.kcalBike))).slice(0, 5);
   if (v.skip && typeof v.skip === 'object') e.skip = { reason: String(v.skip.reason || 'Other').slice(0, 40), note: String(v.skip.note || '').slice(0, 200) };
   if (Array.isArray(v.sets)) {
@@ -2423,6 +2463,7 @@ const ICONS = {
   dumbbell: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
   grid: '<rect x="3.5" y="3.5" width="7" height="8" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.5"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.5"/><rect x="3.5" y="14.5" width="7" height="6" rx="1.5"/>',
   trend: '<path d="m3.5 17 6-6 4 4 7-7"/><path d="M15 8h5.5v5.5"/>',
+  bag: '<path d="M5 8h14l-1.2 11.3a2 2 0 0 1-2 1.7H8.2a2 2 0 0 1-2-1.7L5 8z"/><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5"/>',
   bowl: '<path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M8 8c0-1.2.8-2 2-2.2M12.5 8c0-1.6 1-2.8 2.5-3.2"/>',
   calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
@@ -2454,10 +2495,11 @@ const icon = (name, size = 20, sw = 2) =>
 const NAV = [
   { id: 'today', label: 'Today', icon: 'dumbbell' },
   { id: 'meals', label: 'Meals', icon: 'bowl' },
+  { id: 'shopping', label: 'Shopping', icon: 'bag' },
   { id: 'history', label: 'History', icon: 'calendar' },
   { id: 'prefs', label: 'Settings', icon: 'gear' },
 ];
-const ROUTES = ['today', 'meals', 'history', 'prefs'];
+const ROUTES = ['today', 'meals', 'shopping', 'history', 'prefs'];
 const OLD_ROUTES = { train: 'today', overview: 'today', program: 'today', lifts: 'history' };
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
@@ -4008,10 +4050,235 @@ function viewMeals() {
       <div class="ms-row">${stat('Protein', t.p, t.planP, 'g')}${stat('Carbs', t.c, t.planC, 'g', t.outVaries)}${stat('Fat', t.f, t.planF, 'g', t.outVaries)}</div>
     </section>`;
   const prep = `<section class="card"><div class="ch"><h2>Sunday prep</h2></div><div class="cb"><ol class="prep">${MEAL_PREP.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div></section>
-    <section class="card"><div class="ch"><h2>Weekly shopping</h2></div><div class="cb"><ul class="shop">${MEAL_SHOP.map(([n, q]) => `<li><span>${esc(n)}</span><b>${esc(q)}</b></li>`).join('')}</ul></div></section>`;
+`;
   return demoBar() + `<div class="meals-page">${ph('Meals', `${date === dateKey ? 'Today' : fmtLong(date)}. ${MEAL_TARGET}`)}${picker}${summary}
     ${mealsFor(date).map(m => mealCard(date, m)).join('')}
     ${prep}</div>`;
+}
+
+// ═══════════════════════ SHOPPING ═══════════════════════
+// What's on hand is worked out from saved events, never kept as a running number, so two devices can't both
+// subtract the same meal: a correction ("I have 900 g") sets an amount, a purchase adds to it, and a meal marked
+// eaten uses its ingredients. Events run in time order and nothing goes below zero. Counting starts at the first
+// purchase or correction of that item, so meals checked off before that don't count for it; an item never bought
+// or set is "unknown" and is assumed to last until the shopping day.
+// Purchases are saved on that shopping Sunday's day as buy_<item>; corrections on the day they're made as fix_<item>.
+const RICE_DRY = 380 / 1130; // 1 g of cooked rice comes from this much dry rice
+const STOCK = {
+  strawb: { name: 'Strawberries', unit: 'g', group: 'Fresh' },
+  pepper: { name: 'Bell peppers', unit: 'g', group: 'Fresh' },
+  onion: { name: 'Onion', unit: 'g', group: 'Fresh' },
+  lime: { name: 'Limes', unit: 'each', group: 'Fresh' },
+  ginger: { name: 'Ginger', unit: 'g', group: 'Fresh' },
+  beef: { name: 'Extra-lean ground beef', unit: 'g', group: 'Meat and fish' },
+  salmon: { name: 'Sockeye salmon', unit: 'g', group: 'Meat and fish' },
+  chicken: { name: 'Chicken breast', unit: 'g', group: 'Meat and fish' },
+  cottage: { name: '1% cottage cheese', unit: 'g', group: 'Fridge' },
+  parm: { name: 'Parmesan', unit: 'g', group: 'Fridge' },
+  mango: { name: 'Frozen mango', unit: 'g', group: 'Frozen' },
+  pine: { name: 'Frozen pineapple', unit: 'g', group: 'Frozen' },
+  broccoli: { name: 'Frozen broccoli', unit: 'g', group: 'Frozen' },
+  edamame: { name: 'Shelled edamame', unit: 'g', group: 'Frozen' },
+  froyo: { name: 'Vanilla frozen yogurt', unit: 'g', group: 'Frozen' },
+  rice: { name: 'Dry white rice', unit: 'g', group: 'Pantry' },
+  penne: { name: 'Dry penne', unit: 'g', group: 'Pantry' },
+  beans: { name: 'Black beans, drained', unit: 'g', group: 'Pantry' },
+  tortilla: { name: 'Large flour tortillas', unit: 'each', group: 'Pantry' },
+  whey: { name: 'Vanilla whey', unit: 'scoop', group: 'Pantry' },
+  matcha: { name: 'Matcha', unit: 'g', group: 'Pantry' },
+  oil: { name: 'Olive oil', unit: 'g', group: 'Pantry' },
+  bss: { name: 'Bone Suckin’ Sauce', unit: 'g', group: 'Pantry' },
+  teri: { name: 'Bone Suckin’ Teriyaki', unit: 'g', group: 'Pantry' },
+};
+const STOCK_GROUPS = ['Fresh', 'Meat and fish', 'Fridge', 'Frozen', 'Pantry'];
+// What each meal uses, in the units things are bought in (from the recipes on the Meals page).
+const MEAL_USE = {
+  smoothie: [['whey', 1], ['matcha', 5, true], ['lime', 0.5], ['mango', 225], ['pine', 75], ['froyo', 40], ['ginger', 2]],
+  burrito: [['tortilla', 1], ['beef', 120], ['beans', 60], ['rice', 70 * RICE_DRY], ['pepper', 30], ['onion', 20], ['cottage', 30], ['bss', 15]],
+  salmon: [['salmon', 170], ['rice', 160 * RICE_DRY], ['edamame', 75], ['broccoli', 100], ['teri', 15], ['oil', 5]],
+  penne: [['penne', 70], ['chicken', 130], ['cottage', 100], ['parm', 10], ['broccoli', 100], ['oil', 5]],
+  home: [['strawb', 600], ['cottage', 225]],
+  out: [],
+};
+let shopEdit = null; // { key, mode: 'buy' | 'fix' }
+
+const fmtQty = (k, n) => {
+  const u = STOCK[k].unit;
+  const v = Math.max(0, n);
+  if (u === 'g') return `${fmtInt(v)} g`;
+  const t = Number.isInteger(Math.round(v * 10) / 10) ? String(Math.round(v)) : (Math.round(v * 10) / 10).toFixed(1);
+  return u === 'scoop' ? `${t} scoop${t === '1' ? '' : 's'}` : t;
+};
+// Amounts to buy are rounded up to what can be bought: whole grams, limes, tortillas and scoops.
+const buyRound = n => Math.max(0, Math.ceil(n - 0.01));
+
+function usesOn(date, recipeKey) {
+  const weekday = ![0, 6].includes(toDate(date).getDay());
+  return MEAL_USE[recipeKey].filter(u => weekday || !u[2]);
+}
+function plannedMealsOn(date) {
+  return mealsFor(date).map(m => ({ id: m.id, r: m.r, done: m.done }));
+}
+function addUse(need, date, recipeKey, sign = 1) {
+  usesOn(date, recipeKey).forEach(([k, q]) => { need[k] = (need[k] || 0) + sign * q; });
+}
+function weekNeed(monday) {
+  const need = {};
+  for (let i = 0; i < 7; i++) { const d = addDays(monday, i); plannedMealsOn(d).forEach(m => addUse(need, d, m.r === 'out' ? 'home' : m.r)); }
+  return need;
+}
+// A full Monday-to-Sunday at home, for the bars in "What's left".
+const FULL_WEEK = (() => {
+  const need = {};
+  const mon = '2027-01-04';
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(mon, i);
+    const dow = toDate(d).getDay();
+    ['smoothie', 'burrito', [1, 3, 5, 0].includes(dow) ? 'salmon' : 'penne', 'home'].forEach(r => usesOn(d, r).forEach(([k, q]) => { need[k] = (need[k] || 0) + q; }));
+  }
+  return need;
+})();
+
+// Every stock event, in time order.
+function stockEvents() {
+  const ev = [];
+  Object.entries(real()).forEach(([date, rec]) => {
+    if (!DATE_RE.test(date)) return;
+    const st = rec.state || {};
+    Object.entries(st).forEach(([id, e]) => {
+      if (!e || !e.done) return;
+      const t = e.t || 0;
+      let m;
+      if ((m = id.match(/^buy_([a-z]+)$/)) && STOCK[m[1]]) ev.push({ t, kind: 'buy', key: m[1], amt: num(e.amt) || 0 });
+      else if ((m = id.match(/^fix_([a-z]+)$/)) && STOCK[m[1]]) ev.push({ t, kind: 'fix', key: m[1], amt: Math.max(0, num(e.amt) || 0) });
+      else if (id.startsWith('meal_')) {
+        const meal = mealsFor(date).find(x => x.id === id);
+        if (meal) ev.push({ t, kind: 'eat', date, r: meal.r });
+      }
+    });
+  });
+  return ev.sort((a, b) => a.t - b.t || (a.kind === 'eat') - (b.kind === 'eat'));
+}
+function stockNow() {
+  const s = {};
+  Object.keys(STOCK).forEach(k => { s[k] = null; });
+  let any = false;
+  stockEvents().forEach(e => {
+    if (e.kind === 'fix') { s[e.key] = e.amt; any = true; }
+    else if (e.kind === 'buy') { s[e.key] = (s[e.key] || 0) + e.amt; any = true; }
+    else usesOn(e.date, e.r).forEach(([k, q]) => { if (s[k] != null) s[k] = Math.max(0, s[k] - q); });
+  });
+  return any ? s : null;
+}
+
+// The shopping Sunday this list is for. A list left unfinished stays up on Monday and Tuesday.
+function shopDay(stock) {
+  const dow = toDate(dateKey).getDay();
+  const next = dow === 0 ? dateKey : addDays(dateKey, 7 - dow);
+  if (stock && (dow === 1 || dow === 2)) {
+    const prev = addDays(dateKey, -dow);
+    if (shopList(prev, stock).some(x => x.buy > 0 && !x.bought)) return prev;
+  }
+  return next;
+}
+// To buy = what the week after the shopping day still needs, less what should be left after the shopping day's
+// last meal (on hand now, less the meals still planned until then). Meals already eaten don't count.
+function shopList(sunday, stock) {
+  const next = {};
+  const until = {};
+  for (let d = dateKey; d <= addDays(sunday, 7); d = addDays(d, 1)) {
+    plannedMealsOn(d).forEach(m => { if (!m.done) addUse(d <= sunday ? until : next, d, m.r === 'out' && d > dateKey ? 'home' : m.r); });
+  }
+  const st = real()[sunday]?.state || {};
+  return Object.keys(STOCK).map(k => {
+    const e = st[`buy_${k}`];
+    const bought = !!e?.done;
+    const amt = bought ? num(e.amt) || 0 : 0;
+    const have = stock && stock[k] != null ? stock[k] - amt : null;
+    const leftover = have == null ? 0 : Math.max(0, have - (until[k] || 0));
+    return { key: k, buy: buyRound((next[k] || 0) - leftover), bought, amt: bought ? amt : null };
+  });
+}
+
+function writeStock(date, id, entry) {
+  const rec = getDay(date);
+  putDay(date, { state: { ...(rec.state || {}), [id]: { ...(rec.state?.[id] || {}), ...entry } } });
+}
+
+function shopRow(sunday, x) {
+  const editing = shopEdit && shopEdit.key === x.key && shopEdit.mode === 'buy';
+  const amount = x.bought ? x.amt : x.buy;
+  return `<div class="sr ${x.bought ? 'ok' : ''}">
+      <button class="mr-c" data-act="buy" data-key="${x.key}" data-amt="${amount}" aria-pressed="${x.bought}" aria-label="${esc(STOCK[x.key].name)} bought">${icon('check', 15, 3)}</button>
+      <button class="sr-t" data-act="buy" data-key="${x.key}" data-amt="${amount}"><b>${esc(STOCK[x.key].name)}</b>${x.bought && x.amt !== x.buy && x.buy ? `<span>List said ${fmtQty(x.key, x.buy)}</span>` : ''}</button>
+      <span class="sr-q">${fmtQty(x.key, amount)}</span>
+      <button class="sr-e" data-act="shop-edit" data-key="${x.key}" data-mode="buy" aria-label="Change amount bought">Change</button>
+    </div>
+    ${editing ? editRow(x.key, 'buy', amount, 'Amount bought') : ''}`;
+}
+function editRow(key, mode, value, label) {
+  const u = STOCK[key].unit;
+  return `<div class="sr-edit"><label for="shopAmt">${label}${u === 'g' ? ' (g)' : u === 'scoop' ? ' (scoops)' : ''}</label>
+    <input class="si" id="shopAmt" type="text" inputmode="decimal" autocomplete="off" value="${Math.round(value * 10) / 10}">
+    <button class="btn btn-primary" data-act="shop-save" data-key="${key}" data-mode="${mode}">Save</button><button class="btn btn-sec" data-act="shop-cancel">Cancel</button></div>`;
+}
+function leftRow(stock, k) {
+  const week = FULL_WEEK[k] || 1;
+  const have = stock && stock[k] != null ? stock[k] : null;
+  const pct = have == null ? 0 : Math.min(100, Math.round((have / week) * 100));
+  const state = have == null ? '' : have < 0.01 ? 'out' : have < week * 0.25 ? 'low' : '';
+  const editing = shopEdit && shopEdit.key === k && shopEdit.mode === 'fix';
+  return `<button class="lr ${state}" data-act="shop-edit" data-key="${k}" data-mode="fix" aria-label="${esc(STOCK[k].name)}: set the amount on hand">
+      <span class="lr-n"><b>${esc(STOCK[k].name)}</b>${state ? `<span class="tag ${state}">${state === 'out' ? 'Out' : 'Low'}</span>` : ''}</span>
+      <span class="lr-q">${have == null ? 'Set amount' : `${fmtQty(k, have)} <span>of ${fmtQty(k, week)}</span>`}</span>
+      <span class="pbar lr-b" aria-hidden="true"><i style="width:${pct}%"></i></span>
+    </button>
+    ${editing ? editRow(k, 'fix', have || 0, 'On hand now') : ''}`;
+}
+
+function viewShopping() {
+  const stock = stockNow();
+  const sunday = shopDay(stock);
+  const list = shopList(sunday, stock);
+  const toBuy = list.filter(x => x.buy > 0 || x.bought);
+  const enough = list.filter(x => !(x.buy > 0 || x.bought));
+  const boughtN = toBuy.filter(x => x.bought).length;
+  const when = sunday === dateKey ? 'Today' : sunday < dateKey ? `Sunday, ${fmtShort(sunday)} (still open)` : `Sunday, ${fmtShort(sunday)}`;
+  const byGroup = (items, row) => STOCK_GROUPS.map(g => {
+    const its = items.filter(x => STOCK[x.key || x].group === g);
+    return its.length ? `<div class="ml-sub">${g}</div>${its.map(row).join('')}` : '';
+  }).join('');
+  const hero = `<section class="card shop-hero">
+      <div class="sh-top"><div><span class="sh-l">Next shopping day</span><b class="sh-d">${when}</b></div>
+      <div class="sh-n"><b>${toBuy.length - boughtN}</b><span>to buy</span></div></div>
+      ${toBuy.length ? `<div class="pbar kcbar" aria-hidden="true"><i style="width:${Math.round((boughtN / toBuy.length) * 100)}%"></i></div><p class="small muted">${boughtN} of ${toBuy.length} bought</p>` : '<p class="small muted">You have enough of everything for the week ahead.</p>'}
+      ${stock ? '' : '<p class="sh-hint">Tick what you buy, or tap an item in What’s left to set what you already have. The app keeps count from there.</p>'}
+    </section>`;
+  const buyCard = toBuy.length ? `<section class="card"><div class="ch"><h2>To buy</h2><span class="sub">${stock ? 'For the meals until next Sunday' : 'A full week'}</span></div>
+      <div class="cb shop-list">${byGroup(toBuy, x => shopRow(sunday, x))}</div></section>` : '';
+  const enoughCard = enough.length ? `<details class="card enough"><summary><b>You have enough</b><span class="sub">${enough.length} item${enough.length === 1 ? '' : 's'}</span></summary>
+      <div class="cb">${enough.map(x => `<div class="en"><span>${esc(STOCK[x.key].name)}</span><span>${stock && stock[x.key] != null ? `${fmtQty(x.key, stock[x.key])} on hand` : 'Not needed this week'}</span></div>`).join('')}</div></details>` : '';
+  const leftCard = `<section class="card"><div class="ch"><h2>What’s left</h2><span class="sub">On hand, out of a full week · tap to correct</span></div>
+      <div class="cb left-list">${byGroup(Object.keys(STOCK), k => leftRow(stock, k))}</div></section>`;
+  return demoBar() + `<div class="meals-page">${ph('Shopping', 'You shop on Sundays. Marking a meal eaten uses up its ingredients.')}${hero}${buyCard}${enoughCard}${leftCard}</div>`;
+}
+
+function shopToggle(key, amt) {
+  const stock = stockNow();
+  const sunday = shopDay(stock);
+  const id = `buy_${key}`;
+  const e = real()[sunday]?.state?.[id];
+  if (e?.done) writeStock(sunday, id, { done: false });
+  else writeStock(sunday, id, { done: true, amt: Math.max(0, num(amt) || 0) });
+  render();
+}
+function shopSave(key, mode) {
+  const v = num(document.getElementById('shopAmt')?.value);
+  if (v == null || v < 0 || v > 100000) { toast('Enter an amount of 0 or more.'); return; }
+  if (mode === 'buy') writeStock(shopDay(stockNow()), `buy_${key}`, { done: true, amt: v });
+  else writeStock(dateKey, `fix_${key}`, { done: true, amt: v });
+  shopEdit = null;
+  render();
 }
 
 // ═══════════════════════ LIFTS ═══════════════════════
@@ -4428,7 +4695,7 @@ function renderNav(r) {
   const spN = sectionProgress(date);
   document.getElementById('topProg').style.width = active === 'today' && spN.total ? `${(spN.done / spN.total) * 100}%` : '0';
 }
-const VIEWS = { today: viewToday, meals: viewMeals, lift: r => viewLift(r.slug), history: viewHistory, prefs: viewPrefs };
+const VIEWS = { today: viewToday, meals: viewMeals, shopping: viewShopping, lift: r => viewLift(r.slug), history: viewHistory, prefs: viewPrefs };
 function render() {
   const r = route();
   CHARTS = {};
@@ -4551,6 +4818,10 @@ function toast(msg, kind = '') {
     else if (a === 'signout') signOut();
     else if (a === 'meal') { const d = mDate(); writeMeal(d, id, { done: !days[d]?.state?.[id]?.done }); render(); }
     else if (a === 'meal-where') { writeMeal(mDate(), 'meal_evening', { where: t.dataset.w }); render(); }
+    else if (a === 'buy') shopToggle(t.dataset.key, t.dataset.amt);
+    else if (a === 'shop-edit') { const same = shopEdit && shopEdit.key === t.dataset.key && shopEdit.mode === t.dataset.mode; shopEdit = same ? null : { key: t.dataset.key, mode: t.dataset.mode }; render(); if (!same) setTimeout(() => { const el = document.getElementById('shopAmt'); if (el) { el.focus(); el.select(); } }, 30); }
+    else if (a === 'shop-save') shopSave(t.dataset.key, t.dataset.mode);
+    else if (a === 'shop-cancel') { shopEdit = null; render(); }
     else if (a === 'meal-day') { mealDate = t.dataset.date === dateKey ? null : t.dataset.date; render(); }
     else if (a === 'backup') copyBackup();
     else if (a === 'demo-on') enterDemo();
