@@ -12,7 +12,7 @@ A strength and conditioning training log built around the set. It's a single HTM
 
 **Settings:** rest times, tracking options, body weight for calorie estimates, a copyable backup, and Bring over data (paste a backup from another copy).
 
-The plan is Routine v1.6, a dated routine in phases. Older workouts keep their original labels.
+The plan is the Q1 2027 plan, Dec 26 to Mar 31, by date: work-up weeks, full weeks, easy weeks, an away block with no gym, and test days. Weekdays have the five sections; weekends are stretches only. Weights go up only when every set ended with 3 good reps left, by each exercise's step (10 lb on the leg press and hip thrust, 5 lb on the one-leg leg press and calf raises, 2.5 lb or one pin on weight-stack machines). Upper-body work shows as not started yet. Before each quarter, Today reminds you to start planning three weeks ahead, and that the plan is due two weeks ahead. Days logged before Dec 26 keep their original plan.
 
 Where it saves:
 

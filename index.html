@@ -604,6 +604,9 @@ svg { flex: none; }
 .tag { padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; }
 .tag.low { background: rgba(232, 163, 61, .2); color: #a86400; }
 .tag.out { background: var(--accent); color: #fff; }
+.tr.lockd { grid-template-columns: minmax(0, 1fr); background: var(--panel-2); border-style: dashed; box-shadow: none; }
+.tr.lockd .tr-m b { display: flex; align-items: center; gap: 6px; font-size: 15px; color: var(--muted); }
+.plan-note.remind { background: var(--panel-2); color: var(--ink); border: 1px solid var(--line-2); }
 .ts-undo { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px 6px; margin-top: -8px; font-size: 13px; color: var(--muted); }
 .mr { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 4px; border-top: 1px solid var(--line); }
 .ml .mr:first-child { border-top: 0; }
@@ -1084,30 +1087,36 @@ const SECTION_LABELS = {
   cardio: { icon: '🚴', label: 'Cardio' },
 };
 
-// ═══════════════════════ ROUTINE v1.6 ═══════════════════════
+// ═══════════════════════ ROUTINE: Q1 2027 ═══════════════════════
+// Dec 24 and 25 keep the earlier v1.6 days they were logged under; the Q1 2027 plan runs Dec 26 to Mar 31.
 // The active plan from Dec 24. It changes by date: each phase uses its own version of the weekday templates
 // below. Exercises carry a `spec` the logger reads: n = sets, lo/hi = rep range, sec/secHi = hold length,
 // side = per leg or per side, log = a timed hold that also logs weight and pain, w0 = starting weight, rest = seconds, sideRest = seconds between sides, noProgress = no automatic
 // weight increases, bw = bodyweight by default, optional = not counted in progress, test = a test set that
 // targets ignore, ramp = warm-up sets as a share of another lift's weight.
 const ROUTINE_V16 = {
-  name: 'Routine v1.6',
+  name: 'Q1 2027 plan',
   start: '2026-12-24',
   notes: [
-    'Stage 1 checks: 5 holds of 30 seconds with pain 3 out of 10 or less, normal the next morning, and no sharp pain for 7 days.',
-    'Still locked until cleared: lifting with two legs and lowering with one, the Askling Diver, Extender and Glider, full Nordics, ankle hops (a slow step-down check comes first), one-leg Romanian deadlift, hard bike intervals, running, bar squats and deadlifts, and all upper-body lifts.',
+    'Every set: stop with 2 to 3 good reps left. Push up fast, lower slowly.',
+    'Moving up: when every set ends with 3 good reps left, add weight next time.',
+    'Pain: 3 out of 10 or less, and normal the next morning. Stop at any sharp pain.',
+    'Right arm relaxed, nothing in the right hand.',
+    'Not yet: full Nordics, upper-body lifts, landmine and bar lifts. The one-leg curl goes to 25 lb only after 7 pain-free days in a row and the right leg within 10% of the left on the Jan 15 test.',
   ],
 };
 const V16_PHASES = [
-  { key: 'start', label: 'First days', start: '2026-12-24', end: '2026-12-27' },
-  { key: 'w1', label: 'Week 1', start: '2026-12-28', end: '2027-01-03' },
-  { key: 'b1', label: 'Block 1', start: '2027-01-04', end: '2027-01-31' },
-  { key: 'e1', label: 'Easy week 1', start: '2027-02-01', end: '2027-02-07' },
-  { key: 'gap', label: 'No gym plan', start: '2027-02-08', end: '2027-02-21' },
-  { key: 'b2', label: 'Block 2', start: '2027-02-22', end: '2027-03-14' },
-  { key: 'e2', label: 'Easy week 2', start: '2027-03-15', end: '2027-03-21' },
-  { key: 'b3', label: 'Block 3', start: '2027-03-22', end: '2027-04-11' },
-  { key: 'tests', label: 'Test week', start: '2027-04-12', end: '2027-04-16', empty: 'The test week runs Apr 12 to 16. Its tests haven’t been added yet.' },
+  { key: 'start', label: 'First days', start: '2026-12-24', end: '2026-12-25' },
+  { key: 'opt', label: 'Optional', start: '2026-12-26', end: '2026-12-27' },
+  { key: 'wu1', label: 'Work-up 1', start: '2026-12-28', end: '2027-01-03' },
+  { key: 'wu2', label: 'Work-up 2', start: '2027-01-04', end: '2027-01-10' },
+  { key: 'full1', label: 'Full plan', start: '2027-01-11', end: '2027-01-31' },
+  { key: 'easy1', label: 'Easy week', start: '2027-02-01', end: '2027-02-07' },
+  { key: 'away', label: 'Away', start: '2027-02-08', end: '2027-02-21' },
+  { key: 'back', label: 'Back in', start: '2027-02-22', end: '2027-02-28' },
+  { key: 'full2', label: 'Full plan', start: '2027-03-01', end: '2027-03-21' },
+  { key: 'easy2', label: 'Easy week', start: '2027-03-22', end: '2027-03-28' },
+  { key: 'tests', label: 'Tests', start: '2027-03-29', end: '2027-03-31' },
 ];
 const SECTION_ICON_EXTRA = {};
 // Short cues shown on each exercise. Safety limits stay in them; the full how-to sits behind "How to".
@@ -1379,6 +1388,149 @@ const ROUTINE_V16_DAYS = [];
     POST_S,
   ];
 
+  // ═══ Q1 2027 plan, Dec 26 to Mar 31 ═══
+  // Every set stops with 2 to 3 good reps left: push up fast, lower slowly. Weights go up only when every set ended
+  // with 3 good reps left (upLeft), by inc: leg press and hip thrust 10 lb, one-leg leg press and calf raises 5 lb,
+  // weight-stack machines one pin or a 2.5 lb add-on plate, dumbbells the next pair up.
+  const Q = (id, name, desc, cue, spec, load) => ({ ...X(id, name, desc, spec, load), cue });
+  const UP = { upLeft: 3 };
+  const STOP = 'Stop each set with 2 to 3 good reps left.';
+  const coreHeavy = () => [
+    Q('q1a1', 'Ab crunch machine', `Curl forward, up in 2 seconds, back slowly. Heavy. Right arm resting on your lap. ${STOP} Rest 60 seconds.`, 'Right arm on your lap.', { n: 3, lo: 10, rest: 60, inc: 2.5, safe: true, ...UP }, true),
+    Q('q1a2', 'Weighted leg raise', `Decline bench, a dumbbell held between your feet. Lower slowly with your back flat. LEFT hand holds the bench. ${STOP} Rest 60 seconds.`, 'Back flat. Left hand holds the bench.', { n: 3, lo: 10, rest: 60, inc: 5, safe: true, ...UP }, true),
+    Q('q1a3', 'Windshield wipers', 'On your back, knees bent and up. Lower both knees slowly to one side, then the other. Rest 60 seconds.', 'Slow, both knees together.', { n: 3, lo: 8, side: 'side', rest: 60 }),
+    Q('q1a4', 'Side bend', 'Side-on in the back extension bench, arms crossed. Bend down and come back up. No back extension bench? Do them lying on the floor. Rest 60 seconds.', 'Arms crossed.', { n: 3, lo: 10, side: 'side', rest: 60 }),
+  ];
+  const coreLight = () => [
+    Q('q1a5', 'Ab crunch machine, lighter', 'Lighter than Monday. Curl forward, up in 2 seconds, back slowly. Right arm resting on your lap. Rest 45 seconds.', 'Right arm on your lap.', { n: 3, lo: 15, rest: 45, inc: 2.5, safe: true, ...UP }, true),
+    Q('q1a6', 'Weighted leg raise, lighter', 'Lighter than Monday. Decline bench, a dumbbell between your feet. Lower slowly, back flat. LEFT hand holds the bench. Rest 45 seconds.', 'Back flat. Left hand holds the bench.', { n: 3, lo: 15, rest: 45, inc: 5, safe: true, ...UP }, true),
+    Q('q1a3', 'Windshield wipers', 'On your back, knees bent and up. Lower both knees slowly to one side, then the other. Rest 45 seconds.', 'Slow, both knees together.', { n: 3, lo: 10, side: 'side', rest: 45 }),
+    Q('q1a4', 'Side bend', 'Side-on in the back extension bench, arms crossed. Bend down and come back up. No back extension bench? Do them lying on the floor. Rest 45 seconds.', 'Arms crossed.', { n: 3, lo: 15, side: 'side', rest: 45 }),
+  ];
+  const upperLocked = list => Q('q1up', 'Upper body (not started yet)', `Not started yet. When it starts: ${list}.`, '', { n: 1, optional: true, locked: true, rxText: list });
+  const UPPER_TUE = 'low-incline dumbbell press 4 × 6 to 8, chest-supported row 4 × 8, side-lying arm rotation 2 × 15 each side, lateral raise 3 × 12 to 15, dumbbell curl 3 × 10 to 12';
+  const UPPER_THU = 'low-incline dumbbell press 3 × 10 to 12, neutral-grip pulldown 4 × 8 to 10, face pull 3 × 15, triceps pushdown 3 × 12, side-lying arm rotation 2 × 15 each side';
+  const legPressTest = () => Q('v6m2', 'Leg press', 'Test: work up to the heaviest weight you can lift 5 times with 2 good reps left, and write it down. Lower over 2 seconds to knees at 90°, push up fast. Rest 3 minutes.', 'Heaviest 5 with 2 left. Write it down.', { n: 1, lo: 5, rxText: 'Test: heaviest weight for 5 reps', rest: 180, noProgress: true, test: true }, true);
+  const hipThrustTest = () => Q('v6f3', 'Hip thrust machine', 'Test: work up to the heaviest weight you can lift 6 times with 2 good reps left, and write it down. Push through your heels, squeeze 1 second at the top. Rest 2.5 minutes.', 'Heaviest 6 with 2 left. Write it down.', { n: 1, lo: 6, rxText: 'Test: heaviest weight for 6 reps', rest: 150, noProgress: true, test: true }, true);
+  const bridgeTest = () => Q('v6d3r', 'One-leg bridge, heel on a bench', 'Test, one set per leg, right and left: lift and lower until 2 good reps are left. Write down the reps. Rest 60 seconds.', 'Reps per leg until 2 are left.', { n: 2, lo: 15, rxText: 'Test: reps per leg', side: 'leg', rest: 60, bw: true, noProgress: true, test: true }, true);
+  const curlTest = () => Q('v6c1', 'Seated leg curl, one leg', 'Test at 20 lb, one set per leg, right and left: reps until 2 good reps are left. Up in 1 second, down in 3. Write down the reps.', 'At 20 lb, reps per leg until 2 are left.', { n: 2, lo: 15, rxText: 'Test: reps per leg at 20 lb', side: 'leg', rest: 90, noProgress: true, test: true, w0: 20 }, true);
+  const stepDown = () => C('q1sd', 'Slow step-down check', 'Do the slow step-down check on each leg and note how each one went.', 'Each leg');
+  const calfHold = (seated, effort) => Q(seated ? 'q1h1' : 'q1t1', `Calf push and hold, ${seated ? 'seated' : 'standing'}`, `${seated ? 'Seated' : 'Standing'} calf machine, locked so it can’t move. Push for 3 seconds at ${effort} out of 10 effort, relax for 3 seconds. Rest 90 seconds.`, `Push 3 seconds at ${effort} out of 10, relax 3.`, { n: 5, lo: 4, rxText: `5 sets of 4 pushes at ${effort} out of 10`, rest: 90 });
+  const tueThu = (seated, effort) => [
+    calfHold(seated, effort),
+    seated
+      ? Q('q1h2', 'Cable knee drive, lighter', 'Lighter than Tuesday. Strap on the ankle, LEFT hand on a support, nothing in the right. Knee up fast, down over 2 seconds. No cable with an ankle strap? Tie a band around the ankle, low. Rest 90 seconds.', 'Left hand on a support. Knee up fast.', { n: 3, lo: 10, side: 'leg', rest: 90, inc: 2.5, safe: true, ...UP }, true)
+      : Q('v6t2', 'Cable knee drive, heavy', `Heavy. Strap on the ankle, LEFT hand on a support, nothing in the right. Knee up fast, down over 2 seconds. ${STOP} No cable with an ankle strap? Tie a band around the ankle, low. Rest 90 seconds.`, 'Left hand on a support. Knee up fast.', { n: 4, lo: 6, side: 'leg', rest: 90, inc: 2.5, safe: true, ...UP }, true),
+    Q('v6t1', 'Adductor machine', `Start wide, squeeze your knees together, open slowly. ${STOP} No adductor machine? Lie on your side and lift the bottom leg with an ankle weight. Rest 60 seconds.`, 'Start wide, open slowly.', { n: 3, lo: 12, rest: 60, inc: 2.5, ...UP }, true),
+    upperLocked(seated ? UPPER_THU : UPPER_TUE),
+  ];
+  const Q1_T = {
+    1: date => {
+      const test = date === '2027-01-11' || date === '2027-03-29';
+      const notes = [PAIN];
+      if (test) notes.unshift(`Test day: leg press, the heaviest 5 with 2 good reps left, and hip thrust, the heaviest 6 with 2 left. Write down both weights.${date === '2027-03-29' ? ' Do the slow step-down check too.' : ''}`);
+      return {
+        label: 'Heavy legs', notes,
+        main: [
+          X('v6m1', 'Leg press warm-up', 'The first at about half your working weight, the second at about 70%.', { n: 2, rxText: '2 warm-up sets', ramp: { of: 'v6m2', pct: [0.5, 0.7] } }),
+          test ? legPressTest() : Q('v6m2', 'Leg press', `Lower over 2 seconds to knees at 90°, push up fast. ${STOP} Rest 3 minutes.`, 'Knees to 90°, lower 2 seconds, push up fast.', { n: 4, lo: 5, rest: 180, inc: 10, ...UP }, true),
+          X('q1hw', 'Hip thrust warm-up', 'The first at about half your working weight, the second at about 70%.', { n: 2, rxText: '2 warm-up sets', ramp: { of: 'v6f3', pct: [0.5, 0.7] } }),
+          test ? hipThrustTest() : Q('v6f3', 'Hip thrust machine', `Push through your heels, squeeze 1 second at the top. ${STOP} Rest 2.5 minutes.`, 'Through the heels, squeeze 1 second.', { n: 4, lo: 6, rest: 150, inc: 10, ...UP }, true),
+          Q('v6m4', 'Seated leg curl hold, one leg', 'Seated leg curl machine at 20 lb. Curl a little and hold with the knee bent 30 to 45°. Stays at 20 lb until 7 pain-free days in a row and the right leg is within 10% of the left on the Jan 15 test. Rest 60 seconds.', 'Knee bent 30 to 45°. Stays at 20 lb.', { n: 5, sec: 30, side: 'leg', rest: 60, log: true, noProgress: true, w0: 20, safe: true }),
+          Q('v6m6', 'One-leg calf raise on a step', `Platform, heel hanging off, knee straight. Any weight in your LEFT hand. ${STOP} Rest 90 seconds.`, 'Knee straight. Weight in your left hand.', { n: 3, lo: 8, side: 'leg', rest: 90, inc: 5, safe: true, ...UP }, true),
+          ...coreHeavy(),
+          ...(date === '2027-03-29' ? [stepDown()] : []),
+        ],
+      };
+    },
+    2: () => ({ label: 'Calves, knee drive and adductors', notes: [PAIN], main: tueThu(false, 9) }),
+    3: date => {
+      const test = date === '2027-01-13' || date === '2027-03-31';
+      const notes = [PAIN];
+      if (test) notes.unshift(`Test day: one-leg bridge, reps per leg until 2 good reps are left.${date === '2027-03-31' ? ' And the one-leg curl at 20 lb, reps per leg until 2 are left.' : ''}`);
+      return {
+        label: 'Build muscle', notes,
+        main: [
+          Q('q1w1', 'One-leg leg press', `Right leg first. Lower over 2 seconds, push up fast. ${STOP} Rest 2 minutes.`, 'Right leg first. Lower 2 seconds.', { n: 3, lo: 10, side: 'leg', rest: 120, inc: 5, ...UP }, true),
+          Q('v6f2', '45° back extension', `Flat back, hinge down over 3 seconds, squeeze your glutes to come up. No plate. ${STOP} No back extension bench? Do a one-leg hip thrust on the machine, 3 × 10 each leg. Rest 2 minutes.`, 'Flat back. No plate.', { n: 3, lo: 12, rest: 120, bw: true, noProgress: true, safe: true }, true),
+          test ? bridgeTest() : Q('v6d3', 'One-leg bridge hold, heel on a bench', 'On your back, one heel on the bench. Lift your hips and hold them level. Rest 60 seconds.', 'Heel on the bench, hips level.', { n: 3, sec: 30, side: 'leg', rest: 60 }),
+          ...(date === '2027-03-31' ? [curlTest()] : []),
+          Q('v6m5', 'Leg extension', `Only between 90° and 45° of knee bend. ${STOP} Rest 90 seconds.`, 'Only 90° to 45° of knee bend.', { n: 3, lo: 12, rest: 90, noProgress: true, safe: true }, true),
+          Q('v6m7', 'Hip abduction machine', `Push your knees apart, pause 1 second, return slowly. ${STOP} Rest 60 seconds.`, 'Knees apart, pause, return slowly.', { n: 3, lo: 15, rest: 60, inc: 2.5, ...UP }, true),
+          ...coreLight(),
+        ],
+      };
+    },
+    4: () => ({ label: 'Calves, knee drive and adductors', notes: [PAIN], main: tueThu(true, 9) }),
+    5: date => {
+      const test = date === '2027-01-15';
+      const notes = [PAIN];
+      if (test) notes.unshift('Test day: one-leg curl at 20 lb, reps per leg until 2 good reps are left.');
+      return {
+        label: 'Hamstrings and glutes', notes,
+        main: [
+          Q('q1f1', 'Hip thrust machine, lighter', `Lighter than Monday, 2 seconds down. ${STOP} Rest 2 minutes.`, 'Lighter, 2 seconds down.', { n: 3, lo: 10, rest: 120, inc: 10, ...UP }, true),
+          test ? curlTest() : Q('v6c1', 'Seated leg curl, one leg', 'At 20 lb. Up in 1 second, down in 3. Stays at 20 lb until 7 pain-free days in a row and the right leg is within 10% of the left on the Jan 15 test.', '20 lb. Up 1 second, down 3.', { n: 3, lo: 8, hi: 10, side: 'leg', rest: 90, noProgress: true, w0: 20, safe: true }, true),
+          Q('v6d5', 'Seated calf raise', `Seated calf machine. Lower over 2 seconds, push up fast. ${STOP} Rest 75 seconds.`, 'Lower 2 seconds, push up fast.', { n: 3, lo: 8, hi: 10, rest: 75, inc: 5, ...UP }, true),
+          ...coreHeavy(),
+        ],
+      };
+    },
+  };
+  const Q1_WARMUPS = new Set(['v6m1', 'q1hw']);
+  // Work-up, back-in, easy and optional days: fewer sets of the same exercises, no automatic increases.
+  const scaleQ1 = (ex, mode) => {
+    if (!ex.spec || Q1_WARMUPS.has(ex.id) || ex.spec.mob || ex.spec.locked || ex.spec.test) return ex;
+    const n0 = ex.spec.n;
+    const n = mode === 'easy' ? Math.ceil(n0 / 2) : mode === 'wu2' ? Math.min(n0, 3) : Math.min(n0, 2);
+    const s = { ...ex.spec, n, noProgress: true };
+    if (s.rxText) s.rxText = s.rxText.replace(/^\d+/, String(n));
+    return { ...ex, spec: s, rx: rxOf(s) };
+  };
+  const awayDay = (date, dow) => {
+    const skip = date <= '2027-02-10' ? 'Skipping, only if the step-down check passed and on a soft surface: 10 minutes, in 1-minute blocks with 1 minute of walking between.'
+      : date <= '2027-02-14' ? 'Skipping, only if the step-down check passed and on a soft surface: 15 minutes, if your knees feel normal each morning.'
+        : 'Skipping, only if the step-down check passed and on a soft surface: 20 minutes, if your knees feel normal each morning.';
+    const cardio = { ...C('q1c1', 'One hour of cardio: walk, bike or skip', `${skip} Otherwise walk or bike the whole hour.`, '60 minutes'), cue: 'Skipping only if the step-down check passed.', spec: { n: 1, safe: true } };
+    const home = [
+      Q('v6d3', 'One-leg bridge hold', 'On your back, heel on a bench or chair. Lift your hips and hold them level.', 'Hips level.', { n: 3, sec: 30, side: 'leg', rest: 60 }),
+      Q('q1x2', 'Calf raise on a step', 'Heels hanging off a step. Up and down slowly.', 'Slow, both directions.', { n: 3, lo: 15, rest: 60 }),
+      Q('q1a4', 'Side bend', 'Lying on your side on the floor, lift your shoulders a little, then lower.', 'Small and slow.', { n: 3, lo: 15, side: 'side', rest: 45 }),
+    ];
+    return {
+      label: 'Away: no gym', badge: 'day-rest',
+      notes: ['Away, no gym: one hour of cardio a day and stretches, with home exercises on Monday, Wednesday and Friday.', PAIN],
+      blocks: [EVERY_S, ['cardio', 'Cardio', 'heart', [cardio]], ...([1, 3, 5].includes(dow) ? [['home', 'Home exercises', 'dumbbell', home]] : []), ['stretch', 'Stretches', 'leaf', STRETCH]],
+    };
+  };
+  const modeOf = date => (date <= '2027-01-01' ? 'wu1' : date <= '2027-01-08' ? 'wu2'
+    : date >= '2027-02-01' && date <= '2027-02-05' ? 'easy' : date >= '2027-02-22' && date <= '2027-02-26' ? 'back'
+      : date >= '2027-03-22' && date <= '2027-03-26' ? 'easy' : 'full');
+  const MODE_NOTE = {
+    wu1: 'Work-up week: 2 sets of each, stop every set with 4 good reps left.',
+    wu2: 'Work-up week: 3 sets, stop every set with 3 good reps left.',
+    easy: 'Easy week: same weights, half the sets.',
+    back: 'Back in: 2 sets of each at your last weights.',
+  };
+  const q1Day = (date, dow) => {
+    if (date === '2026-12-26') {
+      const m = Q1_T[1](date);
+      return { label: 'Optional: easy Monday workout', badge: 'day-full',
+        notes: ['Optional: Monday’s exercises, 2 easy sets at about half your old weights. No Nordics.', PAIN],
+        blocks: [EVERY_S, ['main', 'Main exercises', 'dumbbell', m.main.map(e => scaleQ1(e, 'wu1'))]] };
+    }
+    if (date >= '2027-02-08' && date <= '2027-02-20') return awayDay(date, dow);
+    if (dow === 6 || dow === 0) return { label: 'Weekend: stretches only', badge: 'day-rest', rest: true, notes: PAIN_ONLY, blocks: [EVERY_S] };
+    const mode = modeOf(date);
+    const t = Q1_T[dow](date);
+    let main = mode === 'full' ? t.main : t.main.map(e => scaleQ1(e, mode));
+    if (mode === 'wu1' || mode === 'wu2') main = main.map(e => (e.id === 'q1t1' || e.id === 'q1h1' ? scaleQ1(calfHold(e.id === 'q1h1', mode === 'wu1' ? 7 : 8), mode) : e));
+    if (date === '2027-02-01') main = [...main, stepDown()];
+    if (dow === 1 || dow === 5) main = [...main, NORDIC];
+    const notes = [...(MODE_NOTE[mode] ? [MODE_NOTE[mode] + (date === '2027-02-01' ? ' Do the slow step-down check today.' : '')] : []), ...t.notes];
+    return { label: t.label, badge: 'day-full', notes, blocks: gymBlocks(dow, main) };
+  };
+
   const add = (date, phase, d) => {
     const key = `v16-${date}`;
     const sections = d.blocks.map(([k, label, ico, exs]) => {
@@ -1392,29 +1544,18 @@ const ROUTINE_V16_DAYS = [];
     ROUTINE_V16_DAYS.push({ key, date, phase: phase.label, label: d.label, badge: d.badge, rest: !!d.rest, sections, notes: d.notes || [] });
   };
   const fmt = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  for (let d = new Date('2026-12-24T12:00:00'); fmt(d) <= '2027-04-16'; d.setDate(d.getDate() + 1)) {
+  for (let d = new Date('2026-12-24T12:00:00'); fmt(d) <= '2027-03-31'; d.setDate(d.getDate() + 1)) {
     const date = fmt(d);
     const dow = d.getDay();
     const ph = phaseOf(date);
-    if (!ph || ph.key === 'tests') continue;
     if (date === '2026-12-24') {
-      // The first gym day uses week 1's Monday session.
+      // The first gym day, as logged: week 1's Monday session under v1.6.
       const m = T[1](0, date);
       add(date, ph, { label: m.label, badge: 'day-full', notes: m.notes, blocks: gymBlocks(dow, m.main, 1) });
       continue;
     }
-    if (dow === 6 || dow === 0) { add(date, ph, weekend()); continue; }
-    if (ph.key === 'start' || (ph.key === 'gap' && date <= '2027-02-19')) { add(date, ph, noGym(dow)); continue; }
-    const stage = { w1: 0, b1: 1, e1: 1, b2: 2, e2: 2, b3: 3 }[ph.key];
-    const isEasy = ph.key === 'e1' || ph.key === 'e2';
-    const t = T[dow](stage, isEasy ? '' : date);
-    const notes = [...t.notes];
-    if (ph.key === 'e1') notes.unshift('Easy week: use block 1 weights, do half the sets, and stop every set with 4 good reps left.');
-    if (ph.key === 'e2') notes.unshift('Easy week: use block 2 weights and do half the sets.');
-    add(date, ph, {
-      label: t.label, badge: 'day-full', notes,
-      blocks: gymBlocks(dow, [...(isEasy ? t.main.map(easy) : t.main), ...((dow === 1 || dow === 5) && date >= '2026-12-28' ? [NORDIC] : [])]),
-    });
+    if (date === '2026-12-25') { add(date, ph, noGym(dow)); continue; }
+    add(date, ph, q1Day(date, dow));
   }
   // No longer in the plan: kept so anything logged with them still shows by name.
   EXERCISES['v16-retired'] = [...warmup(true), ...RAINE, C('v6x1', 'Easy walk', 'Easy pace.', '5 minutes')];
@@ -2204,8 +2345,14 @@ function suggest(slug, ex, date) {
   let note;
   if (p.noProgress) {
     note = 'No automatic increase.';
+  } else if (p.upLeft) {
+    // Go up only when every set ended with this many good reps left (and hit its reps).
+    if (atTop.every(s => s.left != null && s.left >= p.upLeft && (!lo || s.r >= lo))) {
+      w = topW + (p.inc || prefs.inc); up = true;
+      note = `Every set ended with ${p.upLeft} good reps left last time.`;
+    } else note = `Go up when every set ends with ${p.upLeft} good reps left.`;
   } else if (hi && atTop.every(s => s.r >= hi)) {
-    w = topW + prefs.inc; up = true;
+    w = topW + (p.inc || prefs.inc); up = true;
     note = `Every set hit ${hi} last time.`;
   } else if (lo && atTop.some(s => s.r < lo)) {
     note = `A set fell under ${lo} last time.`;
@@ -2463,6 +2610,7 @@ const ICONS = {
   dumbbell: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
   grid: '<rect x="3.5" y="3.5" width="7" height="8" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.5"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.5"/><rect x="3.5" y="14.5" width="7" height="6" rx="1.5"/>',
   trend: '<path d="m3.5 17 6-6 4 4 7-7"/><path d="M15 8h5.5v5.5"/>',
+  lock: '<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   bag: '<path d="M5 8h14l-1.2 11.3a2 2 0 0 1-2 1.7H8.2a2 2 0 0 1-2-1.7L5 8z"/><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5"/>',
   bowl: '<path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M8 8c0-1.2.8-2 2-2.2M12.5 8c0-1.6 1-2.8 2.5-3.2"/>',
   calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
@@ -3600,6 +3748,9 @@ function doneText(date, ex) {
   return 'Done';
 }
 function todayRow(date, ex, locked, isNext) {
+  if (specOf(ex).locked) {
+    return `<div class="tr lockd" id="x-${ex.id}"><div class="tr-m"><b>${icon('lock', 15)}<span>${esc(ex.name)}</span></b><span class="tr-last">${esc(ex.rx)}</span></div></div>`;
+  }
   const st = exState(date, ex);
   const e = entryOf(date, ex.id) || {};
   const k = exKind(ex);
@@ -3623,7 +3774,7 @@ function todayRow(date, ex, locked, isNext) {
     <div class="tr-m"><b>${esc(ex.name)}${p.optional ? ' <span class="badge b">Optional</span>' : ''}</b>
       <span class="tr-rx">${esc(recText(date, ex))}</span>
       <span class="tr-last">${riding ? `<span data-ride-clock>Riding ${clock(rideElapsed())}</span>` : esc(lastLine(date, ex))}${doneN ? ` · ${doneN} of ${sets.length} done` : ''}</span>
-      ${SAFE_CUES.has(ex.id) && ex.cue ? `<span class="tr-safe">${esc(ex.cue)}</span>` : ''}
+      ${(SAFE_CUES.has(ex.id) || specOf(ex).safe) && ex.cue ? `<span class="tr-safe">${esc(ex.cue)}</span>` : ''}
       ${acts}
     </div>
     ${locked ? '' : `<button class="tr-done" data-act="qdone" data-id="${ex.id}" aria-label="${esc(ex.name)}: done">${icon('check', 22, 2.8)}<span>Done</span></button>`}
@@ -3727,6 +3878,7 @@ function viewToday() {
       : `<div class="th-line"><span>${sp.done} of ${sp.total} sections done</span></div>
       <div class="pbar" aria-hidden="true"><i style="width:${pct}%"></i></div>
       <div class="kc-need"><p class="small muted">Calories need your body weight. It’s saved with your own workout data, not in the app’s code.</p>${weightForm()}</div>`}
+      ${quarterReminder(date) ? `<div class="plan-note remind">${icon('calendar', 18)}<span>${esc(quarterReminder(date))}</span></div>` : ''}
       ${notesHtml(P)}
       ${locked ? `<div class="done-row">${icon('check', 20, 2.5)}<span>Workout finished${finished(days[date]) ? ` at ${new Date(days[date].session.finishedAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}` : ''}</span><button class="btn btn-sec" data-act="unfinish">Edit</button></div>` : ''}
     </section>`;
@@ -3886,6 +4038,22 @@ function saveSkip() {
   openEdit.delete(id);
   render();
   scrollToNext();
+}
+
+// Before each quarter: "start planning" from 3 weeks before it starts, and "due" 2 weeks before.
+function quarterReminder(date) {
+  const d = toDate(date);
+  const y = d.getFullYear();
+  const nextM = (Math.floor(d.getMonth() / 3) + 1) * 3;
+  const qy = nextM === 12 ? y + 1 : y;
+  const qm = nextM % 12;
+  const start = `${qy}-${String(qm + 1).padStart(2, '0')}-01`;
+  const q = qm / 3 + 1;
+  const from = addDays(start, -21);
+  const due = addDays(start, -14);
+  if (date >= from && date < due) return `Start planning Q${q} ${qy}. The plan is due ${fmtMid(due)}.`;
+  if (date === due) return `Q${q} ${qy}’s plan is due today. Q${q} starts ${fmtMid(start)}.`;
+  return '';
 }
 
 // ═══════════════════════ HISTORY (simple) ═══════════════════════
@@ -4539,7 +4707,7 @@ function sessionRow(date) {
 // ═══════════════════════ PROGRAM ═══════════════════════
 function notesHtml(P) {
   const notes = P?.notes || [];
-  const key = n => /pain passes 3|^Test day|^Easy week/.test(n);
+  const key = n => /pain passes 3|^Test day|^Easy week|^Work-up|^Back in|^Optional|^Away/.test(n);
   const shown = notes.filter(key).map(n => (/pain passes 3/.test(n) ? 'Stop if pain passes 3 out of 10.' : n));
   const rest = notes.filter(n => !key(n));
   if (!shown.length && !rest.length) return '';
