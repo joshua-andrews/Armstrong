@@ -537,7 +537,7 @@ svg { flex: none; }
 .mday .chip { display: grid; place-items: center; min-width: 0; min-height: 52px; padding: 4px 0; border-radius: 14px; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .mday .chip span { font-size: 11px; font-weight: 700; }
 .mday .chip[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.mday .chip.today:not([aria-pressed=true]) { border-color: var(--accent); color: var(--acc-ink); }
+.mday .chip.is-today:not([aria-pressed=true]) { border-color: var(--accent); color: var(--acc-ink); }
 .meal-sum { padding: 16px; display: grid; gap: 10px; }
 .ms-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .ms { display: grid; align-content: start; gap: 2px; padding: 10px; border-radius: 12px; background: var(--panel-2); }
@@ -607,6 +607,12 @@ svg { flex: none; }
 .tr.lockd { grid-template-columns: minmax(0, 1fr); background: var(--panel-2); border-style: dashed; box-shadow: none; }
 .tr.lockd .tr-m b { display: flex; align-items: center; gap: 6px; font-size: 15px; color: var(--muted); }
 .plan-note.remind { background: var(--panel-2); color: var(--ink); border: 1px solid var(--line-2); }
+.tstrip { max-width: 720px; margin: 0 auto 14px; display: grid; gap: 8px; }
+.tw-nav { display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 700; color: var(--muted); }
+.tw-b { width: 44px; height: 36px; display: grid; place-items: center; border-radius: 10px; color: var(--ink); }
+.tw-b:active { background: var(--panel-2); }
+.mday .chip.did::after { content: ''; width: 5px; height: 5px; margin-top: 2px; border-radius: 50%; background: var(--accent); }
+.mday .chip[aria-pressed=true].did::after { background: currentColor; }
 .ts-undo { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px 6px; margin-top: -8px; font-size: 13px; color: var(--muted); }
 .mr { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 4px; border-top: 1px solid var(--line); }
 .ml .mr:first-child { border-top: 0; }
@@ -3852,12 +3858,34 @@ function undoCheckAll(key) {
   render();
 }
 
+// A week of days above Today: tap one to see what's planned ahead or what you did before.
+function dayStrip(date) {
+  const mon = mondayOf(date);
+  const ix = index();
+  const chips = Array.from({ length: 7 }, (_, i) => addDays(mon, i)).map(d => {
+    const did = ix.sess[d] && !ix.sess[d].skipOnly;
+    return `<button class="chip ${d === dateKey ? 'is-today' : ''} ${did ? 'did' : ''}" data-act="tday" data-date="${d}" aria-pressed="${d === date}" aria-label="${fmtLong(d)}${did ? ', trained' : ''}"><span>${DAY_ABBR[toDate(d).getDay()]}</span>${toDate(d).getDate()}</button>`;
+  }).join('');
+  return `<div class="tstrip"><div class="tw-nav">
+      <button class="tw-b" data-act="tweek" data-dir="-1" aria-label="Previous week">${icon('left', 18)}</button>
+      <span>${fmtShort(mon)} – ${fmtShort(addDays(mon, 6))}</span>
+      <button class="tw-b" data-act="tweek" data-dir="1" aria-label="Next week">${icon('right', 18)}</button></div>
+    <div class="chips mday" role="group" aria-label="Day">${chips}</div></div>`;
+}
+function showDay(d) {
+  trainDate = d === dateKey ? null : d;
+  openEdit.clear();
+  render();
+  window.scrollTo(0, 0);
+}
 function viewToday() {
   const date = tDate();
   const key = planKey(date);
   const P = PLAN_DAYS[key];
   const blocks = blocksFor(key);
-  const locked = !!days[date]?.locked;
+  const finishedDay = !!days[date]?.locked;
+  // Upcoming days are a preview: nothing can be checked off until the day comes.
+  const locked = finishedDay || date > dateKey;
   const prog = todayProgress(date);
   let next = null;
   for (const ex of planExercises(key)) {
@@ -3880,7 +3908,7 @@ function viewToday() {
       <div class="kc-need"><p class="small muted">Calories need your body weight. It’s saved with your own workout data, not in the app’s code.</p>${weightForm()}</div>`}
       ${quarterReminder(date) ? `<div class="plan-note remind">${icon('calendar', 18)}<span>${esc(quarterReminder(date))}</span></div>` : ''}
       ${notesHtml(P)}
-      ${locked ? `<div class="done-row">${icon('check', 20, 2.5)}<span>Workout finished${finished(days[date]) ? ` at ${new Date(days[date].session.finishedAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}` : ''}</span><button class="btn btn-sec" data-act="unfinish">Edit</button></div>` : ''}
+      ${finishedDay ? `<div class="done-row">${icon('check', 20, 2.5)}<span>Workout finished${finished(days[date]) ? ` at ${new Date(days[date].session.finishedAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}` : ''}</span><button class="btn btn-sec" data-act="unfinish">Edit</button></div>` : ''}
     </section>`;
   const counts = blocks.map(b => sectionCounts(date, b));
   const firstUnfinished = () => blocks.find((b, i) => !counts[i].finished)?.key || '';
@@ -3930,7 +3958,7 @@ function viewToday() {
     ? blocks.map(sec).join('') + extraHtml
       + (locked || !(prog.done || prog.skipped) ? '' : `<button class="btn btn-primary block" data-act="finish" style="margin-top:18px">Finish workout</button>`)
     : `<div class="card empty">${icon('moon', 32)}<p style="margin-top:8px">Nothing planned for this day.</p></div>${extraHtml}`;
-  return demoBar() + (date !== dateKey ? `<div class="note">${icon('calendar', 18)}<span>Editing <b>${fmtLong(date)}</b></span><button class="btn btn-sec" data-act="today">Back to today</button></div>` : '') +
+  return demoBar() + dayStrip(date) + (date !== dateKey ? `<div class="note">${icon('calendar', 18)}<span>${date < dateKey ? `A past day. Changes save to ${fmtShort(date)}.` : 'Coming up. You can check things off on the day.'}</span><button class="btn btn-sec" data-act="today">Today</button></div>` : '') +
     `<div class="today">${head}${body}</div>`;
 }
 function scrollToNext() {
@@ -4210,7 +4238,7 @@ function viewMeals() {
   const date = mDate();
   const t = mealTotals(date);
   const mon = mondayOf(date);
-  const picker = `<div class="chips mday" role="group" aria-label="Day">${Array.from({ length: 7 }, (_, i) => addDays(mon, i)).map(d => `<button class="chip ${d === dateKey ? 'today' : ''}" data-act="meal-day" data-date="${d}" aria-pressed="${d === date}"><span>${toDate(d).toLocaleDateString('en-US', { weekday: 'short' })}</span> ${toDate(d).getDate()}</button>`).join('')}</div>`;
+  const picker = `<div class="chips mday" role="group" aria-label="Day">${Array.from({ length: 7 }, (_, i) => addDays(mon, i)).map(d => `<button class="chip ${d === dateKey ? 'is-today' : ''}" data-act="meal-day" data-date="${d}" aria-pressed="${d === date}"><span>${toDate(d).toLocaleDateString('en-US', { weekday: 'short' })}</span> ${toDate(d).getDate()}</button>`).join('')}</div>`;
   const stat = (label, eaten, plan, unit, varies) => `<div class="ms"><span class="l">${label}</span><span class="v"><b>${unit === 'cal' ? fmtInt(eaten) : r0(eaten)}</b> / ${unit === 'cal' ? fmtInt(plan) : r0(plan)}${unit === 'cal' ? '' : ' g'}</span>${varies ? '<span class="q">plus the evening out</span>' : ''}</div>`;
   const summary = `<section class="card meal-sum">
       <div class="kc-line"><span><b>${fmtInt(t.kcal)}</b> of ≈ ${fmtInt(t.planKcal)} calories eaten</span><span class="kc-s">${t.n} of ${t.total} meals</span></div>
@@ -4957,6 +4985,8 @@ function toast(msg, kind = '') {
     else if (a === 'unfinish') { putDay(tDate(), { locked: false }); render(); }
     else if (a === 'sum-close') { skipFor = null; document.getElementById('summary').classList.remove('show'); }
     else if (a === 'today') { trainDate = null; render(); }
+    else if (a === 'tday') showDay(t.dataset.date);
+    else if (a === 'tweek') showDay(addDays(tDate(), 7 * Number(t.dataset.dir)));
     else if (a === 'open-date') { trainDate = t.dataset.date === dateKey ? null : t.dataset.date; go('today'); window.scrollTo(0, 0); }
     else if (a === 'jump') document.getElementById(`blk-${t.dataset.key}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     else if (a === 'vb') { loadPick = t.dataset.m; render(); }
