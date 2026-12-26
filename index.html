@@ -2524,13 +2524,15 @@ function makeDemo() {
     const startedAt = toDate(d).getTime() - 5 * 3600e3 + rnd() * 3600e3;
     out[d] = { date: d, state, locked: true, session: { dow, startedAt, finishedAt: startedAt + (48 + rnd() * 32) * 60e3 }, updatedAt: 1 };
   }
-  // This week, for the Energy page: the morning ride and the meals, at made-up times. Today stops at late morning.
+  // This week, for the Energy page: the morning ride and the meals, at made-up times.
   const at = (d, h, m) => { const x = toDate(d); x.setHours(h, m, 0, 0); return x.getTime(); };
   for (let d = mondayOf(dateKey); d <= dateKey; d = addDays(d, 1)) {
     const today = d === dateKey;
     const rec = out[d] || { date: d, state: {}, locked: false, updatedAt: 1 };
-    const st = { ...rec.state, v6ride: { done: true, t: at(d, 7, 0) }, meal_breakfast: { done: true, t: at(d, 8, 0) }, meal_late: { done: true, t: at(d, 11, 0) } };
-    if (!today) { st.meal_lunch = { done: true, t: at(d, 13, 30) }; st.meal_evening = { done: true, t: at(d, 19, 0) }; }
+    // Only what would have happened by now: today shows entries whose times have passed.
+    const items = [['v6ride', 7, 0], ['meal_breakfast', 8, 0], ['meal_late', 11, 0], ['meal_lunch', 13, 30], ['meal_evening', 19, 0]];
+    const st = { ...rec.state };
+    items.forEach(([id, h, m]) => { if (!today || at(d, h, m) <= Date.now()) st[id] = { done: true, t: at(d, h, m) }; });
     out[d] = { ...rec, state: st };
   }
   return out;
