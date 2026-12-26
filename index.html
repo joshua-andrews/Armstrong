@@ -613,6 +613,69 @@ svg { flex: none; }
 .tw-b:active { background: var(--panel-2); }
 .mday .chip.did::after { content: ''; width: 5px; height: 5px; margin-top: 2px; border-radius: 50%; background: var(--accent); }
 .mday .chip[aria-pressed=true].did::after { background: currentColor; }
+.en-link { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 14px; color: var(--muted); }
+.en-link span { flex: 1; }
+.en-link b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.en-link svg:first-child { color: var(--accent); }
+.energy { max-width: 980px; margin: 0 auto; display: grid; gap: 14px; }
+.energy .ph { margin-bottom: 0; }
+.en-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, 1.4fr) minmax(0, 1fr); grid-template-areas: "eat mid burn" "foot foot foot"; gap: 10px 12px; padding: 18px 14px; align-items: stretch; }
+.en-side { display: grid; grid-template-rows: auto auto auto 1fr; justify-items: center; text-align: center; gap: 2px; }
+.en-side.eat { grid-area: eat; } .en-side.burn { grid-area: burn; }
+.en-l { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
+.en-big { font-weight: 800; font-stretch: 75%; font-size: clamp(30px, 8vw, 44px); line-height: 1; font-variant-numeric: tabular-nums; }
+.en-u { font-size: 12px; color: var(--muted); }
+.en-meter { position: relative; width: 12px; margin-top: 10px; min-height: 150px; border-radius: 6px; background: var(--panel-3); overflow: hidden; }
+.en-meter i { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 6px; transition: height 1s cubic-bezier(.2,.8,.2,1); }
+.en-side.eat .en-meter i { background: #12a594; }
+.en-side.burn .en-meter i { background: var(--accent); }
+.en-side.eat .en-big { color: #0f8a7c; }
+.en-mid { grid-area: mid; display: grid; justify-items: center; gap: 6px; }
+.en-body { width: 100%; max-width: 230px; height: auto; }
+.en-base > * { fill: var(--panel-3); }
+.en-fill { transition: transform 1.2s cubic-bezier(.2,.8,.2,1); }
+.en-wave { animation: enwave 5s linear infinite; }
+@keyframes enwave { from { transform: translateX(0); } to { transform: translateX(-120px); } }
+@media (prefers-reduced-motion: reduce) { .en-wave { animation: none; } .en-fill, .en-meter i { transition: none; } }
+.en-cap { font-size: 12px; font-weight: 600; color: var(--muted); }
+.en-foot { grid-area: foot; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.en-foot > div { display: grid; gap: 2px; padding: 12px; border-radius: 14px; background: var(--panel-2); }
+.en-foot b { font-weight: 800; font-stretch: 75%; font-size: 28px; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.en-foot b.def { color: #0f8a7c; } .en-foot b.sur { color: var(--acc-ink); }
+.en-chart { width: 100%; height: auto; display: block; }
+.en-chart .eg { stroke: var(--line); stroke-width: 1; }
+.en-chart .et { fill: var(--muted); font-size: 12px; text-anchor: middle; }
+.en-chart .el { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.en-chart .el.burn { stroke: var(--accent); } .en-chart .el.eat { stroke: #12a594; }
+.en-chart .enow { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.lg { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin: 0 4px 0 10px; vertical-align: -1px; }
+.lg.burn { background: var(--accent); } .lg.eat { background: #12a594; }
+.en-rows { padding-top: 0; }
+.er { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 11px 0; border-top: 1px solid var(--line); }
+.er:first-child { border-top: 0; }
+.er-n { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.er-n b { font-size: 15px; font-weight: 650; }
+.er-q { width: 100%; font-size: 12px; color: var(--muted); }
+.er-v { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.er-v b { font-size: 16px; font-weight: 800; }
+.er-v span { font-size: 13px; color: var(--muted); }
+.er.tot b { font-size: 17px; }
+.etag { padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--panel-3); color: var(--muted); }
+.etag.m { background: rgba(18, 165, 148, .15); color: #0f8a7c; }
+.en-how summary { display: flex; padding: 16px; list-style: none; cursor: pointer; }
+.en-how summary::-webkit-details-marker { display: none; }
+.en-how p { font-size: 14px; line-height: 1.5; color: var(--muted); margin-bottom: 8px; }
+.en-form { display: grid; gap: 12px; }
+.ef { display: grid; gap: 4px; }
+.ef label { font-size: 13px; font-weight: 700; }
+.ef .si { max-width: 220px; min-height: 44px; }
+.ef span { font-size: 12px; color: var(--muted); }
+.en-form .btn { justify-self: start; }
+@media (min-width: 900px) {
+  .energy { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; }
+  .energy .ph, .energy .en-how { grid-column: 1 / -1; }
+  .en-hero { grid-row: span 2; }
+}
 .ts-undo { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px 6px; margin-top: -8px; font-size: 13px; color: var(--muted); }
 .mr { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 4px; border-top: 1px solid var(--line); }
 .ml .mr:first-child { border-top: 0; }
@@ -1638,6 +1701,14 @@ function saveLocal() {
 // Body weight for calorie estimates. Saved in this browser and, when signed in, with your own workout data.
 const PROFILE_KEY = 'armstrong_profile_v1';
 let profile = { bodyLb: '', updatedAt: 0 };
+// Body weight plus the energy settings: resting energy from the user's test (rmr, kcal a day), its date and the weight
+// at the test, everyday movement and a daily target. All are the user's own data, saved and synced with their log.
+const PROFILE_FIELDS = ['bodyLb', 'rmr', 'rmrDate', 'rmrLb', 'moveKcal', 'targetKcal'];
+const profileDoc = p => {
+  const o = { updatedAt: (p && Number(p.updatedAt)) || 0 };
+  PROFILE_FIELDS.forEach(f => { o[f] = String((p && p[f]) ?? '').trim().slice(0, 12); });
+  return o;
+};
 let realProfile = null;
 try { Object.assign(profile, JSON.parse(localStorage.getItem(PROFILE_KEY)) || {}); } catch (e) {}
 const bodyKg = () => { const lb = num(profile.bodyLb); return lb && lb >= 60 && lb <= 700 ? lb * 0.45359237 : null; };
@@ -1646,7 +1717,7 @@ function pushProfile() {
   if (cloud.on) { cloudMark('profile'); return; }
   if (!dbRef) return;
   const p = demo ? realProfile : profile;
-  dbRef.doc(`${dbPath}/profile`).set({ bodyLb: String(p.bodyLb || ''), updatedAt: p.updatedAt || 0 }).catch(() => setSync('error'));
+  dbRef.doc(`${dbPath}/profile`).set(profileDoc(p)).catch(() => setSync('error'));
 }
 function saveProfile(changes) {
   profile = { ...profile, ...changes, updatedAt: Date.now() };
@@ -1658,7 +1729,7 @@ function saveProfile(changes) {
 function mergeProfile(remote, fromServer) {
   const mine = demo ? realProfile : profile;
   if (remote && (remote.updatedAt || 0) > (mine.updatedAt || 0)) {
-    const next = { bodyLb: String(remote.bodyLb || ''), updatedAt: remote.updatedAt };
+    const next = profileDoc(remote);
     if (demo) realProfile = next; else profile = next;
     try { localStorage.setItem(PROFILE_KEY, JSON.stringify(next)); } catch (e) {}
     return true;
@@ -1867,7 +1938,7 @@ function cloudMark(id) {
 }
 
 function docFor(id) {
-  if (id === 'profile') { const p = demo ? realProfile : profile; return { bodyLb: String(p.bodyLb || ''), updatedAt: p.updatedAt || 0 }; }
+  if (id === 'profile') return profileDoc(demo ? realProfile : profile);
   return real()[id] || null;
 }
 
@@ -2518,7 +2589,10 @@ function parseImport(text) {
   try { raw = JSON.parse(text); } catch (e) {
     return { error: 'That doesn’t look like workout data. Copy it again and paste the whole thing.' };
   }
-  const prof = raw && raw.profile && typeof raw.profile === 'object' && num(raw.profile.bodyLb) >= 60 && num(raw.profile.bodyLb) <= 700 ? { bodyLb: String(raw.profile.bodyLb).slice(0, 10), updatedAt: Number(raw.profile.updatedAt) || 0 } : null;
+  const rp = raw && raw.profile && typeof raw.profile === 'object' ? profileDoc(raw.profile) : null;
+  if (rp && !(num(rp.bodyLb) >= 60 && num(rp.bodyLb) <= 700)) rp.bodyLb = '';
+  if (rp && !(num(rp.rmr) >= 500 && num(rp.rmr) <= 5000)) { rp.rmr = ''; rp.rmrDate = ''; rp.rmrLb = ''; }
+  const prof = rp && (rp.bodyLb || rp.rmr) ? rp : null;
   if (raw && raw.days && typeof raw.days === 'object') raw = raw.days;
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { error: 'That doesn’t look like workout data.' };
   const found = {};
@@ -2559,7 +2633,7 @@ function previewImport() {
   const lifts = r.dates.reduce((sum, d) => sum + Object.values(r.days[d].state).filter(e => e.weight || (e.sets || []).some(s => s.w)).length, 0);
   const overlap = r.dates.filter(d => real()[d]).length;
   const range = !n ? '' : n === 1 ? fmtShort(r.dates[0]) : `${fmtShort(r.dates[0])} – ${fmtShort(r.dates[n - 1])}`;
-  el.textContent = (n ? `Found ${n} workout day${n === 1 ? '' : 's'} (${range}) with ${lifts} logged lift${lifts === 1 ? '' : 's'}.` : 'No workout days in it.') + (r.profile ? ' Body weight included.' : '')
+  el.textContent = (n ? `Found ${n} workout day${n === 1 ? '' : 's'} (${range}) with ${lifts} logged lift${lifts === 1 ? '' : 's'}.` : 'No workout days in it.') + (r.profile ? (r.profile.rmr ? ' Body weight and energy settings included.' : ' Body weight included.') : '')
     + (overlap ? ` ${overlap} of those days already ${overlap === 1 ? 'has' : 'have'} entries here, and those entries are kept.` : '');
   el.className = 'import-preview ok';
   btn.disabled = false;
@@ -2586,7 +2660,7 @@ function runImport() {
     if (session) changes.session = session;
     putDay(date, changes);
   });
-  if (r.profile && (!num(profile.bodyLb) || (r.profile.updatedAt || 0) > (profile.updatedAt || 0))) saveProfile({ bodyLb: r.profile.bodyLb });
+  if (r.profile && ((!num(profile.bodyLb) && !num(profile.rmr)) || (r.profile.updatedAt || 0) > (profile.updatedAt || 0))) { const { updatedAt, ...fields } = r.profile; saveProfile(fields); }
   document.getElementById('importText').value = '';
   document.getElementById('importFile').value = '';
   parsedImport = null;
@@ -2596,7 +2670,7 @@ function runImport() {
 }
 async function copyBackup() {
   const p = demo ? realProfile : profile;
-  const text = JSON.stringify({ app: 'Armstrong', version: 3, exported: new Date().toISOString(), days: real(), profile: { bodyLb: String(p.bodyLb || ''), updatedAt: p.updatedAt || 0 } });
+  const text = JSON.stringify({ app: 'Armstrong', version: 3, exported: new Date().toISOString(), days: real(), profile: profileDoc(p) });
   try {
     await navigator.clipboard.writeText(text);
     toast('Backup copied. Paste it somewhere safe, like a note or an email to yourself.');
@@ -2616,6 +2690,7 @@ const ICONS = {
   dumbbell: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
   grid: '<rect x="3.5" y="3.5" width="7" height="8" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.5"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.5"/><rect x="3.5" y="14.5" width="7" height="6" rx="1.5"/>',
   trend: '<path d="m3.5 17 6-6 4 4 7-7"/><path d="M15 8h5.5v5.5"/>',
+  pulse: '<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>',
   lock: '<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   bag: '<path d="M5 8h14l-1.2 11.3a2 2 0 0 1-2 1.7H8.2a2 2 0 0 1-2-1.7L5 8z"/><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5"/>',
   bowl: '<path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M8 8c0-1.2.8-2 2-2.2M12.5 8c0-1.6 1-2.8 2.5-3.2"/>',
@@ -2648,12 +2723,13 @@ const icon = (name, size = 20, sw = 2) =>
 // ═══════════════════════ ROUTING ═══════════════════════
 const NAV = [
   { id: 'today', label: 'Today', icon: 'dumbbell' },
+  { id: 'energy', label: 'Energy', icon: 'pulse', side: true },
   { id: 'meals', label: 'Meals', icon: 'bowl' },
   { id: 'shopping', label: 'Shopping', icon: 'bag' },
   { id: 'history', label: 'History', icon: 'calendar' },
   { id: 'prefs', label: 'Settings', icon: 'gear' },
 ];
-const ROUTES = ['today', 'meals', 'shopping', 'history', 'prefs'];
+const ROUTES = ['today', 'energy', 'meals', 'shopping', 'history', 'prefs'];
 const OLD_ROUTES = { train: 'today', overview: 'today', program: 'today', lifts: 'history' };
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
@@ -3902,10 +3978,10 @@ function viewToday() {
       <p class="eyebrow">${date === dateKey ? `Today · ${fmtLong(date)}` : fmtLong(date)}</p>
       <h1>${blocks.length ? esc(P.label) : 'Nothing planned'}</h1>
       ${!blocks.length ? '' : pk ? `<div class="kc-line"><span><b data-kc-burned>${fmtInt(pk.burned)}</b> of ≈ <span data-kc-total>${fmtInt(pk.total)}</span> calories</span><span class="kc-s">${sp.done} of ${sp.total} sections done</span></div>
-      <div class="pbar kcbar" role="img" aria-label="${fmtInt(pk.burned)} of about ${fmtInt(pk.total)} calories"><i style="width:${pk.total ? Math.min(100, Math.round((pk.burned / pk.total) * 100)) : 0}%"></i></div>`
+      <div class="pbar kcbar" role="img" aria-label="${fmtInt(pk.burned)} of about ${fmtInt(pk.total)} calories"><i style="width:${pk.total ? Math.min(100, Math.round((pk.burned / pk.total) * 100)) : 0}%"></i></div>${energyLink(date)}`
       : `<div class="th-line"><span>${sp.done} of ${sp.total} sections done</span></div>
       <div class="pbar" aria-hidden="true"><i style="width:${pct}%"></i></div>
-      <div class="kc-need"><p class="small muted">Calories need your body weight. It’s saved with your own workout data, not in the app’s code.</p>${weightForm()}</div>`}
+      ${energyLink(date)}<div class="kc-need"><p class="small muted">Calories need your body weight. It’s saved with your own workout data, not in the app’s code.</p>${weightForm()}</div>`}
       ${quarterReminder(date) ? `<div class="plan-note remind">${icon('calendar', 18)}<span>${esc(quarterReminder(date))}</span></div>` : ''}
       ${notesHtml(P)}
       ${finishedDay ? `<div class="done-row">${icon('check', 20, 2.5)}<span>Workout finished${finished(days[date]) ? ` at ${new Date(days[date].session.finishedAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}` : ''}</span><button class="btn btn-sec" data-act="unfinish">Edit</button></div>` : ''}
@@ -4477,6 +4553,211 @@ function shopSave(key, mode) {
   render();
 }
 
+// ═══════════════════════ ENERGY ═══════════════════════
+// Whole-body energy for a day: burned (resting + everyday movement + exercise) against eaten (meals marked eaten).
+// Nothing is counted twice: resting and everyday movement make the daily baseline, and exercise counts only what it
+// adds above resting (MET − 1). Resting comes from the user's own test, saved with their data, never in this code.
+// The body picture fills evenly with energy burned; it stands for the whole body, not where energy is used.
+const KG_PER_LB = 0.45359237;
+function energySetup() {
+  const rmr = num(profile.rmr);
+  return rmr && rmr >= 500 && rmr <= 5000 ? rmr : null;
+}
+function energyDay(date) {
+  const measured = energySetup();
+  if (!measured) return null;
+  const curKg = bodyKg();
+  const testKg = num(profile.rmrLb) >= 60 ? num(profile.rmrLb) * KG_PER_LB : null;
+  // Today's weight changes resting energy by about 10 kcal per kg (the weight term of the Mifflin-St Jeor equation).
+  const adjusted = !!(testKg && curKg && Math.abs(testKg - curKg) >= 0.5);
+  const rest = adjusted ? Math.round(measured - 10 * (testKg - curKg)) : measured;
+  const moveSet = num(profile.moveKcal);
+  const move = moveSet != null && moveSet >= 0 ? moveSet : Math.round(rest * 0.2);
+  const base = rest + move;
+  const now = new Date();
+  const frac = date < dateKey ? 1 : date > dateKey ? 0 : (now.getHours() * 60 + now.getMinutes()) / 1440;
+  const kc = dayKcal(date, true) || { total: 0, bike: 0, other: 0 };
+  const plan = dayPlanKcal(date);
+  const mt = mealTotals(date);
+  const target = num(profile.targetKcal) >= 500 ? num(profile.targetKcal) : mt.planKcal;
+  const burned = base * frac + kc.total;
+  const expected = base + Math.max(kc.total, plan ? plan.total : 0);
+  return {
+    measured, rest, adjusted, move, moveSet: moveSet != null && moveSet >= 0, base, frac,
+    restNow: rest * frac, moveNow: move * frac, cardio: kc.bike, strength: kc.other, bikeOwn: kc.bikeOwn,
+    burned, expected, eaten: mt.kcal, target, net: mt.kcal - burned, remaining: target - mt.kcal, meals: mt,
+  };
+}
+
+// Cumulative burned and eaten through the day, for the timeline.
+function energyTimeline(date, e) {
+  const day0 = toDate(date);
+  day0.setHours(0, 0, 0, 0);
+  const t0 = day0.getTime();
+  const atMin = t => Math.max(0, Math.min(1440, Math.round(((t || 0) - t0) / 60000)));
+  const kg = bodyKg();
+  const st = days[date]?.state || {};
+  const plan = planExercises(planKey(date));
+  const exSteps = [];
+  Object.entries(st).forEach(([id, en]) => {
+    const ex = plan.find(x => x.id === id) || EX_BY_ID[id];
+    if (!ex || !en) return;
+    const c = exKcal(date, ex, en, kg);
+    if (c) exSteps.push({ m: atMin(en.t), k: c.kcal });
+  });
+  const mealSteps = mealsFor(date).filter(m => m.done).map(m => ({ m: atMin(st[m.id]?.t), k: m.sum.kcal }));
+  const nowM = date < dateKey ? 1440 : date > dateKey ? 0 : Math.round(e.frac * 1440);
+  return { exSteps, mealSteps, nowM };
+}
+function energyChart(date, e) {
+  const tl = energyTimeline(date, e);
+  const W = 600;
+  const H = 170;
+  const top = Math.max(e.expected, e.target, e.eaten, 1) * 1.08;
+  const x = m => (m / 1440) * W;
+  const y = k => H - (k / top) * (H - 8);
+  const burnAt = m => (e.base * m) / 1440 + tl.exSteps.filter(s => s.m <= m).reduce((a, s) => a + s.k, 0);
+  const eatAt = m => tl.mealSteps.filter(s => s.m <= m).reduce((a, s) => a + s.k, 0);
+  const marks = [...new Set([0, ...tl.exSteps.map(s => s.m), ...tl.mealSteps.map(s => s.m), tl.nowM])].filter(m => m <= tl.nowM).sort((a, b) => a - b);
+  let burn = '';
+  let eat = '';
+  marks.forEach((m, i) => {
+    const prevBurn = i ? burnAt(m) - tl.exSteps.filter(s => s.m === m).reduce((a, s) => a + s.k, 0) : 0;
+    burn += `${i ? 'L' : 'M'}${x(m).toFixed(1)} ${y(prevBurn).toFixed(1)} L${x(m).toFixed(1)} ${y(burnAt(m)).toFixed(1)} `;
+    const prevEat = i ? eatAt(marks[i - 1]) : 0;
+    eat += `${i ? 'L' : 'M'}${x(m).toFixed(1)} ${y(prevEat).toFixed(1)} L${x(m).toFixed(1)} ${y(eatAt(m)).toFixed(1)} `;
+  });
+  const grid = [0, 360, 720, 1080, 1440].map((m, i) => `<line x1="${x(m)}" x2="${x(m)}" y1="0" y2="${H}" class="eg"/><text x="${Math.min(W - 14, Math.max(14, x(m)))}" y="${H + 16}" class="et">${['12a', '6a', '12p', '6p', '12a'][i]}</text>`).join('');
+  return `<svg class="en-chart" viewBox="0 -4 ${W} ${H + 24}" role="img" aria-label="Through the day: ${fmtInt(e.burned)} calories burned and ${fmtInt(e.eaten)} eaten so far">
+      ${grid}
+      ${tl.nowM > 0 ? `<path d="${burn}" class="el burn"/><path d="${eat}" class="el eat"/>` : ''}
+      ${tl.nowM > 0 && tl.nowM < 1440 ? `<line x1="${x(tl.nowM)}" x2="${x(tl.nowM)}" y1="0" y2="${H}" class="enow"/>` : ''}
+    </svg>`;
+}
+
+function energyBody(e) {
+  const level = Math.max(0, Math.min(1, e.expected ? e.burned / e.expected : 0));
+  const shapes = `<circle cx="120" cy="38" r="21"/><rect x="111" y="54" width="18" height="16" rx="6"/>
+    <path d="M80 84 Q82 72 94 70 L146 70 Q158 72 160 84 L155 150 Q153 170 150 192 L90 192 Q87 170 85 150 Z"/>
+    <rect x="-10" y="0" width="20" height="112" rx="10" transform="translate(86 80) rotate(19)"/><rect x="-10" y="0" width="20" height="112" rx="10" transform="translate(154 80) rotate(-19)"/>
+    <circle cx="49" cy="188" r="10"/><circle cx="191" cy="188" r="10"/>
+    <rect x="91" y="182" width="26" height="148" rx="13"/><rect x="123" y="182" width="26" height="148" rx="13"/>
+    <ellipse cx="102" cy="332" rx="15" ry="7"/><ellipse cx="138" cy="332" rx="15" ry="7"/>`;
+  return `<svg class="en-body" viewBox="0 0 240 345" role="img" aria-label="Body picture, ${Math.round(level * 100)}% filled: ${fmtInt(e.burned)} of about ${fmtInt(e.expected)} calories burned so far today">
+      <defs><clipPath id="enClip">${shapes}</clipPath>
+        <linearGradient id="enFill" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent)" stop-opacity=".7"/></linearGradient></defs>
+      <g class="en-base">${shapes}</g>
+      <g clip-path="url(#enClip)"><g class="en-fill" data-level="${level.toFixed(4)}" style="transform: translateY(${(345 * (1 - level)).toFixed(1)}px)">
+        <path class="en-wave" d="M0 8 Q30 0 60 8 T120 8 T180 8 T240 8 T300 8 T360 8 T420 8 T480 8 V360 H0 Z" fill="url(#enFill)"/>
+      </g></g>
+    </svg>`;
+}
+
+function energySetupForm(compact) {
+  const f = (id, label, value, hint, ph) => `<div class="ef"><label for="${id}">${label}</label><input class="si" id="${id}" type="text" inputmode="${id === 'enDate' ? 'text' : 'decimal'}" autocomplete="off" value="${esc(value || '')}" placeholder="${ph}"><span>${hint}</span></div>`;
+  return `<div class="en-form">
+      ${f('enRmr', 'Resting energy (kcal a day)', profile.rmr, 'Measured, from your test', 'e.g. from your report')}
+      ${f('enDate', 'Test date', profile.rmrDate, 'YYYY-MM-DD', 'YYYY-MM-DD')}
+      ${f('enLb', 'Weight at the test (lbs)', profile.rmrLb, 'Lets it adjust for today’s weight', 'lbs')}
+      ${compact ? '' : `${f('enMove', 'Everyday movement (kcal a day)', profile.moveKcal, 'Estimate. Leave empty for 20% of resting', 'auto')}
+      ${f('enTarget', 'Daily calorie target', profile.targetKcal, 'Leave empty to use the day’s meal plan', 'auto')}`}
+      <button class="btn btn-primary" data-act="save-energy">Save</button>
+    </div>`;
+}
+
+function viewEnergy() {
+  const date = tDate();
+  const e = energyDay(date);
+  const head = ph('Energy', date === dateKey ? 'Today, whole-body totals.' : `${fmtLong(date)}, whole-body totals.`);
+  if (!e) {
+    return demoBar() + `<div class="energy">${head}<section class="card"><div class="ch"><h2>Add your resting energy</h2></div><div class="cb">
+      <p class="small muted" style="margin-bottom:12px">From your resting metabolism test. It’s saved with your own workout data, not in the app’s code.${bodyKg() ? '' : ' Add your body weight in Settings too, for exercise calories.'}</p>
+      ${energySetupForm(true)}</div></section></div>`;
+  }
+  const pct = (a, b) => Math.max(0, Math.min(100, b ? (a / b) * 100 : 0));
+  const deficit = e.net < 0;
+  const tag = m => `<span class="etag ${m ? 'm' : ''}">${m ? 'Measured' : 'Estimate'}</span>`;
+  const row = (label, measured, now, day, note) => `<div class="er"><span class="er-n"><b>${label}</b>${tag(measured)}${note ? `<span class="er-q">${note}</span>` : ''}</span><span class="er-v"><b data-count="${Math.round(now)}">${fmtInt(now)}</b>${day != null ? `<span> / ${fmtInt(day)}</span>` : ''}</span></div>`;
+  const testWhen = DATE_RE.test(profile.rmrDate || '') ? fmtShort(profile.rmrDate) + ', ' + profile.rmrDate.slice(0, 4) : 'your test';
+  return demoBar() + `<div class="energy">${head}
+    <section class="card en-hero">
+      <div class="en-side eat"><span class="en-l">Eaten</span><b class="en-big" data-count="${Math.round(e.eaten)}">${fmtInt(e.eaten)}</b><span class="en-u">kcal</span>
+        <div class="en-meter"><i style="height:${pct(e.eaten, Math.max(e.target, e.expected)).toFixed(1)}%"></i></div></div>
+      <div class="en-mid">${energyBody(e)}<span class="en-cap">${Math.round(pct(e.burned, e.expected))}% of today’s burn</span></div>
+      <div class="en-side burn"><span class="en-l">Burned</span><b class="en-big" data-count="${Math.round(e.burned)}">${fmtInt(e.burned)}</b><span class="en-u">kcal</span>
+        <div class="en-meter"><i style="height:${pct(e.burned, Math.max(e.target, e.expected)).toFixed(1)}%"></i></div></div>
+      <div class="en-foot">
+        <div><span class="en-l">Balance</span><b class="${deficit ? 'def' : 'sur'}">${deficit ? '−' : '+'}<span data-count="${Math.round(Math.abs(e.net))}">${fmtInt(Math.abs(e.net))}</span></b><span class="en-u">${deficit ? 'deficit so far' : 'surplus so far'}</span></div>
+        <div><span class="en-l">Left to eat</span><b><span data-count="${Math.round(Math.max(0, e.remaining))}">${fmtInt(Math.max(0, e.remaining))}</span></b><span class="en-u">of ${fmtInt(e.target)} target</span></div>
+      </div>
+    </section>
+    <section class="card"><div class="ch"><h2>Through the day</h2><span class="sub"><i class="lg burn"></i>Burned <i class="lg eat"></i>Eaten</span></div><div class="cb">${energyChart(date, e)}</div></section>
+    <section class="card"><div class="ch"><h2>Where it comes from</h2><span class="sub">So far / whole day</span></div><div class="cb en-rows">
+      ${row('Resting', !e.adjusted, e.restNow, e.rest, e.adjusted ? `Test ${testWhen}: ${fmtInt(e.measured)}, adjusted for today’s weight` : `Test ${testWhen}`)}
+      ${row('Everyday movement', false, e.moveNow, e.move, e.moveSet ? 'Your setting' : '20% of resting')}
+      ${row('Ride and cardio', false, e.cardio, null, e.bikeOwn ? 'The bike’s own number' : 'From the exercises logged')}
+      ${row('Strength and stretching', false, e.strength, null, 'From the exercises logged')}
+      <div class="er tot"><span class="er-n"><b>Burned</b></span><span class="er-v"><b>${fmtInt(e.burned)}</b><span> / ≈ ${fmtInt(e.expected)}</span></span></div>
+      <div class="er"><span class="er-n"><b>Eaten</b>${tag(false)}<span class="er-q">${e.meals.n} of ${e.meals.total} meals, from Meals</span></span><span class="er-v"><b>${fmtInt(e.eaten)}</b><span> / ${fmtInt(e.target)}</span></span></div>
+    </div></section>
+    <details class="card en-how"><summary><b>How it’s worked out</b></summary><div class="cb">
+      <p>Burned = resting + everyday movement + exercise. Exercise counts only what it adds above resting ((MET − 1) × 3.5 × your weight in kg ÷ 200 × minutes), so nothing is counted twice. When you enter the bike’s own number, it replaces the ride estimate.</p>
+      <p>Resting and everyday movement build up evenly through the day. Resting is measured, from your test; once your weight differs from the test, it’s adjusted by 10 kcal per kg (the Mifflin-St Jeor weight term), an estimate. Everyday movement is an estimate.</p>
+      <p>The picture fills with whole-body energy burned. It doesn’t show where in the body energy is used.</p>
+      <div style="margin-top:12px">${energySetupForm(false)}</div>
+    </div></details>
+  </div>`;
+}
+
+// Numbers count up and the body fills smoothly from where they were last shown.
+const enShown = {};
+function animateEnergy() {
+  const v = document.getElementById('view');
+  v.querySelectorAll('[data-count]').forEach((el, i) => {
+    const to = Number(el.dataset.count);
+    const key = `${i}`;
+    const from = enShown[key] ?? 0;
+    enShown[key] = to;
+    if (from === to || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t0 = performance.now();
+    const step = now => {
+      const f = Math.min(1, (now - t0) / 700);
+      el.textContent = fmtInt(from + (to - from) * (1 - (1 - f) ** 3));
+      if (f < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+  const fill = v.querySelector('.en-fill');
+  if (fill) {
+    const to = Number(fill.dataset.level);
+    const from = enShown.level ?? 0;
+    enShown.level = to;
+    fill.style.transform = `translateY(${(345 * (1 - from)).toFixed(1)}px)`;
+    requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.transform = `translateY(${(345 * (1 - to)).toFixed(1)}px)`; }));
+  }
+}
+function saveEnergy() {
+  const val = id => (document.getElementById(id)?.value || '').trim();
+  const rmr = val('enRmr');
+  const date = val('enDate');
+  const lb = val('enLb');
+  const move = document.getElementById('enMove') ? val('enMove') : profile.moveKcal || '';
+  const target = document.getElementById('enTarget') ? val('enTarget') : profile.targetKcal || '';
+  if (!(num(rmr) >= 500 && num(rmr) <= 5000)) { toast('Enter your resting energy in kcal a day, between 500 and 5,000.'); return; }
+  if (date && !DATE_RE.test(date)) { toast('Enter the test date as YYYY-MM-DD.'); return; }
+  if (lb && !(num(lb) >= 60 && num(lb) <= 700)) { toast('Enter the weight at the test in pounds.'); return; }
+  if (move && !(num(move) >= 0 && num(move) <= 3000)) { toast('Everyday movement should be between 0 and 3,000.'); return; }
+  if (target && !(num(target) >= 500 && num(target) <= 6000)) { toast('The daily target should be between 500 and 6,000.'); return; }
+  saveProfile({ rmr, rmrDate: date, rmrLb: lb, moveKcal: move, targetKcal: target });
+  toast(demo ? 'Saved for this preview only.' : 'Saved.');
+  render();
+}
+
+function energyLink(date) {
+  const e = energyDay(date);
+  return `<a class="en-link" href="#energy">${icon('pulse', 16)}<span>${e ? `Energy balance: <b>${fmtInt(e.burned)}</b> burned · <b>${fmtInt(e.eaten)}</b> eaten` : 'Energy balance: add your resting energy'}</span>${icon('right', 15)}</a>`;
+}
+
 // ═══════════════════════ LIFTS ═══════════════════════
 function viewLifts() {
   const groups = ['All', ...GROUPS];
@@ -4851,7 +5132,8 @@ function viewPrefs() {
     </section>
     <section class="card">
       <div class="ch"><h2>Body</h2></div>
-      <div style="padding-top:8px"><div class="srow2"><div class="t"><b>Body weight</b><p>Used only for calorie estimates. Saved with your own workout data, not in the app’s code.</p></div>${weightForm()}</div></div>
+      <div style="padding-top:8px"><div class="srow2"><div class="t"><b>Body weight</b><p>Used only for calorie estimates. Saved with your own workout data, not in the app’s code.</p></div>${weightForm()}</div>
+        <div class="srow2"><div class="t"><b>Energy</b><p>${energySetup() ? `Resting energy ${fmtInt(energySetup())} kcal a day${DATE_RE.test(profile.rmrDate || '') ? `, tested ${fmtShort(profile.rmrDate)}, ${profile.rmrDate.slice(0, 4)}` : ''}.` : 'Add your resting energy from your test.'}</p></div><a class="btn btn-sec" href="#energy">Open</a></div></div>
     </section>
     <section class="card">
       <div class="ch"><h2>Data</h2><span class="sync" data-sync></span></div>
@@ -4879,9 +5161,10 @@ function viewPrefs() {
 // ═══════════════════════ RENDER ═══════════════════════
 function renderNav(r) {
   const active = r.name === 'lift' ? 'history' : r.name;
-  const link = n => `<a href="#${n.id}" aria-current="${active === n.id ? 'page' : 'false'}">${icon(n.icon, 22)}<span>${n.label}</span></a>`;
-  document.getElementById('sideNav').innerHTML = NAV.map(link).join('');
-  document.getElementById('tabNav').innerHTML = NAV.map(link).join('');
+  const tabActive = active === 'energy' ? 'today' : active;
+  const link = (n, act = active) => `<a href="#${n.id}" aria-current="${act === n.id ? 'page' : 'false'}">${icon(n.icon, 22)}<span>${n.label}</span></a>`;
+  document.getElementById('sideNav').innerHTML = NAV.map(n => link(n)).join('');
+  document.getElementById('tabNav').innerHTML = NAV.filter(n => !n.side).map(n => link(n, tabActive)).join('');
   const date = tDate();
   const p = todayProgress(date);
   const side = document.getElementById('sideSession');
@@ -4891,7 +5174,7 @@ function renderNav(r) {
   const spN = sectionProgress(date);
   document.getElementById('topProg').style.width = active === 'today' && spN.total ? `${(spN.done / spN.total) * 100}%` : '0';
 }
-const VIEWS = { today: viewToday, meals: viewMeals, shopping: viewShopping, lift: r => viewLift(r.slug), history: viewHistory, prefs: viewPrefs };
+const VIEWS = { today: viewToday, energy: viewEnergy, meals: viewMeals, shopping: viewShopping, lift: r => viewLift(r.slug), history: viewHistory, prefs: viewPrefs };
 function render() {
   const r = route();
   CHARTS = {};
@@ -4899,6 +5182,7 @@ function render() {
   const view = document.getElementById('view');
   view.innerHTML = VIEWS[r.name](r);
   view.querySelectorAll('.lc').forEach(el => chartObserver.observe(el));
+  if (r.name === 'energy') animateEnergy();
   setSync(syncMode);
   document.title = r.name === 'lift' ? `${LIFTS[r.slug].name} · Armstrong` : 'Armstrong';
 }
@@ -4986,6 +5270,7 @@ function toast(msg, kind = '') {
     else if (a === 'sum-close') { skipFor = null; document.getElementById('summary').classList.remove('show'); }
     else if (a === 'today') { trainDate = null; render(); }
     else if (a === 'tday') showDay(t.dataset.date);
+    else if (a === 'save-energy') saveEnergy();
     else if (a === 'tweek') showDay(addDays(tDate(), 7 * Number(t.dataset.dir)));
     else if (a === 'open-date') { trainDate = t.dataset.date === dateKey ? null : t.dataset.date; go('today'); window.scrollTo(0, 0); }
     else if (a === 'jump') document.getElementById(`blk-${t.dataset.key}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -5124,6 +5409,11 @@ render();
 setSync('local');
 document.getElementById('loginForm').addEventListener('submit', submitLogin);
 connectDb();
+// Resting energy builds up through the day, so the Energy page refreshes each minute while it's on screen.
+setInterval(() => {
+  const f = document.activeElement;
+  if (route().name === 'energy' && document.visibilityState === 'visible' && !(f && /INPUT|TEXTAREA|SELECT/.test(f.tagName))) render();
+}, 60000);
 // Offline support and home-screen install, outside Claude.
 if ('serviceWorker' in navigator && window.isSecureContext && window.self === window.top && !window.claude) {
   navigator.serviceWorker.register('sw.js').catch(() => {});

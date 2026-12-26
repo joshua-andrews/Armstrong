@@ -1,7 +1,7 @@
 // Armstrong on Cloudflare: serves the app (static files) and a small API over one D1 database.
 //
 // Data model: one row per saved document. Ids are dates (YYYY-MM-DD, one workout day each) or "profile"
-// (body weight). Each write gets a new "rev" number, so a device asks only for what changed since its last
+// (body weight and energy settings). Each write gets a new "rev" number, so a device asks only for what changed since its last
 // sync. That keeps D1 reads and writes small: a sync with nothing new reads about one row.
 //
 // Login: one passcode, stored as the Cloudflare secret PASSCODE (never in this repo). A correct passcode
@@ -9,6 +9,7 @@
 // Wrong tries are limited per network address and overall.
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const PROFILE_FIELDS = ['bodyLb', 'rmr', 'rmrDate', 'rmrLb', 'moveKcal', 'targetKcal'];
 const COOKIE = '__Host-armstrong';
 const SESSION_DAYS = 400;
 const PULL_LIMIT = 200;
@@ -180,7 +181,10 @@ function cleanDoc(d) {
   if (!d || typeof d.id !== 'string' || !d.data || typeof d.data !== 'object' || Array.isArray(d.data)) return null;
   if (JSON.stringify(d.data).length > MAX_DOC) return null;
   if (d.id === 'profile') {
-    return { id: 'profile', data: { bodyLb: String(d.data.bodyLb ?? '').slice(0, 10), updatedAt: Number(d.data.updatedAt) || 0 } };
+    // Body weight and the energy settings (resting energy from a test, its date and weight, movement, target).
+    const data = { updatedAt: Number(d.data.updatedAt) || 0 };
+    PROFILE_FIELDS.forEach(f => { data[f] = String(d.data[f] ?? '').trim().slice(0, 12); });
+    return { id: 'profile', data };
   }
   if (!DATE_RE.test(d.id)) return null;
   const s = d.data.state;
