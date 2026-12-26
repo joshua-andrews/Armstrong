@@ -638,6 +638,8 @@ svg { flex: none; }
 @keyframes enwave { from { transform: translateX(0); } to { transform: translateX(-120px); } }
 @media (prefers-reduced-motion: reduce) { .en-wave { animation: none; } .en-fill, .en-meter i { transition: none; } }
 .en-cap { font-size: 12px; font-weight: 600; color: var(--muted); }
+.en-cap .lg:first-child { margin-left: 0; }
+.en-split { stroke: var(--panel); stroke-width: 2; }
 .en-foot { grid-area: foot; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .en-foot > div { display: grid; gap: 2px; padding: 12px; border-radius: 14px; background: var(--panel-2); }
 .en-foot b { font-weight: 800; font-stretch: 75%; font-size: 28px; line-height: 1.05; font-variant-numeric: tabular-nums; }
@@ -4679,21 +4681,26 @@ function energyChart(date, e) {
     </svg>`;
 }
 
+// The body is split down the middle: the left half fills teal with energy eaten, the right half red with energy
+// burned, on one shared scale, so a taller red side means a deficit. Whole-body totals, not where energy is used.
 function energyBody(e) {
-  const level = Math.max(0, Math.min(1, e.expected ? e.burned / e.expected : 0));
+  const scale = Math.max(e.target, e.expected, e.eaten, e.burned, 1);
+  const lvEat = Math.max(0, Math.min(1, e.eaten / scale));
+  const lvBurn = Math.max(0, Math.min(1, e.burned / scale));
   const shapes = `<circle cx="120" cy="38" r="21"/><rect x="111" y="54" width="18" height="16" rx="6"/>
     <path d="M80 84 Q82 72 94 70 L146 70 Q158 72 160 84 L155 150 Q153 170 150 192 L90 192 Q87 170 85 150 Z"/>
     <rect x="-10" y="0" width="20" height="112" rx="10" transform="translate(86 80) rotate(19)"/><rect x="-10" y="0" width="20" height="112" rx="10" transform="translate(154 80) rotate(-19)"/>
     <circle cx="49" cy="188" r="10"/><circle cx="191" cy="188" r="10"/>
     <rect x="91" y="182" width="26" height="148" rx="13"/><rect x="123" y="182" width="26" height="148" rx="13"/>
     <ellipse cx="102" cy="332" rx="15" ry="7"/><ellipse cx="138" cy="332" rx="15" ry="7"/>`;
-  return `<svg class="en-body" viewBox="0 0 240 345" role="img" aria-label="Body picture, ${Math.round(level * 100)}% filled: ${fmtInt(e.burned)} of about ${fmtInt(e.expected)} calories burned so far today">
-      <defs><clipPath id="enClip">${shapes}</clipPath>
-        <linearGradient id="enFill" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent)" stop-opacity=".7"/></linearGradient></defs>
+  const fill = (cls, lv, x, color) => `<g clip-path="url(#enClip)"><svg x="${x}" y="0" width="120" height="345" viewBox="${x} 0 120 345" overflow="hidden"><g class="en-fill ${cls}" data-level="${lv.toFixed(4)}" style="transform: translateY(${(345 * (1 - lv)).toFixed(1)}px)">
+        <path class="en-wave" d="M0 8 Q30 0 60 8 T120 8 T180 8 T240 8 T300 8 T360 8 T420 8 T480 8 V360 H0 Z" fill="${color}"/></g></svg></g>`;
+  return `<svg class="en-body" viewBox="0 0 240 345" role="img" aria-label="Body picture. Left half: ${fmtInt(e.eaten)} calories eaten. Right half: ${fmtInt(e.burned)} calories burned. Same scale for both.">
+      <defs><clipPath id="enClip">${shapes}</clipPath></defs>
       <g class="en-base">${shapes}</g>
-      <g clip-path="url(#enClip)"><g class="en-fill" data-level="${level.toFixed(4)}" style="transform: translateY(${(345 * (1 - level)).toFixed(1)}px)">
-        <path class="en-wave" d="M0 8 Q30 0 60 8 T120 8 T180 8 T240 8 T300 8 T360 8 T420 8 T480 8 V360 H0 Z" fill="url(#enFill)"/>
-      </g></g>
+      ${fill('eat', lvEat, 0, '#12a594')}
+      ${fill('burn', lvBurn, 120, 'var(--accent)')}
+      <line x1="120" y1="12" x2="120" y2="342" class="en-split"/>
     </svg>`;
 }
 
@@ -4727,7 +4734,7 @@ function viewEnergy() {
     <section class="card en-hero">
       <div class="en-side eat"><span class="en-l">Eaten</span><b class="en-big" data-count="${Math.round(e.eaten)}">${fmtInt(e.eaten)}</b><span class="en-u">kcal</span>
         <div class="en-meter"><i style="height:${pct(e.eaten, Math.max(e.target, e.expected)).toFixed(1)}%"></i></div></div>
-      <div class="en-mid">${energyBody(e)}<span class="en-cap">${Math.round(pct(e.burned, e.expected))}% of today’s burn</span></div>
+      <div class="en-mid">${energyBody(e)}<span class="en-cap"><i class="lg eat"></i>Eaten <i class="lg burn"></i>Burned</span></div>
       <div class="en-side burn"><span class="en-l">Burned</span><b class="en-big" data-count="${Math.round(e.burned)}">${fmtInt(e.burned)}</b><span class="en-u">kcal</span>
         <div class="en-meter"><i style="height:${pct(e.burned, Math.max(e.target, e.expected)).toFixed(1)}%"></i></div></div>
       <div class="en-foot">
@@ -4748,7 +4755,7 @@ function viewEnergy() {
     <details class="card en-how"><summary><b>How it’s worked out</b></summary><div class="cb">
       <p>Burned = resting + everyday movement + exercise. Exercise counts only what it adds above resting ((MET − 1) × 3.5 × your weight in kg ÷ 200 × minutes), so nothing is counted twice. When you enter the bike’s own number, it replaces the ride estimate.</p>
       <p>Resting and everyday movement build up evenly through the day. Resting is measured, from your test; once your weight differs from the test, it’s adjusted by 10 kcal per kg (the Mifflin-St Jeor weight term), an estimate. Everyday movement is an estimate.</p>
-      <p>The picture fills with whole-body energy burned. It doesn’t show where in the body energy is used.</p>
+      <p>The picture is split down the middle: the left half fills with energy eaten, the right half with energy burned, on the same scale. It shows whole-body totals, not where in the body energy is used.</p>
       ${demo ? '' : '<p><button class="lk" data-act="demo-on">Show an example</button> with made-up data. Nothing is saved.</p>'}
       <div style="margin-top:12px">${energySetupForm(false)}</div>
     </div></details>
@@ -4773,14 +4780,15 @@ function animateEnergy() {
     };
     requestAnimationFrame(step);
   });
-  const fill = v.querySelector('.en-fill');
-  if (fill) {
+  ['eat', 'burn'].forEach(k => {
+    const fill = v.querySelector(`.en-fill.${k}`);
+    if (!fill) return;
     const to = Number(fill.dataset.level);
-    const from = enShown.level ?? 0;
-    enShown.level = to;
+    const from = enShown[`level-${k}`] ?? 0;
+    enShown[`level-${k}`] = to;
     fill.style.transform = `translateY(${(345 * (1 - from)).toFixed(1)}px)`;
     requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.transform = `translateY(${(345 * (1 - to)).toFixed(1)}px)`; }));
-  }
+  });
 }
 function saveEnergy() {
   const val = id => (document.getElementById(id)?.value || '').trim();
