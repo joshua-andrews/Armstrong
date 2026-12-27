@@ -4218,7 +4218,7 @@ const MEAL_RECIPES = {
   salmon: {
     name: 'Salmon pasta',
     ing: [
-      ['Sockeye salmon, raw', '340 g', 446, 75.8, 0, 16], ['Dry penne', '160 g', 594, 20.8, 120, 2.2], ['Bone Suckin’ Teriyaki', '60 g', 92, 0, 20, 0],
+      ['Sockeye salmon, raw', '340 g', 446, 75.8, 0, 16], ['Dry penne', '160 g', 594, 20.8, 120, 2.2], ['The Keg Chicken & Rib BBQ Sauce', '60 ml', 80, 0, 8, 0],
     ],
     steps: ['Thaw the salmon in the fridge the night before.', 'Bake at 400°F for 12 to 14 minutes.', 'Microwave the penne for 2 to 3 minutes, stirring halfway.'],
   },
@@ -4249,7 +4249,7 @@ const MEAL_PREP = [
 const MEAL_SHOP = [
   ['Strawberries', '4.2 kg'], ['1% cottage cheese', '2,075 g'], ['Frozen mango', '1,575 g'], ['Frozen pineapple', '525 g'], ['Vanilla frozen yogurt', '280 g'],
   ['Extra-lean ground beef', '1,200 g'], ['Sockeye salmon', '1,020 g'], ['Vanilla whey', '7 scoops'], ['Dry penne', '1,120 g'], ['Green onions', '1 bunch'],
-  ['Limes', '4'], ['Ginger', '14 g'], ['Matcha', '25 g'], ['Bone Suckin’ Teriyaki', '180 g'],
+  ['Limes', '4'], ['Ginger', '14 g'], ['Matcha', '25 g'], ['The Keg Chicken & Rib BBQ Sauce', '180 ml'],
 ];
 let mealDate = null;
 const mDate = () => (mealDate && DATE_RE.test(mealDate) ? mealDate : dateKey);
@@ -4355,13 +4355,13 @@ const STOCK = {
   penne: { name: 'Dry penne', unit: 'g', group: 'Pantry' },
   whey: { name: 'Vanilla whey', unit: 'scoop', group: 'Pantry' },
   matcha: { name: 'Matcha', unit: 'g', group: 'Pantry' },
-  teri: { name: 'Bone Suckin’ Teriyaki', unit: 'g', group: 'Pantry' },
+  bbq: { name: 'The Keg Chicken & Rib BBQ Sauce', unit: 'ml', group: 'Pantry' },
 };
 const STOCK_GROUPS = ['Fresh', 'Meat and fish', 'Fridge', 'Frozen', 'Pantry'];
 // What each meal uses, in the units things are bought in (from the recipes on the Meals page).
 const MEAL_USE = {
   smoothie: [['whey', 1], ['matcha', 5, true], ['lime', 0.5], ['mango', 225], ['pine', 75], ['froyo', 40], ['ginger', 2]],
-  salmon: [['salmon', 340], ['penne', 160], ['teri', 60]],
+  salmon: [['salmon', 340], ['penne', 160], ['bbq', 60]],
   penne: [['penne', 160], ['beef', 300], ['cottage', 124], ['gonion', 10]],
   home: [['strawb', 600], ['cottage', 225]],
   out: [],
@@ -4372,6 +4372,7 @@ const fmtQty = (k, n) => {
   const u = STOCK[k].unit;
   const v = Math.max(0, n);
   if (u === 'g') return `${fmtInt(v)} g`;
+  if (u === 'ml') return `${fmtInt(v)} ml`;
   const t = Number.isInteger(Math.round(v * 10) / 10) ? String(Math.round(v)) : (Math.round(v * 10) / 10).toFixed(1);
   return u === 'scoop' ? `${t} scoop${t === '1' ? '' : 's'}` : t;
 };
@@ -4484,7 +4485,7 @@ function shopRow(sunday, x) {
 }
 function editRow(key, mode, value, label) {
   const u = STOCK[key].unit;
-  return `<div class="sr-edit"><label for="shopAmt">${label}${u === 'g' ? ' (g)' : u === 'scoop' ? ' (scoops)' : ''}</label>
+  return `<div class="sr-edit"><label for="shopAmt">${label}${u === 'g' ? ' (g)' : u === 'ml' ? ' (ml)' : u === 'scoop' ? ' (scoops)' : ''}</label>
     <input class="si" id="shopAmt" type="text" inputmode="decimal" autocomplete="off" value="${Math.round(value * 10) / 10}">
     <button class="btn btn-primary" data-act="shop-save" data-key="${key}" data-mode="${mode}">Save</button><button class="btn btn-sec" data-act="shop-cancel">Cancel</button></div>`;
 }
