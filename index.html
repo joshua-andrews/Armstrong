@@ -4204,7 +4204,7 @@ function exerciseProgress() {
 // (ids start with "meal_"), but never count as training and never touch the calories-burned bar.
 // Every total is added up from the ingredients shown; only the displayed number is rounded.
 // Ingredient rows: [name, amount, calories, protein g, carbs g, fat g, weekdays only].
-const MEAL_TARGET = 'Estimates. About 1,860 calories and 160 g protein a day.';
+const MEAL_TARGET = 'Estimates. About 1,700 calories and 125 to 130 g protein a day.';
 const MEAL_RECIPES = {
   smoothie: {
     name: 'Mangosicle smoothie', makes: 'Makes about 1 litre.',
@@ -4225,14 +4225,14 @@ const MEAL_RECIPES = {
   penne: {
     name: 'Beef pasta',
     ing: [
-      ['Dry penne', '160 g', 594, 20.8, 120, 2.2], ['Extra-lean ground beef, raw', '300 g', 455, 62.8, 0, 21], ['1% cottage cheese', '124 g', 89, 15.4, 3.3, 1.2],
+      ['Dry penne', '160 g', 594, 20.8, 120, 2.2], ['Extra-lean ground beef, raw', '300 g', 455, 62.8, 0, 21], ['1% cottage cheese', '62.5 g', 45, 7.8, 1.7, 0.6],
       ['The Keg Chicken & Rib BBQ Sauce', '60 ml', 80, 0, 8, 0], ['Green onion, on top', '10 g', 3, 0.2, 0.7, 0],
     ],
     steps: ['From the fridge: microwave 2 to 3 minutes, stirring halfway.', 'If frozen, thaw overnight in the fridge first.', 'Sprinkle the green onion on top.'],
   },
   home: {
-    name: 'Strawberries and cottage cheese',
-    ing: [['Strawberries (about 4 cups)', '600 g', 192, 4, 46.1, 1.8], ['1% cottage cheese', '225 g', 162, 27.9, 6.1, 2.3]],
+    name: 'Strawberries',
+    ing: [['Strawberries (about 4 cups)', '600 g', 192, 4, 46.1, 1.8]],
     steps: [],
   },
   // Restaurants vary, so there's no ingredient table: about 425 calories and 30 g protein, carbs and fat not counted.
@@ -4241,13 +4241,13 @@ const MEAL_RECIPES = {
 const MEAL_PREP = [
   'Beef: brown 1,200 g, then split into 4 portions.',
   'Penne: cook 1,120 g dry, then split into 7 portions.',
-  'Beef pasta: 4 containers, each with 124 g cottage cheese. Monday in the fridge, the rest in the freezer.',
+  'Beef pasta: 4 containers, each with 62.5 g cottage cheese. Monday in the fridge, the rest in the freezer.',
   'Penne for the salmon pastas: 3 bags.',
   'Smoothie packs: 7 bags, each with 225 g mango, 75 g pineapple and 2 g ginger. Freeze.',
   'Green onion: chop it fresh.',
 ];
 const MEAL_SHOP = [
-  ['Strawberries', '4.2 kg'], ['1% cottage cheese', '2,075 g'], ['Frozen mango', '1,575 g'], ['Frozen pineapple', '525 g'], ['Vanilla frozen yogurt', '280 g'],
+  ['Strawberries', '4.2 kg'], ['1% cottage cheese', '250 g'], ['Frozen mango', '1,575 g'], ['Frozen pineapple', '525 g'], ['Vanilla frozen yogurt', '280 g'],
   ['Extra-lean ground beef', '1,200 g'], ['Sockeye salmon', '1,020 g'], ['Vanilla whey', '7 scoops'], ['Dry penne', '1,120 g'], ['Green onions', '1 bunch'],
   ['Limes', '4'], ['Ginger', '14 g'], ['Matcha', '25 g'], ['The Keg Chicken & Rib BBQ Sauce', '420 ml (2 bottles)'],
 ];
@@ -4362,8 +4362,8 @@ const STOCK_GROUPS = ['Fresh', 'Meat and fish', 'Fridge', 'Frozen', 'Pantry'];
 const MEAL_USE = {
   smoothie: [['whey', 1], ['matcha', 5, true], ['lime', 0.5], ['mango', 225], ['pine', 75], ['froyo', 40], ['ginger', 2]],
   salmon: [['salmon', 340], ['penne', 160], ['bbq', 60]],
-  penne: [['penne', 160], ['beef', 300], ['cottage', 124], ['bbq', 60], ['gonion', 10]],
-  home: [['strawb', 600], ['cottage', 225]],
+  penne: [['penne', 160], ['beef', 300], ['cottage', 62.5], ['bbq', 60], ['gonion', 10]],
+  home: [['strawb', 600]],
   out: [],
 };
 let shopEdit = null; // { key, mode: 'buy' | 'fix' }
