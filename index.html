@@ -4226,7 +4226,7 @@ const MEAL_RECIPES = {
     name: 'Beef pasta',
     ing: [
       ['Dry penne', '160 g', 594, 20.8, 120, 2.2], ['Extra-lean ground beef, raw', '300 g', 455, 62.8, 0, 21], ['1% cottage cheese', '124 g', 89, 15.4, 3.3, 1.2],
-      ['Green onion, on top', '10 g', 3, 0.2, 0.7, 0],
+      ['The Keg Chicken & Rib BBQ Sauce', '60 ml', 80, 0, 8, 0], ['Green onion, on top', '10 g', 3, 0.2, 0.7, 0],
     ],
     steps: ['From the fridge: microwave 2 to 3 minutes, stirring halfway.', 'If frozen, thaw overnight in the fridge first.', 'Sprinkle the green onion on top.'],
   },
@@ -4249,7 +4249,7 @@ const MEAL_PREP = [
 const MEAL_SHOP = [
   ['Strawberries', '4.2 kg'], ['1% cottage cheese', '2,075 g'], ['Frozen mango', '1,575 g'], ['Frozen pineapple', '525 g'], ['Vanilla frozen yogurt', '280 g'],
   ['Extra-lean ground beef', '1,200 g'], ['Sockeye salmon', '1,020 g'], ['Vanilla whey', '7 scoops'], ['Dry penne', '1,120 g'], ['Green onions', '1 bunch'],
-  ['Limes', '4'], ['Ginger', '14 g'], ['Matcha', '25 g'], ['The Keg Chicken & Rib BBQ Sauce', '180 ml'],
+  ['Limes', '4'], ['Ginger', '14 g'], ['Matcha', '25 g'], ['The Keg Chicken & Rib BBQ Sauce', '420 ml (2 bottles)'],
 ];
 let mealDate = null;
 const mDate = () => (mealDate && DATE_RE.test(mealDate) ? mealDate : dateKey);
@@ -4362,7 +4362,7 @@ const STOCK_GROUPS = ['Fresh', 'Meat and fish', 'Fridge', 'Frozen', 'Pantry'];
 const MEAL_USE = {
   smoothie: [['whey', 1], ['matcha', 5, true], ['lime', 0.5], ['mango', 225], ['pine', 75], ['froyo', 40], ['ginger', 2]],
   salmon: [['salmon', 340], ['penne', 160], ['bbq', 60]],
-  penne: [['penne', 160], ['beef', 300], ['cottage', 124], ['gonion', 10]],
+  penne: [['penne', 160], ['beef', 300], ['cottage', 124], ['bbq', 60], ['gonion', 10]],
   home: [['strawb', 600], ['cottage', 225]],
   out: [],
 };
