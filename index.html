@@ -4204,7 +4204,7 @@ function exerciseProgress() {
 // (ids start with "meal_"), but never count as training and never touch the calories-burned bar.
 // Every total is added up from the ingredients shown; only the displayed number is rounded.
 // Ingredient rows: [name, amount, calories, protein g, carbs g, fat g, weekdays only].
-const MEAL_TARGET = 'Estimates. About 1,700 calories and 125 to 130 g protein a day.';
+const MEAL_TARGET = 'Estimates. About 1,750 calories and 125 to 130 g protein a day.';
 const MEAL_RECIPES = {
   smoothie: {
     name: 'Mangosicle smoothie', makes: 'Makes about 1 litre.',
@@ -4218,21 +4218,22 @@ const MEAL_RECIPES = {
   salmon: {
     name: 'Salmon pasta',
     ing: [
-      ['Sockeye salmon, raw', '340 g', 446, 75.8, 0, 16], ['Dry penne', '160 g', 594, 20.8, 120, 2.2], ['The Keg Chicken & Rib BBQ Sauce', '60 ml', 80, 0, 8, 0],
+      ['Sockeye salmon, raw', '340 g', 446, 75.8, 0, 16], ['Dry penne', '160 g', 594, 20.8, 120, 2.2],
+      ['PC baby spinach', '100 g', 23, 2.9, 3.6, 0.4], ['The Keg Chicken & Rib BBQ Sauce', '120 ml', 160, 0, 16, 0],
     ],
-    steps: ['Thaw the salmon in the fridge the night before.', 'Bake at 400°F for 12 to 14 minutes.', 'Microwave the penne for 2 to 3 minutes, stirring halfway.'],
+    steps: ['Thaw the salmon in the fridge the night before.', 'Bake at 400°F for 12 to 14 minutes.', 'Microwave the penne for 2 to 3 minutes, stirring halfway.', 'Stir in the spinach while it’s hot. It wilts in about a minute.'],
   },
   penne: {
     name: 'Beef pasta',
     ing: [
       ['Dry penne', '160 g', 594, 20.8, 120, 2.2], ['Extra-lean ground beef, raw', '300 g', 455, 62.8, 0, 21], ['1% cottage cheese', '62.5 g', 45, 7.8, 1.7, 0.6],
-      ['The Keg Chicken & Rib BBQ Sauce', '60 ml', 80, 0, 8, 0], ['Green onion, on top', '10 g', 3, 0.2, 0.7, 0],
+      ['PC baby spinach', '100 g', 23, 2.9, 3.6, 0.4], ['The Keg Chicken & Rib BBQ Sauce', '120 ml', 160, 0, 16, 0], ['Green onion, on top', '10 g', 3, 0.2, 0.7, 0],
     ],
-    steps: ['From the fridge: microwave 2 to 3 minutes, stirring halfway.', 'If frozen, thaw overnight in the fridge first.', 'Sprinkle the green onion on top.'],
+    steps: ['From the fridge: microwave 2 to 3 minutes, stirring halfway.', 'If frozen, thaw overnight in the fridge first.', 'Stir in the spinach while it’s hot. It wilts in about a minute.', 'Sprinkle the green onion on top.'],
   },
   home: {
     name: 'Tangerines',
-    ing: [['Tangerines (about 350 g peeled)', '4', 188, 3, 47, 1]],
+    ing: [['Tangerines (about 260 g peeled)', '3', 141, 2.3, 35, 0.8]],
     steps: [],
   },
   // Restaurants vary, so there's no ingredient table: about 425 calories and 30 g protein, carbs and fat not counted.
@@ -4247,9 +4248,9 @@ const MEAL_PREP = [
   'Green onion: chop it fresh.',
 ];
 const MEAL_SHOP = [
-  ['Tangerines', '28'], ['1% cottage cheese', '250 g'], ['Frozen mango', '1,575 g'], ['Frozen pineapple', '525 g'], ['Vanilla frozen yogurt', '280 g'],
-  ['Extra-lean ground beef', '1,200 g'], ['Sockeye salmon', '1,020 g'], ['Vanilla whey', '7 scoops'], ['Dry penne', '1,120 g'], ['Green onions', '1 bunch'],
-  ['Limes', '4'], ['Ginger', '14 g'], ['Matcha', '25 g'], ['The Keg Chicken & Rib BBQ Sauce', '420 ml (2 bottles)'],
+  ['Tangerines', '21'], ['1% cottage cheese', '250 g'], ['Frozen mango', '1,575 g'], ['Frozen pineapple', '525 g'], ['Vanilla frozen yogurt', '280 g'],
+  ['Extra-lean ground beef', '1,200 g'], ['Sockeye salmon', '1,020 g'], ['Vanilla whey', '7 scoops'], ['Dry penne', '1,120 g'], ['PC baby spinach', '700 g'], ['Green onions', '1 bunch'],
+  ['Limes', '4'], ['Ginger', '14 g'], ['Matcha', '25 g'], ['The Keg Chicken & Rib BBQ Sauce', '840 ml (3 bottles)'],
 ];
 let mealDate = null;
 const mDate = () => (mealDate && DATE_RE.test(mealDate) ? mealDate : dateKey);
@@ -4343,6 +4344,7 @@ function viewMeals() {
 // Purchases are saved on that shopping Sunday's day as buy_<item>; corrections on the day they're made as fix_<item>.
 const STOCK = {
   tang: { name: 'Tangerines', unit: 'each', group: 'Fresh' },
+  spin: { name: 'PC baby spinach', unit: 'g', group: 'Fresh' },
   lime: { name: 'Limes', unit: 'each', group: 'Fresh' },
   ginger: { name: 'Ginger', unit: 'g', group: 'Fresh' },
   gonion: { name: 'Green onions', unit: 'g', group: 'Fresh' },
@@ -4361,9 +4363,9 @@ const STOCK_GROUPS = ['Fresh', 'Meat and fish', 'Fridge', 'Frozen', 'Pantry'];
 // What each meal uses, in the units things are bought in (from the recipes on the Meals page).
 const MEAL_USE = {
   smoothie: [['whey', 1], ['matcha', 5, true], ['lime', 0.5], ['mango', 225], ['pine', 75], ['froyo', 40], ['ginger', 2]],
-  salmon: [['salmon', 340], ['penne', 160], ['bbq', 60]],
-  penne: [['penne', 160], ['beef', 300], ['cottage', 62.5], ['bbq', 60], ['gonion', 10]],
-  home: [['tang', 4]],
+  salmon: [['salmon', 340], ['penne', 160], ['spin', 100], ['bbq', 120]],
+  penne: [['penne', 160], ['beef', 300], ['cottage', 62.5], ['spin', 100], ['bbq', 120], ['gonion', 10]],
+  home: [['tang', 3]],
   out: [],
 };
 let shopEdit = null; // { key, mode: 'buy' | 'fix' }
