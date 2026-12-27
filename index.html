@@ -4204,7 +4204,7 @@ function exerciseProgress() {
 // (ids start with "meal_"), but never count as training and never touch the calories-burned bar.
 // Every total is added up from the ingredients shown; only the displayed number is rounded.
 // Ingredient rows: [name, amount, calories, protein g, carbs g, fat g, weekdays only].
-const MEAL_TARGET = 'Estimates. Target about 1,900 to 2,000 calories and 135 to 165 g protein a day.';
+const MEAL_TARGET = 'Estimates. About 1,800 calories and 155 g protein a day.';
 const MEAL_RECIPES = {
   smoothie: {
     name: 'Mangosicle smoothie', makes: 'Makes about 1 litre.',
@@ -4216,29 +4216,27 @@ const MEAL_RECIPES = {
     steps: ['Water first, then the whey, then the rest.', 'Blend for 60 seconds.'],
   },
   burrito: {
-    name: 'Beef and bean burrito',
+    name: 'Beef burrito',
     ing: [
-      ['Large flour tortilla', '1', 210, 6, 35, 5], ['Extra-lean ground beef, raw', '120 g', 182, 25.1, 0, 8.4], ['Black beans', '60 g', 68, 4.5, 12.2, 0.2],
-      ['Cooked white rice', '70 g', 91, 1.9, 19.7, 0.2],
-      ['1% cottage cheese', '30 g', 22, 3.7, 0.8, 0.3], ['Bone Suckin’ Sauce', '15 g', 20, 0, 5, 0], ['Salt', '0.5 g', 0, 0, 0, 0],
+      ['Large flour tortilla', '1', 210, 6, 35, 5], ['Extra-lean ground beef, raw', '150 g', 228, 31.4, 0, 10.5], ['1% cottage cheese', '62 g', 45, 7.7, 1.7, 0.6],
+      ['Bone Suckin’ Sauce', '15 g', 20, 0, 5, 0], ['Green onion, on top', '10 g', 3, 0.2, 0.7, 0],
     ],
-    steps: ['From the fridge: microwave 2 to 2.5 minutes, flipping halfway.', 'From frozen: 4 minutes at 70% power.'],
+    steps: ['From the fridge: microwave 2 to 2.5 minutes, flipping halfway.', 'From frozen: 4 minutes at 70% power.', 'Sprinkle the green onion on top.'],
   },
   salmon: {
-    name: 'Teriyaki salmon bowl',
+    name: 'Salmon pasta',
     ing: [
-      ['Sockeye salmon, raw', '170 g', 223, 37.9, 0, 8], ['Cooked white rice', '160 g', 208, 4.3, 45.1, 0.5],
-      ['Bone Suckin’ Teriyaki', '15 g', 23, 0, 5, 0], ['Olive oil', '5 g', 44, 0, 0, 5],
+      ['Sockeye salmon, raw', '170 g', 223, 37.9, 0, 8], ['Dry penne', '80 g', 297, 10.4, 60, 1.1], ['Bone Suckin’ Teriyaki', '30 g', 46, 0, 10, 0],
     ],
-    steps: ['Thaw the salmon in the fridge the night before.', 'Bake at 400°F for 12 to 14 minutes.', 'Microwave the rice for 3 to 4 minutes.'],
+    steps: ['Thaw the salmon in the fridge the night before.', 'Bake at 400°F for 12 to 14 minutes.', 'Microwave the penne for 2 to 3 minutes, stirring halfway.'],
   },
   penne: {
-    name: 'Creamy chicken penne',
+    name: 'Beef pasta',
     ing: [
-      ['Dry penne', '70 g', 260, 9.1, 52.5, 1], ['Chicken breast, raw', '130 g', 156, 29.3, 0, 3.4], ['1% cottage cheese', '100 g', 72, 12.4, 2.7, 1],
-      ['Parmesan', '10 g', 39, 3.6, 0.3, 2.6], ['Olive oil', '5 g', 44, 0, 0, 5], ['Salt', '0.5 g', 0, 0, 0, 0],
+      ['Dry penne', '80 g', 297, 10.4, 60, 1.1], ['Extra-lean ground beef, raw', '150 g', 228, 31.4, 0, 10.5], ['1% cottage cheese', '62 g', 45, 7.7, 1.7, 0.6],
+      ['Green onion, on top', '10 g', 3, 0.2, 0.7, 0],
     ],
-    steps: ['From the fridge: microwave 2 to 3 minutes, stirring halfway.', 'If frozen, thaw overnight in the fridge first.'],
+    steps: ['From the fridge: microwave 2 to 3 minutes, stirring halfway.', 'If frozen, thaw overnight in the fridge first.', 'Sprinkle the green onion on top.'],
   },
   home: {
     name: 'Strawberries and cottage cheese',
@@ -4249,20 +4247,18 @@ const MEAL_RECIPES = {
   out: { name: 'Chicken salad, dressing on the side', out: { kcal: 425, p: 30 }, ing: [], steps: [] },
 };
 const MEAL_PREP = [
-  'Rice: cook 380 g dry (about 1,130 g cooked).',
-  'Chicken: bake 390 g breast at 400°F for about 22 minutes, to 165°F inside.',
-  'Burrito filling: brown 840 g beef, then stir in 420 g rinsed black beans.',
-  'Penne: cook 210 g dry. Blend 300 g cottage cheese with 30 g parmesan. Mix with the chicken and 15 g olive oil. Make 3 containers: Tuesday in the fridge, Thursday and Saturday in the freezer.',
+  'Beef: brown 1,500 g, then split into 10 portions: 7 for burritos, 3 for beef pastas.',
+  'Penne: cook 560 g dry, then split into 7 portions.',
+  'Beef pasta: 3 containers. Tuesday in the fridge, Thursday and Saturday in the freezer.',
   'Burritos: roll 7. Monday and Tuesday in the fridge, the rest in the freezer.',
   'Smoothie packs: 7 bags, each with 225 g mango, 75 g pineapple and 2 g ginger. Freeze.',
-  'Rice for the salmon bowls: 4 bags of 160 g. Monday and Wednesday in the fridge, the rest in the freezer.',
+  'Penne for the salmon pastas: 4 bags.',
+  'Green onion: chop it fresh.',
 ];
 const MEAL_SHOP = [
-  ['Strawberries', '4.2 kg'], ['1% cottage cheese', '2,085 g'], ['Frozen mango', '1,575 g'], ['Frozen pineapple', '525 g'],
-  ['Vanilla frozen yogurt', '280 g'], ['Extra-lean ground beef', '840 g'], ['Sockeye salmon', '680 g'], ['Chicken breast', '390 g'],
-  ['Vanilla whey', '7 scoops'], ['Large flour tortillas', '7'], ['Dry white rice', '380 g'], ['Dry penne', '210 g'], ['Black beans, drained', '420 g'],
-  ['Limes', '4'], ['Ginger', '14 g'], ['Matcha', '25 g'], ['Parmesan', '30 g'], ['Olive oil', '35 g'],
-  ['Bone Suckin’ Sauce', '105 g'], ['Bone Suckin’ Teriyaki', '60 g'],
+  ['Strawberries', '4.2 kg'], ['1% cottage cheese', '2,200 g'], ['Frozen mango', '1,575 g'], ['Frozen pineapple', '525 g'], ['Vanilla frozen yogurt', '280 g'],
+  ['Extra-lean ground beef', '1,500 g'], ['Sockeye salmon', '680 g'], ['Vanilla whey', '7 scoops'], ['Large flour tortillas', '7'], ['Dry penne', '560 g'],
+  ['Green onions', '1 bunch (about 100 g)'], ['Limes', '4'], ['Ginger', '14 g'], ['Matcha', '25 g'], ['Bone Suckin’ Sauce', '105 g'], ['Bone Suckin’ Teriyaki', '120 g'],
 ];
 let mealDate = null;
 const mDate = () => (mealDate && DATE_RE.test(mealDate) ? mealDate : dateKey);
@@ -4355,26 +4351,21 @@ function viewMeals() {
 // purchase or correction of that item, so meals checked off before that don't count for it; an item never bought
 // or set is "unknown" and is assumed to last until the shopping day.
 // Purchases are saved on that shopping Sunday's day as buy_<item>; corrections on the day they're made as fix_<item>.
-const RICE_DRY = 380 / 1130; // 1 g of cooked rice comes from this much dry rice
 const STOCK = {
   strawb: { name: 'Strawberries', unit: 'g', group: 'Fresh' },
   lime: { name: 'Limes', unit: 'each', group: 'Fresh' },
   ginger: { name: 'Ginger', unit: 'g', group: 'Fresh' },
+  gonion: { name: 'Green onions', unit: 'g', group: 'Fresh' },
   beef: { name: 'Extra-lean ground beef', unit: 'g', group: 'Meat and fish' },
   salmon: { name: 'Sockeye salmon', unit: 'g', group: 'Meat and fish' },
-  chicken: { name: 'Chicken breast', unit: 'g', group: 'Meat and fish' },
   cottage: { name: '1% cottage cheese', unit: 'g', group: 'Fridge' },
-  parm: { name: 'Parmesan', unit: 'g', group: 'Fridge' },
   mango: { name: 'Frozen mango', unit: 'g', group: 'Frozen' },
   pine: { name: 'Frozen pineapple', unit: 'g', group: 'Frozen' },
   froyo: { name: 'Vanilla frozen yogurt', unit: 'g', group: 'Frozen' },
-  rice: { name: 'Dry white rice', unit: 'g', group: 'Pantry' },
   penne: { name: 'Dry penne', unit: 'g', group: 'Pantry' },
-  beans: { name: 'Black beans, drained', unit: 'g', group: 'Pantry' },
   tortilla: { name: 'Large flour tortillas', unit: 'each', group: 'Pantry' },
   whey: { name: 'Vanilla whey', unit: 'scoop', group: 'Pantry' },
   matcha: { name: 'Matcha', unit: 'g', group: 'Pantry' },
-  oil: { name: 'Olive oil', unit: 'g', group: 'Pantry' },
   bss: { name: 'Bone Suckin’ Sauce', unit: 'g', group: 'Pantry' },
   teri: { name: 'Bone Suckin’ Teriyaki', unit: 'g', group: 'Pantry' },
 };
@@ -4382,9 +4373,9 @@ const STOCK_GROUPS = ['Fresh', 'Meat and fish', 'Fridge', 'Frozen', 'Pantry'];
 // What each meal uses, in the units things are bought in (from the recipes on the Meals page).
 const MEAL_USE = {
   smoothie: [['whey', 1], ['matcha', 5, true], ['lime', 0.5], ['mango', 225], ['pine', 75], ['froyo', 40], ['ginger', 2]],
-  burrito: [['tortilla', 1], ['beef', 120], ['beans', 60], ['rice', 70 * RICE_DRY], ['cottage', 30], ['bss', 15]],
-  salmon: [['salmon', 170], ['rice', 160 * RICE_DRY], ['teri', 15], ['oil', 5]],
-  penne: [['penne', 70], ['chicken', 130], ['cottage', 100], ['parm', 10], ['oil', 5]],
+  burrito: [['tortilla', 1], ['beef', 150], ['cottage', 62], ['bss', 15], ['gonion', 10]],
+  salmon: [['salmon', 170], ['penne', 80], ['teri', 30]],
+  penne: [['penne', 80], ['beef', 150], ['cottage', 62], ['gonion', 10]],
   home: [['strawb', 600], ['cottage', 225]],
   out: [],
 };
