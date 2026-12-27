@@ -4231,8 +4231,8 @@ const MEAL_RECIPES = {
     steps: ['From the fridge: microwave 2 to 3 minutes, stirring halfway.', 'If frozen, thaw overnight in the fridge first.', 'Sprinkle the green onion on top.'],
   },
   home: {
-    name: 'Strawberries',
-    ing: [['Strawberries (about 4 cups)', '600 g', 192, 4, 46.1, 1.8]],
+    name: 'Tangerines',
+    ing: [['Tangerines (about 350 g peeled)', '4', 188, 3, 47, 1]],
     steps: [],
   },
   // Restaurants vary, so there's no ingredient table: about 425 calories and 30 g protein, carbs and fat not counted.
@@ -4247,7 +4247,7 @@ const MEAL_PREP = [
   'Green onion: chop it fresh.',
 ];
 const MEAL_SHOP = [
-  ['Strawberries', '4.2 kg'], ['1% cottage cheese', '250 g'], ['Frozen mango', '1,575 g'], ['Frozen pineapple', '525 g'], ['Vanilla frozen yogurt', '280 g'],
+  ['Tangerines', '28'], ['1% cottage cheese', '250 g'], ['Frozen mango', '1,575 g'], ['Frozen pineapple', '525 g'], ['Vanilla frozen yogurt', '280 g'],
   ['Extra-lean ground beef', '1,200 g'], ['Sockeye salmon', '1,020 g'], ['Vanilla whey', '7 scoops'], ['Dry penne', '1,120 g'], ['Green onions', '1 bunch'],
   ['Limes', '4'], ['Ginger', '14 g'], ['Matcha', '25 g'], ['The Keg Chicken & Rib BBQ Sauce', '420 ml (2 bottles)'],
 ];
@@ -4342,7 +4342,7 @@ function viewMeals() {
 // or set is "unknown" and is assumed to last until the shopping day.
 // Purchases are saved on that shopping Sunday's day as buy_<item>; corrections on the day they're made as fix_<item>.
 const STOCK = {
-  strawb: { name: 'Strawberries', unit: 'g', group: 'Fresh' },
+  tang: { name: 'Tangerines', unit: 'each', group: 'Fresh' },
   lime: { name: 'Limes', unit: 'each', group: 'Fresh' },
   ginger: { name: 'Ginger', unit: 'g', group: 'Fresh' },
   gonion: { name: 'Green onions', unit: 'g', group: 'Fresh' },
@@ -4363,7 +4363,7 @@ const MEAL_USE = {
   smoothie: [['whey', 1], ['matcha', 5, true], ['lime', 0.5], ['mango', 225], ['pine', 75], ['froyo', 40], ['ginger', 2]],
   salmon: [['salmon', 340], ['penne', 160], ['bbq', 60]],
   penne: [['penne', 160], ['beef', 300], ['cottage', 62.5], ['bbq', 60], ['gonion', 10]],
-  home: [['strawb', 600]],
+  home: [['tang', 4]],
   out: [],
 };
 let shopEdit = null; // { key, mode: 'buy' | 'fix' }
@@ -4376,7 +4376,7 @@ const fmtQty = (k, n) => {
   const t = Number.isInteger(Math.round(v * 10) / 10) ? String(Math.round(v)) : (Math.round(v * 10) / 10).toFixed(1);
   return u === 'scoop' ? `${t} scoop${t === '1' ? '' : 's'}` : t;
 };
-// Amounts to buy are rounded up to what can be bought: whole grams, limes and scoops.
+// Amounts to buy are rounded up to what can be bought: whole grams, whole fruit and scoops.
 const buyRound = n => Math.max(0, Math.ceil(n - 0.01));
 
 function usesOn(date, recipeKey) {
