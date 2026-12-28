@@ -1818,7 +1818,7 @@ function refreshDay() {
 // ═══════════════════════ PREFERENCES ═══════════════════════
 // Per-device conveniences, kept in this browser.
 const PREF_KEY = 'armstrong_prefs_v1';
-const prefs = { rest: 120, restAcc: 60, autoRest: true, inc: 5, left: true, pain: true };
+const prefs = { rest: 120, restAcc: 60, autoRest: true, fullRest: true, inc: 5, left: true, pain: true };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY)) || {}); } catch (e) {}
 function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} }
 
@@ -3276,15 +3276,14 @@ function rxClear(ex) {
 }
 function placeholders(sets, i, sg, last, p) {
   let w = '';
+  const ls = last?.sets?.length ? last.sets[Math.min(i, last.sets.length - 1)] : null;
   for (let j = i - 1; j >= 0; j--) { if (sets[j].w !== '') { w = sets[j].w; break; } }
+  if (w === '' && ls) w = fmtNum(ls.w);
   if (w === '' && sg) w = fmtNum(sg.w);
-  if (w === '' && last?.sets[i]) w = fmtNum(last.sets[i].w);
   if (w === '' && estWeight(p) != null) w = fmtNum(estWeight(p));
   if (w === '' && p.bw) w = '0';
-  let r = '';
-  if (sg?.up) r = String(p.lo || '');
-  else if (last?.sets[i]) r = fmtNum(last.sets[i].r);
-  if (!r) r = String(p.hi || p.lo || '');
+  let r = ls ? fmtNum(ls.r) : '';
+  if (!r || r === '–' || r === '0') r = String(p.hi || p.lo || '');
   return { w, r };
 }
 
@@ -3314,7 +3313,7 @@ function loadCard(date, ex, locked, isNext) {
   const dis = locked ? 'disabled' : '';
   let meta = `<span class="tag">${esc(L.group)}</span><span>${esc(rxClear(ex))}</span>`;
   if (complete && top) meta += `<span>Top ${setTxt(top)}${bestE ? ` · e1RM ${fmtInt(bestE)}` : ''}</span>`;
-  else if (sg) meta += `<span${sg.up ? ' class="up"' : ''}>Target ${wTxt(sg.w)} × ${repRange(p) || p.n}${sg.up ? ' ▲' : ''}</span>`;
+  else if (sg) meta += `<span>Last time ${wTxt(targetWeight(date, ex))}</span>`;
   let body = '';
   if (open) {
     const rows = sets.map((s, i) => {
@@ -3334,7 +3333,7 @@ function loadCard(date, ex, locked, isNext) {
       </div>`;
     }).join('');
     const sugHtml = sg
-      ? `<div class="sug ${sg.up ? 'up' : ''}">${icon(sg.up ? 'up' : 'eq', 18, 2.4)}<span><b>${wTxt(sg.w)} × ${repRange(p) || p.n}.</b> ${esc(sg.note)}</span>${locked ? '' : `<button class="btn btn-sec" data-act="fill" data-id="${ex.id}">Fill</button>`}</div>`
+      ? `<div class="sug ${sg.up ? 'up' : ''}">${icon(sg.up ? 'up' : 'eq', 18, 2.4)}<span><b>Last time: ${esc(sg.last.sets.map(setTxt).join(', '))}.</b> ${sg.up ? `Ready to go up: try ${esc(wTxt(sg.w))}.` : 'Starts where you left off.'}</span>${locked ? '' : `<button class="btn btn-sec" data-act="fill" data-id="${ex.id}">Fill</button>`}</div>`
       : estWeight(p) != null
         ? `<div class="sug">${icon('target', 18)}<span><b>Starting estimate: ${wTxt(estWeight(p))} × ${repRange(p) || p.n}.</b> Change it if it feels too light or too heavy.</span></div>`
         : `<div class="sug">${icon('target', 18)}<span><b>First time.</b> Pick a starting weight.</span></div>`;
@@ -3449,12 +3448,14 @@ function lightRow(date, ex, locked) {
   const done = sets.filter(s => s.done).length;
   const all = done === sets.length;
   // Warm-up sets can be a share of another lift's working weight: today's typed weight, else its target.
-  let rampW = null;
-  if (p.ramp) {
-    const of = exInPlan(date, p.ramp.of);
-    if (of) rampW = trainSets(date, of).map(s => num(s.w)).find(x => x != null) ?? suggest(LIFT_OF_ID[of.id], of, date)?.w ?? estWeight(specOf(of));
-  }
-  const rampTxt = i => (rampW && p.ramp.pct[i] ? ` · about ${fmtNum(Math.round((rampW * p.ramp.pct[i]) / 5) * 5)} lbs` : '');
+  const rampTxt = i => {
+    if (!p.ramp) return '';
+    const s = sets[i];
+    const pl = warmPlace(date, ex, sets, i);
+    const w = s.w !== '' ? s.w : pl.w;
+    const r = s.r !== '' ? s.r : pl.r;
+    return w !== '' ? ` · ${w} lbs × ${r}` : '';
+  };
   const chips = sets.map((s, i) => `<button class="cs ${s.done ? 'ok' : ''}" data-act="chip" data-id="${ex.id}" data-i="${i}" aria-pressed="${s.done}" ${dis}>${s.done ? icon('check', 14, 3) : ''}Set ${i + 1}${rampTxt(i)}</button>`).join('');
   const hold = k === 'hold' && !all && !locked ? `<button class="cs go" data-act="hold" data-id="${ex.id}" data-sec="${p.sec}">${icon('play', 14)} ${p.sec} seconds${p.perSide ? ', each side' : ''}</button>` : '';
   return `<div class="lr ${all ? 'ok' : done ? 'part' : ''}" id="x-${ex.id}">
@@ -3506,6 +3507,7 @@ function chipAction(id, i, forceDone) {
   const sets = trainSets(date, ex);
   if (!sets[i]) return false;
   sets[i].done = forceDone ?? !sets[i].done;
+  if (sets[i].done) warmFill(date, ex, sets, i);
   saveSets(date, ex, sets);
   if (sets[i].done && !forceDone && prefs.autoRest && sets.some(x => !x.done)) startTimer('Rest', specOf(ex).rest || prefs.restAcc, ex.name);
   render();
@@ -3517,7 +3519,7 @@ function allAction(id) {
   const ex = exInPlan(date, id);
   const sets = trainSets(date, ex);
   const to = !sets.every(s => s.done);
-  sets.forEach(s => { s.done = to; });
+  sets.forEach((s, j) => { if (to && !s.done) warmFill(date, ex, sets, j); s.done = to; });
   saveSets(date, ex, sets);
   render();
 }
@@ -3532,9 +3534,8 @@ function fillAction(id) {
   const date = tDate();
   const ex = exInPlan(date, id);
   const sg = suggest(LIFT_OF_ID[ex.id], ex, date);
-  if (!sg) return;
   const sets = trainSets(date, ex);
-  sets.forEach(s => { if (!s.done && s.w === '') s.w = fmtNum(sg.w); });
+  sets.forEach((s, i) => { if (!s.done) { const pl = placeholders(sets, i, sg, sg?.last, specOf(ex)); if (s.w === '') s.w = pl.w; if (s.r === '') s.r = pl.r; } });
   saveSets(date, ex, sets);
   render();
 }
@@ -4103,7 +4104,8 @@ function targetWeight(date, ex) {
     const typed = trainSets(date, ex).map(s => num(s.w)).find(x => x != null);
     if (typed != null) return typed;
     const sg = suggest(LIFT_OF_ID[ex.id], ex, date);
-    if (sg) return sg.w;
+    const pw = num(placeholders(trainSets(date, ex), 0, sg, sg?.last, specOf(ex)).w);
+    if (pw != null) return pw;
     const e = estWeight(specOf(ex));
     if (e != null) return e;
     return specOf(ex).bw ? 0 : null;
@@ -4183,7 +4185,7 @@ function quickLog(date, ex) {
   const r = s.r !== '' ? s.r : pl.r;
   const bw = p.bw && !(num(w) > 0);
   const est = isEstimate(sets, i, sg, sg?.last, p);
-  const inc = p.inc || 5;
+  const inc = 2.5;
   const each = p.side === 'leg' ? ' each leg' : p.side === 'side' ? ' each side' : '';
   const field = (f, val, unit, step, label, mode) => `<div class="qf">
       <button class="qb" data-act="ql-step" data-id="${ex.id}" data-i="${i}" data-f="${f}" data-d="-${step}" aria-label="${label} down ${step}">${icon('minus', 18, 2.6)}</button>
@@ -4196,6 +4198,55 @@ function quickLog(date, ex) {
     <div class="ql-f">${bw ? '<div class="qf qbw">Bodyweight</div>' : field('w', w, est ? 'lbs · estimate' : 'lbs', inc, 'weight', 'decimal')}${field('r', r, `reps${each}`, 1, 'reps', 'numeric')}</div>
     <button class="btn btn-primary ql-go" data-act="ql-log" data-id="${ex.id}" data-i="${i}">${icon('check', 18, 2.8)} Log set ${i + 1}</button>
   </div>`;
+}
+const WARM_REPS = [8, 5, 3];
+function lastSetsOf(date, id) {
+  const before = Object.keys(days).filter(d => DATE_RE.test(d) && d < date).sort().reverse();
+  for (const d of before) {
+    const sets = (days[d].state?.[id]?.sets || []).filter(s => s && s.done && String(s.w ?? '') !== '');
+    if (sets.length) return days[d].state[id].sets;
+  }
+  return null;
+}
+function warmPlace(date, ex, sets, i) {
+  const p = specOf(ex);
+  const last = lastSetsOf(date, ex.id);
+  const ls = last && (last[i] || null);
+  const r0 = String(WARM_REPS[i] ?? 5);
+  if (ls && String(ls.w ?? '') !== '') return { w: String(ls.w), r: String(ls.r || r0) };
+  const of = p.ramp && exInPlan(date, p.ramp.of);
+  const base = of ? targetWeight(date, of) : null;
+  const w = base && p.ramp.pct[i] ? fmtNum(Math.round((base * p.ramp.pct[i]) / 2.5) * 2.5) : '';
+  return { w, r: r0 };
+}
+function warmLog(date, ex) {
+  const p = specOf(ex);
+  const sets = trainSets(date, ex);
+  const i = sets.findIndex(s => !s.done);
+  if (i < 0) return '';
+  const pl = warmPlace(date, ex, sets, i);
+  const s = sets[i];
+  const w = s.w !== '' ? s.w : pl.w;
+  const r = s.r !== '' ? s.r : pl.r;
+  const pct = p.ramp?.pct?.[i] ? (p.ramp.pct[i] === 0.5 ? 'about half' : `about ${Math.round(p.ramp.pct[i] * 100)}%`) : '';
+  const field = (f, val, unit, step, label, mode) => `<div class="qf">
+      <button class="qb" data-act="ql-step" data-id="${ex.id}" data-i="${i}" data-f="${f}" data-d="-${step}" aria-label="${label} down ${step}">${icon('minus', 18, 2.6)}</button>
+      <label class="qv"><input class="si qi" type="text" inputmode="${mode}" autocomplete="off" data-id="${ex.id}" data-i="${i}" data-f="${f}" value="${esc(val)}" placeholder="${f === 'w' ? 'lbs' : 'reps'}" aria-label="Warm-up set ${i + 1} ${label}"><span>${unit}</span></label>
+      <button class="qb" data-act="ql-step" data-id="${ex.id}" data-i="${i}" data-f="${f}" data-d="${step}" aria-label="${label} up ${step}">${icon('plus', 18, 2.6)}</button>
+    </div>`;
+  const logged = sets.map((x, j) => { if (!x.done) return ''; const t = x.w !== '' ? setTxt({ w: num(x.w) || 0, r: num(x.r) || 0 }) : `Set ${j + 1}`; return `<button class="qc" data-act="chip" data-id="${ex.id}" data-i="${j}" aria-label="Warm-up set ${j + 1}: ${esc(t)}. Tap to undo">${icon('check', 13, 3)}${esc(t)}</button>`; }).join('');
+  return `<div class="ql">
+    <div class="ql-h"><b>Warm-up ${i + 1} of ${sets.length}${pct ? ` · ${pct}` : ''}</b>${logged ? `<span class="ql-done">${logged}</span>` : ''}</div>
+    <div class="ql-f">${field('w', w, 'lbs', 2.5, 'weight', 'decimal')}${field('r', r, 'reps', 1, 'reps', 'numeric')}</div>
+    <button class="btn btn-primary ql-go" data-act="wl-log" data-id="${ex.id}">${icon('check', 18, 2.8)} Log warm-up ${i + 1}</button>
+  </div>`;
+}
+// Fill a warm-up set's weight and reps from warmPlace when it is ticked without them.
+function warmFill(date, ex, sets, i) {
+  if (!specOf(ex).ramp || !sets[i]) return;
+  const pl = warmPlace(date, ex, sets, i);
+  if (sets[i].w === '') sets[i].w = pl.w;
+  if (sets[i].r === '') sets[i].r = pl.r;
 }
 function todayRow(date, ex, locked, isNext) {
   if (specOf(ex).locked) {
@@ -4228,7 +4279,7 @@ function todayRow(date, ex, locked, isNext) {
       ${acts}
     </div>
     ${locked ? '' : `<button class="tr-done" data-act="qdone" data-id="${ex.id}" aria-label="${esc(ex.name)}: done">${icon('check', 22, 2.8)}<span>Done</span></button>`}
-    ${!locked && k === 'load' ? quickLog(date, ex) : ''}
+    ${!locked && k === 'load' ? quickLog(date, ex) : !locked && p.ramp ? warmLog(date, ex) : ''}
   </div>`;
 }
 function editBlock(date, ex, locked) {
@@ -4459,7 +4510,7 @@ function quickDone(id, quiet) {
       sets.forEach((s, i) => { if (!s.done) { if (s.w === '') s.w = holdWeight(date, ex, sets, i); s.done = true; } });
       saveSets(date, ex, sets);
     } else {
-      sets.forEach(s => { s.done = true; });
+      sets.forEach((s, j) => { if (!s.done) warmFill(date, ex, sets, j); s.done = true; });
       saveSets(date, ex, sets);
     }
   }
@@ -5505,6 +5556,7 @@ function viewPrefs() {
         <div class="srow2"><div class="t"><b>Rest after loaded sets</b><p>Used when the plan doesn’t give a rest time.</p></div>${segp('rest', [90, 120, 150, 180, 240], v => clock(v))}</div>
         <div class="srow2"><div class="t"><b>Rest after other sets</b><p>Bodyweight and mobility sets, when the plan doesn’t give a rest time.</p></div>${segp('restAcc', [30, 45, 60, 90], v => `${v}s`)}</div>
         <div class="srow2"><div class="t"><b>Start rest timer automatically</b></div><label class="switch"><input type="checkbox" data-pref="autoRest" ${prefs.autoRest ? 'checked' : ''} aria-label="Start rest timer automatically"></label></div>
+        <div class="srow2"><div class="t"><b>Show the rest timer full screen after each set</b></div><label class="switch"><input type="checkbox" data-pref="fullRest" ${prefs.fullRest ? 'checked' : ''} aria-label="Show the rest timer full screen after each set"></label></div>
         <div class="srow2"><div class="t"><b>Weight jump</b><p>Added to your target once every set hits the top of its rep range.</p></div>${segp('inc', [2.5, 5, 10], v => `${v} lbs`)}</div>
         <div class="srow2"><div class="t"><b>Track good reps left</b><p>For each set: how many more good reps you could have done.</p></div><label class="switch"><input type="checkbox" data-pref="left" ${prefs.left ? 'checked' : ''} aria-label="Track good reps left"></label></div>
         <div class="srow2"><div class="t"><b>Track pain</b><p>For each set, 0 to 10. Above 3 shows a reminder to stop.</p></div><label class="switch"><input type="checkbox" data-pref="pain" ${prefs.pain ? 'checked' : ''} aria-label="Track pain"></label></div>
@@ -5662,6 +5714,28 @@ function toast(msg, kind = '') {
       if (inp) inp.value = String(nv);
       updateKcalBar();
     }
+    else if (a === 'wl-log') {
+      if (Date.now() - (window.__qlAt || 0) < 700) return;
+      window.__qlAt = Date.now();
+      const date = tDate();
+      if (days[date]?.locked) return;
+      const ex = exInPlan(date, id);
+      const sets = ex && trainSets(date, ex);
+      const i = sets ? sets.findIndex(s => !s.done) : -1;
+      if (i < 0) return;
+      warmFill(date, ex, sets, i);
+      if (num(sets[i].w) === null || !(num(sets[i].r) > 0)) {
+        document.querySelector(`.qi[data-id="${id}"][data-f="${num(sets[i].w) === null ? 'w' : 'r'}"]`)?.focus();
+        toast('Enter the weight and reps for this warm-up set first.');
+        return;
+      }
+      sets[i].done = true;
+      saveSets(date, ex, sets);
+      const next = sets.findIndex(s => !s.done);
+      if (prefs.autoRest) startTimer('Rest', next >= 0 ? 60 : 90, next >= 0 ? `${ex.name} · next: warm-up ${next + 1}` : `${ex.name} done · working sets next`);
+      render();
+      if (prefs.fullRest && timer.mode === 'Rest') fsOpen();
+    }
     else if (a === 'ql-log') {
       if (Date.now() - (window.__qlAt || 0) < 700) return;
       window.__qlAt = Date.now();
@@ -5669,6 +5743,7 @@ function toast(msg, kind = '') {
       const ex = exInPlan(date, id);
       const i = ex ? trainSets(date, ex).findIndex(s => !s.done) : -1;
       if (i >= 0) setAction(id, i);
+      if (prefs.fullRest && timer.mode === 'Rest') fsOpen();
     }
     else if (a === 't-full') fsOpen();
     else if (a === 't-min') fsClose();
