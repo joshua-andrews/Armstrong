@@ -1600,7 +1600,15 @@ const ROUTINE_V16_DAYS = [];
     P('q1p4', 'Knee hugs', '20, both knees together', 'On your back, pull both knees to your chest for 1 second, then lower them', 1),
   ];
   POST_EXTRA.forEach(e => { e.spec.grp = 'Stretches'; });
-  const POST_Q1 = ['post', 'Post-workout stretches and recovery', 'leaf', [...STRETCH, ...POST_EXTRA, ...ROLL]];
+  // From Dec 28: the quad stretch is done standing, holding the heel; the neck gets 1 minute of the lacrosse
+  // ball in all and the massage gun 1 minute (30 seconds each thigh). Earlier days keep what they were logged under.
+  const swap = (list, grp, repl) => list.map(e => { const n = repl[e.id]; if (!n) return e; n.spec.grp = grp; return n; });
+  const STRETCH_Q1 = swap(STRETCH, 'Stretches', { v7s2: M('v7s2', 'Quad stretch', '75 seconds each leg', 'Standing, hold your heel behind you. Skip it if your knee hurts', 2.5) });
+  const ROLL_Q1 = swap(ROLL, 'Rolling', {
+    v7r3: M('v7r3', 'Lacrosse ball: base of neck', '60 seconds', 'Against a wall, muscle between shoulder blade and spine. Skip the sore spot', 1),
+    v7r6: M('v7r6', 'Massage gun: quads', '30 seconds each thigh', 'Light, gun in your left hand', 1),
+  });
+  const POST_Q1 = ['post', 'Post-workout stretches and recovery', 'leaf', [...STRETCH_Q1, ...POST_EXTRA, ...ROLL_Q1]];
   const weekend = () => ({ label: 'Weekend', badge: 'day-rest', rest: true, notes: PAIN_ONLY, blocks: [EVERY_S, RIDE_S] });
   const noGym = dow => ({ label: 'Mobility day', badge: 'day-rest', rest: true, notes: PAIN_ONLY,
     blocks: [EVERY_S, RIDE_S, ['before', 'Pre-workout stretches', 'flame', BEFORE(dow)], POST_S] });
@@ -1729,7 +1737,7 @@ const ROUTINE_V16_DAYS = [];
     return {
       label: 'Away: no gym', badge: 'day-rest',
       notes: ['Away, no gym: one hour of cardio a day and stretches, with home exercises on Monday, Wednesday and Friday.', PAIN],
-      blocks: [EVERY_S, ['cardio', 'Cardio', 'heart', [cardio]], ...([1, 3, 5].includes(dow) ? [['home', 'Home exercises', 'dumbbell', home]] : []), ['stretch', 'Stretches', 'leaf', STRETCH]],
+      blocks: [EVERY_S, ['cardio', 'Cardio', 'heart', [cardio]], ...([1, 3, 5].includes(dow) ? [['home', 'Home exercises', 'dumbbell', home]] : []), ['stretch', 'Stretches', 'leaf', STRETCH_Q1]],
     };
   };
   const modeOf = date => (date <= '2027-01-01' ? 'wu1' : date <= '2027-01-08' ? 'wu2'
