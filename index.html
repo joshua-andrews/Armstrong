@@ -1452,17 +1452,27 @@ const ROUTINE_V16_DAYS = [];
   const EVERY_S = ['every', 'Everyday stretches', 'leaf', EVERY];
   const RIDE_S = ['ride', 'Bike ride', 'heart', [RIDE]];
   const POST_S = ['post', 'Post-workout stretches and recovery', 'leaf', [...STRETCH, ...ROLL]];
+  // From Dec 28, four more after the stretches, before the rolling. Timed like the stretches.
+  const P = (id, name, rx, cue, min) => ({ ...M(id, name, rx, cue, min), desc: `${cue}. Stop if anything hurts.` });
+  const POST_EXTRA = [
+    P('q1p1', 'Hand grip squeezes', '50 each hand', 'Forearm resting on your thigh, shoulder relaxed, full squeeze, slow release', 3),
+    P('q1p2', 'Lying knee drops', '50, 25 each side', 'On your back, knees bent, feet on the floor, drop both knees slowly to one side, then the other', 2),
+    P('q1p3', 'Hip lifts', '50', 'On your back, knees bent, push through your heels, lift your hips, squeeze at the top for 1 second', 3),
+    P('q1p4', 'Knee hugs', '50, 25 each leg', 'On your back, pull one knee to your chest for 1 second, then switch', 2),
+  ];
+  POST_EXTRA.forEach(e => { e.spec.grp = 'Stretches'; });
+  const POST_Q1 = ['post', 'Post-workout stretches and recovery', 'leaf', [...STRETCH, ...POST_EXTRA, ...ROLL]];
   const weekend = () => ({ label: 'Weekend', badge: 'day-rest', rest: true, notes: PAIN_ONLY, blocks: [EVERY_S, RIDE_S] });
   const noGym = dow => ({ label: 'Mobility day', badge: 'day-rest', rest: true, notes: PAIN_ONLY,
     blocks: [EVERY_S, RIDE_S, ['before', 'Pre-workout stretches', 'flame', BEFORE(dow)], POST_S] });
   // Gym days: everyday stretches, the ride, pre-workout stretches, the main exercises
   // (short Nordics last on Monday and Friday from Dec 28), then post-workout stretches and rolling.
-  const gymBlocks = (dow, main, beforeDow) => [
+  const gymBlocks = (dow, main, beforeDow, post = POST_S) => [
     EVERY_S,
     RIDE_S,
     ['before', 'Pre-workout stretches', 'flame', BEFORE(beforeDow ?? dow)],
     ['main', 'Main exercises', 'dumbbell', main],
-    POST_S,
+    post,
   ];
 
   // ═══ Q1 2027 plan, Dec 26 to Mar 31 ═══
@@ -1606,7 +1616,7 @@ const ROUTINE_V16_DAYS = [];
     if (date === '2027-02-01') main = [...main, stepDown()];
     if (dow === 1 || dow === 5) main = [...main, NORDIC];
     const notes = [...(MODE_NOTE[mode] ? [MODE_NOTE[mode] + (date === '2027-02-01' ? ' Do the slow step-down check today.' : '')] : []), ...t.notes];
-    return { label: t.label, badge: 'day-full', notes, blocks: gymBlocks(dow, main) };
+    return { label: t.label, badge: 'day-full', notes, blocks: gymBlocks(dow, main, undefined, POST_Q1) };
   };
 
   const add = (date, phase, d) => {
