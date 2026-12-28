@@ -1620,12 +1620,14 @@ const ROUTINE_V16_DAYS = [];
   const coreHeavy = () => [
     Q('q1a1', 'Ab crunch machine', `Curl forward, up in 2 seconds, back slowly. Heavy. Right arm resting on your lap. ${STOP} Rest 60 seconds.`, 'Right arm on your lap.', { n: 3, lo: 10, rest: 60, inc: 2.5, safe: true, ...UP }, true),
     Q('q1a2', 'Weighted leg raise', `Decline bench, a dumbbell held between your feet. Lower slowly with your back flat. LEFT hand holds the bench. ${STOP} Rest 60 seconds.`, 'Back flat. Left hand holds the bench.', { n: 3, lo: 10, rest: 60, inc: 5, safe: true, ...UP }, true),
+    Q('q1a7', 'Decline weighted sit-up', `Decline bench, feet hooked under the pads. Hold a plate or dumbbell against your chest with your LEFT hand, right arm relaxed. Curl up, then lower slowly. ${STOP} Rest 60 seconds.`, 'Weight on your chest, left hand. Lower slowly.', { n: 3, lo: 10, rest: 60, inc: 2.5, safe: true, ...UP }, true),
     Q('q1a3', 'Windshield wipers', 'On your back, knees bent and up. Lower both knees slowly to one side, then the other. Rest 60 seconds.', 'Slow, both knees together.', { n: 3, lo: 8, side: 'side', rest: 60 }),
     Q('q1a4', 'Side bend', 'Side-on in the back extension bench, arms crossed. Bend down and come back up. No back extension bench? Do them lying on the floor. Rest 60 seconds.', 'Arms crossed.', { n: 3, lo: 10, side: 'side', rest: 60 }),
   ];
   const coreLight = () => [
     Q('q1a5', 'Ab crunch machine, lighter', 'Lighter than Monday. Curl forward, up in 2 seconds, back slowly. Right arm resting on your lap. Rest 45 seconds.', 'Right arm on your lap.', { n: 3, lo: 15, rest: 45, inc: 2.5, safe: true, ...UP }, true),
     Q('q1a6', 'Weighted leg raise, lighter', 'Lighter than Monday. Decline bench, a dumbbell between your feet. Lower slowly, back flat. LEFT hand holds the bench. Rest 45 seconds.', 'Back flat. Left hand holds the bench.', { n: 3, lo: 15, rest: 45, inc: 5, safe: true, ...UP }, true),
+    Q('q1a7', 'Decline weighted sit-up', `Decline bench, feet hooked under the pads. Hold a plate or dumbbell against your chest with your LEFT hand, right arm relaxed. Curl up, then lower slowly. ${STOP} Rest 60 seconds.`, 'Weight on your chest, left hand. Lower slowly.', { n: 3, lo: 10, rest: 60, inc: 2.5, safe: true, ...UP }, true),
     Q('q1a3', 'Windshield wipers', 'On your back, knees bent and up. Lower both knees slowly to one side, then the other. Rest 45 seconds.', 'Slow, both knees together.', { n: 3, lo: 10, side: 'side', rest: 45 }),
     Q('q1a4', 'Side bend', 'Side-on in the back extension bench, arms crossed. Bend down and come back up. No back extension bench? Do them lying on the floor. Rest 45 seconds.', 'Arms crossed.', { n: 3, lo: 15, side: 'side', rest: 45 }),
   ];
@@ -3238,9 +3240,11 @@ function renderBlock(date, b, locked, next) {
 const openHow = new Set();
 const restShort = s => (s < 120 ? `${s}s` : `${String(Math.round((s / 60) * 10) / 10)} min`);
 // Loaded exercises all rest for the time set in Settings; everything else keeps the plan's rest.
-const restOf = ex => (exKind(ex) === 'load' ? prefs.rest : specOf(ex).rest);
+// Abs rest 1 minute; other loaded exercises rest for the time in Settings; the rest keep the plan's.
+const ABS_IDS = new Set(['q1a1', 'q1a2', 'q1a3', 'q1a4', 'q1a5', 'q1a6', 'q1a7']);
+const restOf = ex => (ABS_IDS.has(ex.id) ? 60 : exKind(ex) === 'load' ? prefs.rest : specOf(ex).rest);
 const restLong = s => (s === 60 ? '1 minute' : s % 30 === 0 && s > 60 ? `${s / 60} minutes` : `${s} seconds`);
-const descOf = ex => (exKind(ex) === 'load' && ex.desc ? ex.desc.replace(/Rest [0-9.]+ (minutes?|seconds?)\./, `Rest ${restLong(prefs.rest)}.`) : ex.desc || '');
+const descOf = ex => ((exKind(ex) === 'load' || ABS_IDS.has(ex.id)) && ex.desc ? ex.desc.replace(/Rest [0-9.]+ (minutes?|seconds?)\./, `Rest ${restLong(restOf(ex))}.`) : ex.desc || '');
 function exTags(ex) {
   const left = ((ex.desc || '').match(/Stop each set with ([0-9a-z ]+?) good reps left/) || [])[1];
   const rest = restOf(ex);
@@ -3258,7 +3262,7 @@ function cueBlock(ex) {
 const EST = {
   v6m2: { r: 1.0, w: 180 }, v6f3: { r: 0.7, w: 130 }, q1f1: { r: 0.5, w: 90 }, q1w1: { r: 0.35, w: 70 }, v6d5: { r: 0.4, w: 70 },
   v6m6: { w: 15 }, q1a1: { w: 50 }, q1a5: { w: 35 }, q1a2: { w: 10 }, q1a6: { w: 5 }, v6t2: { w: 20 }, q1h2: { w: 15 },
-  v6t1: { w: 70 }, q1b1: { w: 15 }, v6m5: { w: 40 }, v6m7: { w: 70 }, v6c1: { w: 20 },
+  v6t1: { w: 70 }, q1b1: { w: 15 }, v6m5: { w: 40 }, v6m7: { w: 70 }, v6c1: { w: 20 }, q1a7: { w: 10 },
 };
 Object.values(EXERCISES).forEach(list => (list || []).forEach(e => { if (EST[e.id] && e.spec && e.spec.est == null) e.spec.est = e.id; }));
 function estWeight(p) {
@@ -3435,7 +3439,7 @@ function holdSetAction(id, i, forceDone) {
   saveSets(date, ex, sets);
   const p = specOf(ex);
   if ([s.painR, s.painL, s.pain].some(x => num(x) > 3)) toast(`Pain above 3 out of 10. Stop ${ex.name} for today.`, 'pr');
-  else if (!forceDone && p.rest && prefs.autoRest && sets.some(x => !x.done)) startTimer('Rest', p.rest, ex.name);
+  else if (!forceDone && restOf(ex) && prefs.autoRest && sets.some(x => !x.done)) startTimer('Rest', restOf(ex), ex.name);
   render();
 }
 
@@ -3515,7 +3519,7 @@ function chipAction(id, i, forceDone) {
   sets[i].done = forceDone ?? !sets[i].done;
   if (sets[i].done) warmFill(date, ex, sets, i);
   saveSets(date, ex, sets);
-  if (sets[i].done && !forceDone && prefs.autoRest && sets.some(x => !x.done)) startTimer('Rest', specOf(ex).rest || prefs.restAcc, ex.name);
+  if (sets[i].done && !forceDone && prefs.autoRest && sets.some(x => !x.done)) startTimer('Rest', restOf(ex) || prefs.restAcc, ex.name);
   render();
   return true;
 }
@@ -3777,7 +3781,7 @@ function runHold(id, sec) {
         if (tDate() !== date) return;
         const k = trainSets(date, ex).findIndex(s => !s.done);
         if (k >= 0) { if (exKind(ex) === 'loghold') holdSetAction(id, k, true); else chipAction(id, k, true); }
-        if (sp.rest && prefs.autoRest && trainSets(date, ex).some(s => !s.done)) startTimer('Rest', sp.rest, ex.name);
+        if (restOf(ex) && prefs.autoRest && trainSets(date, ex).some(s => !s.done)) startTimer('Rest', restOf(ex), ex.name);
       };
       const [sideA, sideB] = exKind(ex) === 'loghold' ? ['right leg', 'left leg'] : ['first side', 'second side'];
       const second = () => startTimer('Hold', sec, `${ex.name} · ${sideB}`, finish);
@@ -3992,7 +3996,7 @@ function exKcal(date, ex, e, kgIn) {
     if (k === 'load') sec += Math.max(20, (num(s.r) || p.lo || 8) * 4) * sides;
     else if (k === 'hold' || k === 'loghold') sec += (p.sec || 30) * sides + (p.perSide && p.sideRest ? p.sideRest : 0);
     else sec += Math.max(20, (p.lo || 10) * 3) * sides;
-    if (i) sec += k === 'load' ? prefs.rest : p.rest || (k === 'hold' || k === 'loghold' ? 20 : 30);
+    if (i) sec += restOf(ex) || (k === 'load' ? prefs.rest : k === 'hold' || k === 'loghold' ? 20 : 30);
   });
   return { kcal: netKcal(metFor(ex, k), sec / 60, kg), bike: false };
 }
@@ -5780,7 +5784,7 @@ function toast(msg, kind = '') {
         const sp = specOf(ex);
         const next = sets.findIndex(s => !s.done);
         const word = exKind(ex) === 'sets' ? 'set' : 'hold';
-        if (prefs.autoRest && sp.rest) startTimer('Rest', sp.rest, next >= 0 ? `${ex.name} · next: ${word} ${next + 1}` : 'Next exercise');
+        if (prefs.autoRest && restOf(ex)) startTimer('Rest', restOf(ex), next >= 0 ? `${ex.name} · next: ${word} ${next + 1}` : 'Next exercise');
         render();
         if (prefs.fullRest && timer.mode === 'Rest') fsOpen();
       }
