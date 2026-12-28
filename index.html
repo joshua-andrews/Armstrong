@@ -498,6 +498,8 @@ svg { flex: none; }
 .qv span { font-size: 11px; font-weight: 650; color: var(--muted); }
 .qbw { grid-template-columns: 1fr; place-items: center; color: var(--muted); font-weight: 650; font-size: 15px; }
 .ql-go { width: 100%; min-height: 52px; font-size: 16px; }
+.ql-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ql-btns .btn { min-height: 52px; font-size: 16px; }
 .tr-acts { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 4px; }
 .lk { min-height: 40px; padding: 0; font-size: 14px; font-weight: 600; color: var(--blue); }
 .tr-done { width: 66px; height: 66px; border-radius: 16px; background: var(--accent); color: #fff; display: grid; place-items: center; align-content: center; gap: 2px; font-size: 13px; font-weight: 700; }
@@ -3765,6 +3767,24 @@ function finishRide(complete) {
   render();
 }
 
+// A timed hold: one countdown, or one per side, then the set is logged and the rest starts.
+function runHold(id, sec) {
+      const date = tDate();
+      const ex = exInPlan(date, id);
+      if (!ex) return;
+      const sp = specOf(ex);
+      const finish = () => {
+        if (tDate() !== date) return;
+        const k = trainSets(date, ex).findIndex(s => !s.done);
+        if (k >= 0) { if (exKind(ex) === 'loghold') holdSetAction(id, k, true); else chipAction(id, k, true); }
+        if (sp.rest && prefs.autoRest && trainSets(date, ex).some(s => !s.done)) startTimer('Rest', sp.rest, ex.name);
+      };
+      const [sideA, sideB] = exKind(ex) === 'loghold' ? ['right leg', 'left leg'] : ['first side', 'second side'];
+      const second = () => startTimer('Hold', sec, `${ex.name} · ${sideB}`, finish);
+      const between = sp.sideRest ? () => startTimer('Rest', sp.sideRest, `${ex.name} · then the second side`, second, 'Second side now.') : second;
+      if (sp.perSide) startTimer('Hold', sec, `${ex.name} · ${sideA}`, between, sp.sideRest ? 'Rest, then the second side.' : 'Switch sides.');
+      else startTimer('Hold', sec, ex.name, finish);
+}
 // ── Full-screen timer ──
 // Opened from the dock. Redrawn every frame from the same timer and ride state the dock uses, so the ring moves
 // smoothly; colours follow the phase, the last seconds pulse, and a check draws when a timer finishes.
@@ -4175,6 +4195,14 @@ function doneText(date, ex) {
     return `${used.length} holds${w.length ? ` at ${fmtNum(Math.max(...w))} lb` : ''}`;
   }
   if (k === 'ride') return num(e.kcalBike) > 0 ? `30 minutes · ${fmtInt(num(e.kcalBike))} kcal from the bike` : '30 minutes';
+  if (k === 'sets' || k === 'hold') {
+    const used = (e.sets || []).filter(s => s && s.done && num(s.r) > 0);
+    if (used.length) {
+      const wts = used.map(s => num(s.w) || 0);
+      if (k === 'hold') return `${used.length} ${used.length === 1 ? 'hold' : 'holds'} of ${used.map(s => fmtNum(num(s.r))).join(', ')} s${Math.max(...wts) > 0 ? ` at ${fmtNum(Math.max(...wts))} lb` : ''}`;
+      return wts.some(x => x > 0) ? used.map(s => setTxt({ w: num(s.w) || 0, r: num(s.r) })).join(', ') : `${used.map(s => fmtNum(num(s.r))).join(', ')} reps`;
+    }
+  }
   return 'Done';
 }
 function quickLog(date, ex) {
@@ -4252,6 +4280,59 @@ function warmFill(date, ex, sets, i) {
   if (sets[i].w === '') sets[i].w = pl.w;
   if (sets[i].r === '') sets[i].r = pl.r;
 }
+const GEN_KINDS = new Set(['sets', 'hold', 'loghold']);
+function genPlace(date, ex, sets, i) {
+  const k = exKind(ex);
+  const p = specOf(ex);
+  const last = lastSetsOf(date, ex.id);
+  const ls = last ? last[Math.min(i, last.length - 1)] : null;
+  let w = '';
+  if (k === 'loghold') w = holdWeight(date, ex, sets, i);
+  else {
+    for (let j = i - 1; j >= 0; j--) { if (sets[j].w !== '') { w = sets[j].w; break; } }
+    if (w === '' && ls && String(ls.w ?? '') !== '') w = String(ls.w);
+  }
+  if (w === '') w = '0';
+  let r = ls && num(ls.r) > 0 ? String(ls.r) : '';
+  if (!r) r = String(k === 'sets' ? (p.hi || p.lo || 10) : (p.sec || 30));
+  return { w, r };
+}
+function genFill(date, ex, sets, i) {
+  if (!GEN_KINDS.has(exKind(ex)) || specOf(ex).ramp || !sets[i]) return;
+  const pl = genPlace(date, ex, sets, i);
+  if (sets[i].w === '') sets[i].w = pl.w;
+  if (sets[i].r === '') sets[i].r = pl.r;
+}
+function genLog(date, ex) {
+  const k = exKind(ex);
+  const p = specOf(ex);
+  const sets = trainSets(date, ex);
+  const i = sets.findIndex(s => !s.done);
+  if (i < 0) return '';
+  const pl = genPlace(date, ex, sets, i);
+  const s = sets[i];
+  const w = s.w !== '' ? s.w : pl.w;
+  const r = s.r !== '' ? s.r : pl.r;
+  const hold = k !== 'sets';
+  const each = p.side === 'leg' ? ' each leg' : p.side === 'side' ? ' each side' : '';
+  const word = hold ? 'Hold' : 'Set';
+  const field = (f, val, unit, step, label, mode) => `<div class="qf">
+      <button class="qb" data-act="ql-step" data-id="${ex.id}" data-i="${i}" data-f="${f}" data-d="-${step}" aria-label="${label} down ${step}">${icon('minus', 18, 2.6)}</button>
+      <label class="qv"><input class="si qi" type="text" inputmode="${mode}" autocomplete="off" data-id="${ex.id}" data-i="${i}" data-f="${f}" value="${esc(val)}" placeholder="${f === 'w' ? 'lbs' : hold ? 'sec' : 'reps'}" aria-label="${word} ${i + 1} ${label}"><span>${unit}</span></label>
+      <button class="qb" data-act="ql-step" data-id="${ex.id}" data-i="${i}" data-f="${f}" data-d="${step}" aria-label="${label} up ${step}">${icon('plus', 18, 2.6)}</button>
+    </div>`;
+  const chipTxt = x => (hold ? `${fmtNum(num(x.r) || 0)}s${num(x.w) > 0 ? ` · ${fmtNum(num(x.w))} lb` : ''}` : setTxt({ w: num(x.w) || 0, r: num(x.r) || 0 }));
+  const logged = sets.map((x, j) => (x.done ? `<button class="qc" data-act="${k === 'loghold' ? 'hset' : 'chip'}" data-id="${ex.id}" data-i="${j}" aria-label="${word} ${j + 1}: ${esc(chipTxt(x))}. Tap to undo">${icon('check', 13, 3)}${esc(chipTxt(x))}</button>` : '')).join('');
+  const wUnit = k === 'loghold' || num(w) > 0 ? 'lbs' : 'lbs · bodyweight';
+  const acts = hold
+    ? `<div class="ql-btns"><button class="btn btn-sec" data-act="gl-timer" data-id="${ex.id}">${icon('play', 16)} Start ${esc(fmtNum(num(r) || p.sec || 30))} s</button><button class="btn btn-primary" data-act="gl-log" data-id="${ex.id}">${icon('check', 18, 2.8)} Log hold ${i + 1}</button></div>`
+    : `<button class="btn btn-primary ql-go" data-act="gl-log" data-id="${ex.id}">${icon('check', 18, 2.8)} Log set ${i + 1}</button>`;
+  return `<div class="ql">
+    <div class="ql-h"><b>${word} ${i + 1} of ${sets.length}</b>${logged ? `<span class="ql-done">${logged}</span>` : ''}</div>
+    <div class="ql-f">${field('w', w, wUnit, 2.5, 'weight', 'decimal')}${hold ? field('r', r, `seconds${each}`, 5, 'seconds', 'numeric') : field('r', r, `reps${each}`, 1, 'reps', 'numeric')}</div>
+    ${acts}
+  </div>`;
+}
 function todayRow(date, ex, locked, isNext) {
   if (specOf(ex).locked) {
     return `<div class="tr lockd" id="x-${ex.id}"><div class="tr-m"><b>${icon('lock', 15)}<span>${esc(ex.name)}</span></b><span class="tr-last">${esc(ex.rx)}</span></div></div>`;
@@ -4272,7 +4353,6 @@ function todayRow(date, ex, locked, isNext) {
   const riding = ride.on && ride.id === ex.id && ride.date === date;
   const acts = locked ? '' : `<span class="tr-acts">
       ${k === 'ride' && !riding ? `<button class="lk" data-act="ride-start" data-id="${ex.id}">Start timer</button>` : ''}
-      ${(k === 'hold' || k === 'loghold') ? `<button class="lk" data-act="hold" data-id="${ex.id}" data-sec="${p.sec}">Timer</button>` : ''}
       ${k === 'ride' ? '' : `<button class="lk" data-act="edit" data-id="${ex.id}">Edit</button>`}
       <button class="lk" data-act="skip" data-id="${ex.id}">Skip</button></span>`;
   return `<div class="tr todo ${isNext ? 'next' : ''}" id="x-${ex.id}">
@@ -4283,7 +4363,7 @@ function todayRow(date, ex, locked, isNext) {
       ${acts}
     </div>
     ${locked ? '' : `<button class="tr-done" data-act="qdone" data-id="${ex.id}" aria-label="${esc(ex.name)}: done">${icon('check', 22, 2.8)}<span>Done</span></button>`}
-    ${!locked && k === 'load' ? quickLog(date, ex) : !locked && p.ramp ? warmLog(date, ex) : ''}
+    ${locked ? '' : k === 'load' ? quickLog(date, ex) : p.ramp ? warmLog(date, ex) : GEN_KINDS.has(k) && !p.mob ? genLog(date, ex) : ''}
   </div>`;
 }
 function editBlock(date, ex, locked) {
@@ -4511,10 +4591,10 @@ function quickDone(id, quiet) {
       const best = Math.max(0, ...workSets({ sets }).filter(s => s.w > 0 && s.r <= 12).map(s => e1rm(s.w, s.r)));
       if (prev != null && best > prev + 0.01) toast(`New record on ${ex.name}.`, 'pr');
     } else if (k === 'loghold') {
-      sets.forEach((s, i) => { if (!s.done) { if (s.w === '') s.w = holdWeight(date, ex, sets, i); s.done = true; } });
+      sets.forEach((s, i) => { if (!s.done) { genFill(date, ex, sets, i); s.done = true; } });
       saveSets(date, ex, sets);
     } else {
-      sets.forEach((s, j) => { if (!s.done) warmFill(date, ex, sets, j); s.done = true; });
+      sets.forEach((s, j) => { if (!s.done) { warmFill(date, ex, sets, j); genFill(date, ex, sets, j); } s.done = true; });
       saveSets(date, ex, sets);
     }
   }
@@ -5678,23 +5758,34 @@ function toast(msg, kind = '') {
       if (open) { closedCards.add(id); openCards.delete(id); } else { openCards.add(id); closedCards.delete(id); }
       render();
     }
-    else if (a === 'hold') {
+    else if (a === 'hold') runHold(id, +t.dataset.sec);
+    else if (a === 'gl-timer' || a === 'gl-log') {
+      if (Date.now() - (window.__qlAt || 0) < 700) return;
+      window.__qlAt = Date.now();
       const date = tDate();
+      if (days[date]?.locked) return;
       const ex = exInPlan(date, id);
-      const sp = specOf(ex);
-      const sec = +t.dataset.sec;
-      const finish = () => {
-        if (tDate() !== date) return;
-        const k = trainSets(date, ex).findIndex(s => !s.done);
-        if (k >= 0) { if (exKind(ex) === 'loghold') holdSetAction(id, k, true); else chipAction(id, k, true); }
-        if (sp.rest && prefs.autoRest && trainSets(date, ex).some(s => !s.done)) startTimer('Rest', sp.rest, ex.name);
-      };
-      const [sideA, sideB] = exKind(ex) === 'loghold' ? ['right leg', 'left leg'] : ['first side', 'second side'];
-      const second = () => startTimer('Hold', sec, `${ex.name} · ${sideB}`, finish);
-      const between = sp.sideRest ? () => startTimer('Rest', sp.sideRest, `${ex.name} · then the second side`, second, 'Second side now.') : second;
-      if (sp.perSide) startTimer('Hold', sec, `${ex.name} · ${sideA}`, between, sp.sideRest ? 'Rest, then the second side.' : 'Switch sides.');
-      else startTimer('Hold', sec, ex.name, finish);
+      const sets = ex && trainSets(date, ex);
+      const i = sets ? sets.findIndex(s => !s.done) : -1;
+      if (i < 0) return;
+      genFill(date, ex, sets, i);
+      if (!(num(sets[i].r) > 0)) { document.querySelector(`.qi[data-id="${id}"][data-f="r"]`)?.focus(); toast('Enter the reps or seconds first.'); return; }
+      saveSets(date, ex, sets);
+      if (a === 'gl-timer') {
+        runHold(id, num(sets[i].r));
+        if (prefs.fullRest) fsOpen();
+      } else {
+        sets[i].done = true;
+        saveSets(date, ex, sets);
+        const sp = specOf(ex);
+        const next = sets.findIndex(s => !s.done);
+        const word = exKind(ex) === 'sets' ? 'set' : 'hold';
+        if (prefs.autoRest && sp.rest) startTimer('Rest', sp.rest, next >= 0 ? `${ex.name} · next: ${word} ${next + 1}` : 'Next exercise');
+        render();
+        if (prefs.fullRest && timer.mode === 'Rest') fsOpen();
+      }
     }
+
     else if (a === 't-adj') {
       timer.end += +t.dataset.d * 1000;
       timer.total = Math.max(1, timer.total + +t.dataset.d);
