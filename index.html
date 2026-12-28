@@ -418,6 +418,7 @@ svg { flex: none; }
 .rs.easy { background: var(--line-2); }
 .rs.sit { background: var(--blue-soft); }
 .rs.stand { background: var(--accent); }
+.rs.prep { background: var(--accent); opacity: .45; }
 .ride-cur { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: var(--ink); }
 .ride-l { position: relative; height: 20px; font-size: 13px; color: var(--muted); }
 .ride-l span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
@@ -426,6 +427,7 @@ svg { flex: none; }
 .sw { display: inline-block; width: 12px; height: 10px; border-radius: 2px; margin: 0 4px 0 8px; vertical-align: -1px; }
 .sw:first-child { margin-left: 0; }
 .sw.easy { background: var(--line-2); } .sw.sit { background: var(--blue-soft); border: 1px solid var(--blue); } .sw.stand { background: var(--accent); }
+.sw.prep { background: var(--accent); opacity: .45; }
 .ride-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .kb-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 14px; font-size: 14px; color: var(--muted); }
 .kb-row .kb { width: 96px; }
@@ -1234,7 +1236,7 @@ const V16_CUES = (() => {
     v6f3: 'Squeeze 1 second, lower over 2.',
     v6f4: 'Only after the stage 1 checks.',
     v6f5: 'Push 3 seconds, relax 3.',
-    v6ride: 'Stand-ups firm, but you can still talk.',
+    v6ride: 'Add resistance 10 seconds before each stand-up. Stand-ups firm, but you can still talk.',
     v6x1: 'Easy pace.',
   };
 })();
@@ -1321,7 +1323,7 @@ const ROUTINE_V16_DAYS = [];
   ROLL.forEach(e => { e.spec.grp = 'Rolling'; });
   const RIDE = {
     id: 'v6ride', name: '30-minute ride', type: 'cardio', rx: '30 minutes, 12 stand-ups',
-    desc: 'Easy for the first 5 minutes. Then every 2 minutes: 1 minute 30 seconds seated at a normal pace, then stand up and add resistance for 30 seconds, firm but controlled so you can still talk. 12 stand-ups in all, the last from 28:30 to 29:00. Finish with 1 minute easy, no resistance.',
+    desc: 'Easy for the first 5 minutes. Then every 2 minutes: 1 minute 30 seconds seated at a normal pace, then stand up for 30 seconds, firm but controlled so you can still talk. Add resistance in the last 10 seconds before each stand-up; the timer beeps to tell you. 12 stand-ups in all, the last from 28:30 to 29:00. Finish with 1 minute easy, no resistance.',
     spec: { n: 1, ride: true, minutes: 30 },
   };
   const deadBug = (stage, band) => X('v6m8', 'Dead bug', `On your back, arms straight up and never behind your head. Slowly lower one leg while keeping your lower back flat, then switch.${band ? ' With a band.' : ''} Rest 45 seconds.`,
@@ -1619,10 +1621,14 @@ const ROUTINE_V16_DAYS = [];
     return { label: t.label, badge: 'day-full', notes, blocks: gymBlocks(dow, main, undefined, POST_Q1) };
   };
 
+  // From Dec 28 the one-leg balance is 2 holds of 30 seconds each leg; earlier days keep the 3 they were logged under.
+  const BAL3 = EVERY.find(e => e.id === 'v6r5');
+  const BAL2 = { ...BAL3, rx: '2 holds of 30 seconds each leg', spec: { ...BAL3.spec, min: 2.5 } };
   const add = (date, phase, d) => {
     const key = `v16-${date}`;
-    const sections = d.blocks.map(([k, label, ico, exs]) => {
+    const sections = d.blocks.map(([k, label, ico, exs0]) => {
       const sk = `${key}-${k}`;
+      const exs = date >= '2026-12-28' ? exs0.map(e => (e === BAL3 ? BAL2 : e)) : exs0;
       exs.forEach(e => { if (e.cue == null) { const c = V16_CUES[e.id]; e.cue = typeof c === 'function' ? c(e) : c || ''; } });
       EXERCISES[sk] = exs;
       SECTION_LABELS[sk] = { icon: '', label };
@@ -3501,12 +3507,13 @@ const RIDE_SEGS = (() => {
   const s = [{ from: 0, to: 300, kind: 'easy', label: 'Easy pedalling to warm up' }];
   for (let t = 300; t < 1740; t += 120) {
     s.push({ from: t, to: t + 90, kind: 'sit', label: 'Seated, normal riding' });
-    s.push({ from: t + 90, to: t + 120, kind: 'stand', label: 'Stand up, more resistance' });
+    s.push({ from: t + 90, to: t + 120, kind: 'stand', label: 'Stand up, firm but controlled' });
   }
   s.push({ from: 1740, to: RIDE_LEN, kind: 'easy', label: 'Easy, no resistance' });
   return s;
 })();
-const ride = { on: false, date: null, id: null, start: 0, pausedAt: 0, paused: 0, seg: -1, ac: null, tick: null };
+const RIDE_PREP = 10; // seconds before each stand-up to add resistance
+const ride = { on: false, date: null, id: null, start: 0, pausedAt: 0, paused: 0, seg: -1, prep: -1, ac: null, tick: null };
 const rideElapsed = () => Math.max(0, ((ride.pausedAt || Date.now()) - ride.start - ride.paused) / 1000);
 function beep(n) {
   const ac = ride.ac;
@@ -3529,7 +3536,7 @@ function beep(n) {
 }
 function startRide(date, id) {
   if (timer.mode) stopTimer();
-  Object.assign(ride, { on: true, date, id, start: Date.now(), pausedAt: 0, paused: 0, seg: -1 });
+  Object.assign(ride, { on: true, date, id, start: Date.now(), pausedAt: 0, paused: 0, seg: -1, prep: -1 });
   try { ride.ac = ride.ac || new (window.AudioContext || window.webkitAudioContext)(); ride.ac.resume?.(); } catch (e) { ride.ac = null; }
   const dock = document.getElementById('dock');
   dock.hidden = false;
@@ -3548,13 +3555,20 @@ function rideTick() {
     if (ride.seg !== -1) {
       try { navigator.vibrate?.(s.kind === 'stand' ? [250, 120, 250] : [250]); } catch (e) {}
       beep(s.kind === 'stand' ? 2 : 1);
-      toast(s.kind === 'stand' ? 'Stand up and add resistance: 30 seconds, firm but controlled.' : s.kind === 'sit' ? 'Sit down and ease the resistance.' : 'Easy pedalling, no resistance, to finish.');
+      toast(s.kind === 'stand' ? 'Stand up: 30 seconds, firm but controlled.' : s.kind === 'sit' ? 'Sit down and ease the resistance.' : 'Easy pedalling, no resistance, to finish.');
     }
     ride.seg = i;
   }
+  const prep = s.kind === 'sit' && s.to - t <= RIDE_PREP;
+  if (prep && ride.prep !== i && !ride.pausedAt) {
+    ride.prep = i;
+    try { navigator.vibrate?.([150]); } catch (e) {}
+    beep(1);
+    toast('Add resistance now. Stand up in 10 seconds.');
+  }
   const standNo = RIDE_SEGS.slice(0, i + 1).filter(x => x.kind === 'stand').length;
   document.getElementById('dockMode').textContent = `Ride · ${clock(t)} of 30:00${ride.pausedAt ? ' · paused' : ''}`;
-  document.getElementById('dockLabel').textContent = s.kind === 'easy' ? s.label : `${s.label} · ${s.kind === 'stand' ? `stand-up ${standNo} of 12` : `next stand-up: ${standNo + 1} of 12`}`;
+  document.getElementById('dockLabel').textContent = s.kind === 'easy' ? s.label : prep ? `Add resistance now · stand-up ${standNo + 1} of 12 is next` : `${s.label} · ${s.kind === 'stand' ? `stand-up ${standNo} of 12` : `next stand-up: ${standNo + 1} of 12`}`;
   document.getElementById('dockTime').textContent = clock(Math.ceil(s.to - t));
   document.getElementById('dockFill').style.width = `${(t / RIDE_LEN) * 100}%`;
   const pb = document.querySelector('[data-act="ride-pause"]');
@@ -3592,14 +3606,14 @@ function rideCard(date, ex, locked) {
   const kc = exKcal(date, ex, { ...e, done: true });
   const kcTxt = num(e.kcalBike) > 0 ? `${fmtInt(num(e.kcalBike))} kcal from the bike` : kc ? `≈ ${fmtInt(kc.kcal)} kcal, estimate` : '';
   const dis = locked ? 'disabled' : '';
-  const bar = RIDE_SEGS.map(s => `<i class="rs ${s.kind}" style="left:${(s.from / RIDE_LEN) * 100}%;width:${((s.to - s.from) / RIDE_LEN) * 100}%"></i>`).join('');
+  const bar = RIDE_SEGS.map(s => `<i class="rs ${s.kind}" style="left:${(s.from / RIDE_LEN) * 100}%;width:${((s.to - s.from) / RIDE_LEN) * 100}%"></i>${s.kind === 'sit' ? `<i class="rs prep" style="left:${((s.to - RIDE_PREP) / RIDE_LEN) * 100}%;width:${(RIDE_PREP / RIDE_LEN) * 100}%"></i>` : ''}`).join('');
   let body = '';
   if (open) {
     body = `<div class="xb" id="xb-${ex.id}">
       ${cueBlock(ex)}
       <div class="ride-bar" aria-hidden="true">${bar}${running ? `<b class="ride-cur" id="rideCursor" style="left:${(rideElapsed() / RIDE_LEN) * 100}%"></b>` : ''}</div>
       <div class="ride-l" aria-hidden="true"><span style="left:0">0:00</span><span style="left:16.667%">5:00</span><span style="left:50%">15:00</span><span style="left:100%">30:00</span></div>
-      <p class="set-legend"><span class="sw easy"></span>Easy <span class="sw sit"></span>Seated <span class="sw stand"></span>Stand up</p>
+      <p class="set-legend"><span class="sw easy"></span>Easy <span class="sw sit"></span>Seated <span class="sw prep"></span>Add resistance <span class="sw stand"></span>Stand up</p>
       <div class="ride-acts">
         ${locked ? '' : running
           ? `<button class="btn btn-sec" data-act="ride-pause">${ride.pausedAt ? 'Resume' : 'Pause'}</button><button class="btn btn-ghost" data-act="ride-end">End ride</button>`
