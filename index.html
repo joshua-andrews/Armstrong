@@ -719,6 +719,10 @@ svg { flex: none; }
 .mr.ok .mr-t b { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1.5px; }
 .mr.ok .mr-q { display: none; }
 .mr-s { min-height: 44px; padding: 0 8px; font-size: 13px; font-weight: 600; color: var(--blue); }
+.mr-acts { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 0 12px; }
+.mr-b { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); font-size: 14px; font-weight: 700; color: var(--ink); }
+.mr-b.go { background: var(--accent); border-color: var(--accent); color: #fff; }
+.mr-b:active { transform: scale(.97); }
 
 /* ── Lifts ── */
 .toolbar { display: grid; gap: 10px; margin-bottom: 14px; }
@@ -4419,7 +4423,27 @@ function sectionCounts(date, b) {
   });
   return { done, skipped, total, finished: total > 0 && done + skipped >= total };
 }
-function mobRow(date, ex, locked) {
+// Timed stretches and recovery: seconds and the side split read from the plan's text ("75 seconds each side").
+function mobTimer(ex) {
+  const m = String(ex.rx || '').match(/(\d+)\s*seconds?(?:\s+each\s+(side|leg|thigh|arm))?/i);
+  return m ? { sec: +m[1], part: m[2] ? m[2].toLowerCase() : null } : null;
+}
+function runMob(id) {
+  const date = tDate();
+  if (days[date]?.locked) return;
+  const ex = exInPlan(date, id);
+  const mt = ex && mobTimer(ex);
+  if (!mt) return;
+  const finish = () => { if (tDate() === date && exState(date, ex) !== 'done') quickDone(id, true); };
+  if (mt.part) {
+    const names = mt.part === 'side' ? ['first side', 'second side'] : [`right ${mt.part}`, `left ${mt.part}`];
+    const second = () => startTimer('Hold', mt.sec, `${ex.name} · ${names[1]}`, finish);
+    const swap = () => startTimer('Rest', 5, `${ex.name} · switch to the ${names[1]}`, second, `${names[1][0].toUpperCase()}${names[1].slice(1)} now.`);
+    startTimer('Hold', mt.sec, `${ex.name} · ${names[0]}`, swap, 'Switch.');
+  } else startTimer('Hold', mt.sec, ex.name, finish);
+  if (prefs.fullRest && timer.mode) fsOpen();
+}
+function mobRow(date, ex, locked, tools) {
   const st = exState(date, ex);
   const e = entryOf(date, ex.id) || {};
   const done = st === 'done';
@@ -4429,10 +4453,14 @@ function mobRow(date, ex, locked) {
       <span class="mr-t"><b>${esc(ex.name)}</b><span class="mr-q">Skipped · ${esc(e.skip.reason || 'Other')}${e.skip.note ? ` · ${esc(e.skip.note)}` : ''}</span></span>
       ${locked ? '' : `<button class="mr-s" data-act="undo" data-id="${ex.id}">Undo</button>`}</div>`;
   }
+  // After-workout rows get a timer where the item is timed and a clear Log button.
+  const acts = tools && !locked && !done;
+  const mt = acts ? mobTimer(ex) : null;
   return `<div class="mr ${done ? 'ok' : ''}" id="x-${ex.id}">
     <button class="mr-c" data-act="mtoggle" data-id="${ex.id}" aria-pressed="${done}" aria-label="${esc(ex.name)} done" ${dis}>${icon('check', 15, 3)}</button>
     <button class="mr-t" data-act="mtoggle" data-id="${ex.id}" ${dis}><b>${esc(ex.name)}</b> <span class="mr-a">${esc(ex.rx)}</span><span class="mr-q">${esc(ex.cue || '')}</span></button>
-    ${locked || done ? '' : `<button class="mr-s" data-act="skip" data-id="${ex.id}">Skip</button>`}
+    ${locked || done || acts ? '' : `<button class="mr-s" data-act="skip" data-id="${ex.id}">Skip</button>`}
+    ${acts ? `<div class="mr-acts">${mt ? `<button class="mr-b" data-act="mob-timer" data-id="${ex.id}" aria-label="Start the ${mt ? mt.sec : ''} second timer">${icon('play', 14)} ${mt.sec} s${mt.part ? ` each ${mt.part}` : ''}</button>` : ''}<button class="mr-b go" data-act="mtoggle" data-id="${ex.id}">${icon('check', 14, 3)} Log</button><button class="mr-s" data-act="skip" data-id="${ex.id}">Skip</button></div>` : ''}
   </div>`;
 }
 function checkAll(key) {
@@ -4535,7 +4563,7 @@ function viewToday() {
       const g = specOf(ex).grp;
       const sub = g && g !== grp ? `<div class="ml-sub">${esc(g)}</div>` : '';
       grp = g;
-      return sub + (openEdit.has(ex.id) ? editBlock(date, ex, locked) : isMob ? mobRow(date, ex, locked) : todayRow(date, ex, locked, ex.id === next));
+      return sub + (openEdit.has(ex.id) ? editBlock(date, ex, locked) : isMob ? mobRow(date, ex, locked, /-post$/.test(b.key)) : todayRow(date, ex, locked, ex.id === next));
     }).join('');
     return `<section class="ts ${c.finished ? 'fin' : ''}" id="s-${b.key}">
       <button class="ts-h" data-act="sec" data-key="${b.key}" aria-expanded="${open}">
@@ -5780,6 +5808,7 @@ function toast(msg, kind = '') {
       render();
     }
     else if (a === 'hold') runHold(id, +t.dataset.sec);
+    else if (a === 'mob-timer') runMob(id);
     else if (a === 'gl-timer' || a === 'gl-log') {
       if (Date.now() - (window.__qlAt || 0) < 700) return;
       window.__qlAt = Date.now();
