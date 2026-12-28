@@ -850,6 +850,83 @@ button.hc:hover { box-shadow: inset 0 0 0 2px var(--muted); }
 .dock-l b { font-weight: 650; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dock-t { font-weight: 800; font-stretch: 72%; font-size: 34px; line-height: 1; min-width: 64px; text-align: right; }
 .dock button { min-width: 44px; height: 42px; padding: 0 8px; border-radius: 10px; background: rgba(127,127,127,.24); font-weight: 700; font-size: 14px; color: inherit; }
+.dock .dock-l { height: auto; min-width: 0; padding: 2px 0; background: none; border-radius: 8px; text-align: left; font-weight: 400; font-size: 13px; }
+.dock-l > span { display: flex; align-items: center; gap: 6px; }
+.dock-x { width: 13px; height: 13px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.dock-t { cursor: pointer; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ── Full-screen timer ── */
+.tfs {
+  position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; overflow: hidden;
+  background: #0b0c0e; color: #f4f5f6; touch-action: none; overscroll-behavior: contain;
+  --tc: #ff4b2b; opacity: 0; transition: opacity .3s ease;
+}
+.tfs.show { opacity: 1; }
+.tfs button { touch-action: manipulation; color: inherit; }
+.tfs-gl { position: absolute; left: 50%; top: 42%; width: 150vmax; height: 150vmax; transform: translate(-50%, -50%); border-radius: 50%; opacity: 0; transition: opacity .7s ease; pointer-events: none; }
+.tfs-gl.a { background: radial-gradient(closest-side, rgba(255,75,43,.34), rgba(255,75,43,0) 62%); }
+.tfs-gl.b { background: radial-gradient(closest-side, rgba(124,157,255,.28), rgba(124,157,255,0) 62%); }
+.tfs-gl.y { background: radial-gradient(closest-side, rgba(255,181,71,.36), rgba(255,181,71,0) 62%); }
+.tfs-gl.g { background: radial-gradient(closest-side, rgba(60,207,142,.32), rgba(60,207,142,0) 62%); }
+.ph-rest .tfs-gl.a, .ph-stand .tfs-gl.a, .ph-hold .tfs-gl.b, .ph-sit .tfs-gl.b, .ph-prep .tfs-gl.y, .ph-done .tfs-gl.g { opacity: 1; }
+.ph-easy .tfs-gl.b { opacity: .45; }
+.ph-rest, .ph-stand { --tc: #ff4b2b; } .ph-hold, .ph-sit { --tc: #7c9dff; } .ph-prep { --tc: #ffb547; } .ph-easy { --tc: #aab0b8; } .ph-done { --tc: #3ccf8e; }
+.tfs-in {
+  position: relative; width: min(440px, 100%); height: 100%; display: flex; flex-direction: column; align-items: center;
+  padding: calc(14px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));
+  transform: translateY(28px) scale(.96); transition: transform .5s cubic-bezier(.2, .9, .25, 1);
+}
+.tfs.show .tfs-in { transform: none; }
+.tfs-top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
+.tfs-mode { font-size: 15px; font-weight: 650; letter-spacing: .02em; opacity: .75; font-variant-numeric: tabular-nums; }
+.tfs-min { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.1); transition: background .2s, transform .2s; }
+.tfs-min:active { transform: scale(.92); background: rgba(255,255,255,.18); }
+.tfs-min svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tfs-dial { position: relative; width: min(86vw, 52vh, 380px); aspect-ratio: 1; margin: auto 0 0; }
+.tfs-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tfs-track { fill: none; stroke: rgba(255,255,255,.09); stroke-width: 10; }
+.tfs-prog { fill: none; stroke: var(--tc); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 1000; transition: stroke .6s ease, opacity .3s; filter: drop-shadow(0 0 10px var(--tc)); }
+.tfs-dot { fill: #fff; stroke: var(--tc); stroke-width: 4; transition: stroke .6s ease, opacity .3s; }
+.tfs-check { fill: none; stroke: var(--tc); stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; }
+.tfs-mid { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; transition: opacity .25s, transform .35s cubic-bezier(.2, .9, .25, 1); }
+.tfs-time { font-weight: 800; font-stretch: 72%; font-size: min(26vw, 15vh, 120px); line-height: .95; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.tfs-time.tfs-tick { animation: tfsTick .45s cubic-bezier(.2, .9, .25, 1); }
+.tfs-time.tfs-hot { animation: tfsHot .9s cubic-bezier(.2, .9, .25, 1); color: var(--tc); }
+.tfs-sub { margin-top: 8px; font-size: 16px; font-weight: 600; opacity: .7; font-variant-numeric: tabular-nums; }
+.tfs-label { margin-top: 26px; min-height: 2.6em; max-width: 340px; text-align: center; font-size: 20px; font-weight: 650; line-height: 1.3; }
+.tfs-label.tfs-swap { animation: tfsSwap .5s cubic-bezier(.2, .9, .25, 1); }
+.tfs-ride { position: relative; width: 100%; height: 12px; margin-top: 18px; }
+.tfs-rbar { position: absolute; inset: 0; border-radius: 6px; overflow: hidden; background: rgba(255,255,255,.08); }
+.tfs-rbar i { position: absolute; top: 0; bottom: 0; }
+.tfs-rbar i.easy { background: rgba(255,255,255,.18); } .tfs-rbar i.sit { background: rgba(124,157,255,.45); } .tfs-rbar i.prep { background: #ffb547; } .tfs-rbar i.stand { background: #ff4b2b; }
+.tfs-rcur { position: absolute; top: -5px; bottom: -5px; width: 4px; margin-left: -2px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 2px #0b0c0e; }
+.tfs-acts { width: 100%; display: flex; gap: 12px; justify-content: center; margin-top: auto; padding-top: 24px; }
+.tfs-b { flex: 1; max-width: 140px; height: 64px; border-radius: 20px; background: rgba(255,255,255,.1); font-size: 19px; font-weight: 750; transition: background .2s, transform .15s; }
+.tfs-b:active { transform: scale(.95); background: rgba(255,255,255,.18); }
+.tfs-main { background: #f4f5f6; color: #0b0c0e !important; }
+.tfs-main:active { background: #fff; }
+.tfs .rb { display: none; }
+.tfs.riding .rb { display: block; }
+.tfs.riding .tb { display: none; }
+.tfs.paused .tfs-prog, .tfs.paused .tfs-dot { opacity: .35; }
+.tfs.paused .tfs-time { opacity: .55; }
+.ph-done .tfs-mid { opacity: 0; transform: scale(.85); }
+.ph-done .tfs-dot { opacity: 0; }
+.tfs-acts button { transition: background .2s, transform .15s, opacity .3s; }
+.ph-done .tfs-acts button { opacity: 0; pointer-events: none; }
+.ph-done .tfs-check { opacity: 1; animation: tfsDraw .55s .15s cubic-bezier(.3, .8, .3, 1) forwards; }
+.ph-done .tfs-dial { animation: tfsPop .6s cubic-bezier(.2, .9, .25, 1.2); }
+@keyframes tfsTick { from { transform: translateY(-3px); opacity: .55; } to { transform: none; opacity: 1; } }
+@keyframes tfsHot { 0% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes tfsSwap { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes tfsDraw { to { stroke-dashoffset: 0; } }
+@keyframes tfsPop { 0% { transform: scale(.94); } 55% { transform: scale(1.04); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .tfs, .tfs-in, .tfs-gl, .tfs-mid, .tfs-prog, .tfs-dot { transition-duration: .01ms !important; }
+  .tfs-time.tfs-tick, .tfs-time.tfs-hot, .tfs-label.tfs-swap, .ph-done .tfs-dial { animation: none !important; }
+  .ph-done .tfs-check { animation: none; stroke-dashoffset: 0; }
+}
 .toast {
   position: fixed; left: 50%; bottom: calc(150px + env(safe-area-inset-bottom)); z-index: 60; max-width: calc(100vw - 32px);
   transform: translate(-50%, 16px); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
@@ -928,13 +1005,43 @@ button.hc:hover { box-shadow: inset 0 0 0 2px var(--muted); }
 
 <div class="dock" id="dock" hidden role="timer" aria-live="off">
   <div class="dock-f" id="dockFill"></div>
-  <div class="dock-l"><span id="dockMode">Rest</span><b id="dockLabel"></b></div>
-  <div class="dock-t" id="dockTime">0:00</div>
+  <button class="dock-l" data-act="t-full"><span><span id="dockMode">Rest</span><svg class="dock-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg><span class="vh"> · open full screen</span></span><b id="dockLabel"></b></button>
+  <div class="dock-t" id="dockTime" data-act="t-full">0:00</div>
   <button class="tb" data-act="t-adj" data-d="-15" aria-label="15 seconds less">−15</button>
   <button class="tb" data-act="t-adj" data-d="15" aria-label="15 seconds more">+15</button>
   <button class="tb" data-act="t-skip">Skip</button>
   <button class="rb" data-act="ride-pause">Pause</button>
   <button class="rb" data-act="ride-end">End</button>
+</div>
+<div class="tfs" id="tfs" hidden role="dialog" aria-modal="true" aria-label="Timer">
+  <div class="tfs-gl a" aria-hidden="true"></div><div class="tfs-gl b" aria-hidden="true"></div><div class="tfs-gl y" aria-hidden="true"></div><div class="tfs-gl g" aria-hidden="true"></div>
+  <div class="tfs-in">
+    <div class="tfs-top">
+      <span class="tfs-mode" id="tfsMode">Rest</span>
+      <button class="tfs-min" data-act="t-min" aria-label="Back to the small timer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M10 14l-7 7M14 10l7-7"/></svg></button>
+    </div>
+    <div class="tfs-dial">
+      <svg class="tfs-ring" viewBox="0 0 220 220" aria-hidden="true">
+        <circle class="tfs-track" cx="110" cy="110" r="96"/>
+        <circle class="tfs-prog" id="tfsProg" cx="110" cy="110" r="96" pathLength="1000" transform="rotate(-90 110 110)"/>
+        <g id="tfsDotG"><circle class="tfs-dot" cx="110" cy="14" r="7"/></g>
+        <path class="tfs-check" d="M72 112l25 25 52-56" pathLength="100"/>
+      </svg>
+      <div class="tfs-mid">
+        <div class="tfs-time" id="tfsTime">0:00</div>
+        <div class="tfs-sub" id="tfsSub"></div>
+      </div>
+    </div>
+    <p class="tfs-label" id="tfsLabel" aria-live="polite"></p>
+    <div class="tfs-ride" id="tfsRide" hidden><div class="tfs-rbar" id="tfsRbar"></div><b class="tfs-rcur" id="tfsRcur"></b></div>
+    <div class="tfs-acts">
+      <button class="tfs-b tb" data-act="t-adj" data-d="-15" aria-label="15 seconds less">−15</button>
+      <button class="tfs-b tfs-main tb" data-act="t-skip">Skip</button>
+      <button class="tfs-b tb" data-act="t-adj" data-d="15" aria-label="15 seconds more">+15</button>
+      <button class="tfs-b tfs-main rb" data-act="ride-pause">Pause</button>
+      <button class="tfs-b rb" data-act="ride-end">End ride</button>
+    </div>
+  </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -3466,6 +3573,7 @@ const timer = { mode: null, end: 0, total: 0, onDone: null, tick: null };
 function startTimer(mode, secs, label, onDone, doneMsg) {
   if (ride.on) { if (mode !== 'Rest') toast('The ride timer is running. Pause or end it first.'); return; }
   timer.mode = mode;
+  timer.label = label;
   timer.doneMsg = doneMsg || null;
   timer.total = secs;
   timer.end = Date.now() + secs * 1000;
@@ -3489,6 +3597,7 @@ function tickTimer() {
     try { navigator.vibrate?.([180, 90, 180]); } catch (e) {}
     toast(msg || (mode === 'Rest' ? 'Rest is up. Next set.' : 'Hold complete.'));
     if (cb) cb();
+    fsAfter(msg || (mode === 'Rest' ? 'Rest is up. Next set.' : 'Hold complete.'));
   }
 }
 function stopTimer() {
@@ -3571,8 +3680,7 @@ function rideTick() {
   document.getElementById('dockLabel').textContent = s.kind === 'easy' ? s.label : prep ? `Add resistance now · stand-up ${standNo + 1} of 12 is next` : `${s.label} · ${s.kind === 'stand' ? `stand-up ${standNo} of 12` : `next stand-up: ${standNo + 1} of 12`}`;
   document.getElementById('dockTime').textContent = clock(Math.ceil(s.to - t));
   document.getElementById('dockFill').style.width = `${(t / RIDE_LEN) * 100}%`;
-  const pb = document.querySelector('[data-act="ride-pause"]');
-  if (pb) pb.textContent = ride.pausedAt ? 'Resume' : 'Pause';
+  document.querySelectorAll('[data-act="ride-pause"]').forEach(pb => { pb.textContent = ride.pausedAt ? 'Resume' : 'Pause'; });
   document.querySelectorAll('[data-ride-clock]').forEach(el => { el.textContent = `Riding ${clock(t)}`; });
   const cur = document.getElementById('rideCursor');
   if (cur) cur.style.left = `${(t / RIDE_LEN) * 100}%`;
@@ -3595,8 +3703,133 @@ function finishRide(complete) {
     try { navigator.vibrate?.([300, 120, 300, 120, 300]); } catch (e) {}
     beep(3);
     toast('Ride done: 30 minutes.');
-  }
+    fsDone('Ride done: 30 minutes.');
+  } else fsClose();
   render();
+}
+
+// ── Full-screen timer ──
+// Opened from the dock. Redrawn every frame from the same timer and ride state the dock uses, so the ring moves
+// smoothly; colours follow the phase, the last seconds pulse, and a check draws when a timer finishes.
+const fs = { open: false, raf: 0, sec: null, label: '', phase: '', done: null, lock: null, closeT: 0, rideBar: false };
+function fsEl(id) { return document.getElementById(id); }
+function fsOpen() {
+  if (!timer.mode && !ride.on) return;
+  const el = fsEl('tfs');
+  clearTimeout(fs.closeT);
+  fs.done = null;
+  fs.sec = null;
+  fs.label = '';
+  fsEl('tfsTime').className = 'tfs-time';
+  el.hidden = false;
+  requestAnimationFrame(() => el.classList.add('show'));
+  fs.open = true;
+  fsWake(true);
+  if (!fs.raf) fs.raf = requestAnimationFrame(fsFrame);
+  setTimeout(() => el.querySelector('.tfs-min')?.focus({ preventScroll: true }), 60);
+}
+function fsClose() {
+  if (!fs.open) return;
+  fs.open = false;
+  fs.done = null;
+  cancelAnimationFrame(fs.raf);
+  fs.raf = 0;
+  fsWake(false);
+  const el = fsEl('tfs');
+  el.classList.remove('show');
+  fs.closeT = setTimeout(() => { el.hidden = true; el.className = 'tfs'; }, 320);
+  const back = document.querySelector('#dock:not([hidden]) .dock-l');
+  if (back) back.focus({ preventScroll: true });
+}
+async function fsWake(on) {
+  try {
+    if (on && 'wakeLock' in navigator && !fs.lock) {
+      fs.lock = await navigator.wakeLock.request('screen');
+      fs.lock.addEventListener?.('release', () => { fs.lock = null; });
+    } else if (!on && fs.lock) { const l = fs.lock; fs.lock = null; await l.release(); }
+  } catch (e) { fs.lock = null; }
+}
+document.addEventListener('visibilitychange', () => { if (fs.open && document.visibilityState === 'visible') fsWake(true); });
+// After a rest or hold ends: if another timer started straight away (the second side of a hold), keep going;
+// otherwise show the finish and close.
+function fsAfter(msg) {
+  if (!fs.open) return;
+  if (timer.mode || ride.on) { fs.sec = null; return; }
+  fsDone(msg);
+}
+function fsDone(msg) {
+  if (!fs.open) return;
+  fs.done = { msg, until: Date.now() + 1700 };
+}
+function fsSet(el, prop, val) { if (el[prop] !== val) el[prop] = val; }
+function fsFrame() {
+  fs.raf = 0;
+  if (!fs.open) return;
+  const el = fsEl('tfs');
+  const now = Date.now();
+  let phase, left, frac, mode, label, sub, riding = false, paused = false, rideFrac = 0;
+  if (fs.done && !timer.mode && !ride.on) {
+    if (now >= fs.done.until) { fsClose(); return; }
+    phase = 'done'; left = 0; frac = 1; label = fs.done.msg; sub = ''; mode = el.querySelector('#tfsMode').textContent;
+  } else if (ride.on) {
+    fs.done = null;
+    riding = true;
+    paused = !!ride.pausedAt;
+    const t = rideElapsed();
+    const i = Math.max(0, RIDE_SEGS.findIndex(s => t >= s.from && t < s.to));
+    const s = RIDE_SEGS[i];
+    const prep = s.kind === 'sit' && s.to - t <= RIDE_PREP;
+    const standNo = RIDE_SEGS.slice(0, i + 1).filter(x => x.kind === 'stand').length;
+    phase = prep ? 'prep' : s.kind;
+    left = Math.max(0, s.to - t);
+    frac = left / (s.to - s.from);
+    rideFrac = Math.min(1, t / RIDE_LEN);
+    mode = `Ride · ${clock(t)} of 30:00`;
+    label = paused ? 'Paused' : prep ? 'Add resistance now' : s.kind === 'stand' ? 'Stand up, firm but controlled' : s.kind === 'sit' ? 'Seated, normal riding' : s.from === 0 ? 'Easy pedalling to warm up' : 'Easy, no resistance';
+    sub = s.kind === 'stand' ? `Stand-up ${standNo} of 12` : s.kind === 'sit' ? `Stand-up ${standNo + 1} of 12 next` : s.from === 0 ? 'Warm-up' : 'Cool-down';
+  } else if (timer.mode) {
+    fs.done = null;
+    left = Math.max(0, (timer.end - now) / 1000);
+    frac = timer.total ? Math.min(1, left / timer.total) : 0;
+    phase = timer.mode === 'Rest' ? 'rest' : 'hold';
+    mode = timer.mode === 'Rest' ? 'Rest' : 'Hold';
+    label = timer.label || '';
+    sub = `of ${clock(timer.total)}`;
+  } else { fsClose(); return; }
+  const cls = `tfs show ph-${phase}${riding ? ' riding' : ''}${paused ? ' paused' : ''}`;
+  if (el.className !== cls) el.className = cls;
+  fsSet(fsEl('tfsMode'), 'textContent', mode);
+  fsSet(fsEl('tfsSub'), 'textContent', sub);
+  const lab = fsEl('tfsLabel');
+  if (fs.label !== label) {
+    fs.label = label;
+    lab.textContent = label;
+    lab.classList.remove('tfs-swap'); void lab.offsetWidth; lab.classList.add('tfs-swap');
+  }
+  const secs = Math.ceil(left - 1e-6);
+  const tm = fsEl('tfsTime');
+  if (phase !== 'done' && secs !== fs.sec) {
+    const first = fs.sec === null;
+    fs.sec = secs;
+    tm.textContent = clock(secs);
+    if (!first && !paused) {
+      const hot = (phase === 'rest' || phase === 'hold') ? secs <= 3 && secs > 0 : phase === 'prep';
+      tm.classList.remove('tfs-tick', 'tfs-hot'); void tm.offsetWidth; tm.classList.add(hot ? 'tfs-hot' : 'tfs-tick');
+    }
+  }
+  // Ring: the coloured arc is the time left; the dot rides its end.
+  fsEl('tfsProg').style.strokeDashoffset = String(1000 * (1 - frac));
+  fsEl('tfsDotG').setAttribute('transform', `rotate(${(360 * frac).toFixed(2)} 110 110)`);
+  const rb = fsEl('tfsRide');
+  rb.hidden = !riding;
+  if (riding) {
+    if (!fs.rideBar) {
+      fsEl('tfsRbar').innerHTML = RIDE_SEGS.map(s => `<i class="${s.kind}" style="left:${(s.from / RIDE_LEN) * 100}%;width:${((s.to - s.from) / RIDE_LEN) * 100}%"></i>${s.kind === 'sit' ? `<i class="prep" style="left:${((s.to - RIDE_PREP) / RIDE_LEN) * 100}%;width:${(RIDE_PREP / RIDE_LEN) * 100}%"></i>` : ''}`).join('');
+      fs.rideBar = true;
+    }
+    fsEl('tfsRcur').style.left = `${(rideFrac * 100).toFixed(3)}%`;
+  }
+  fs.raf = requestAnimationFrame(fsFrame);
 }
 function rideCard(date, ex, locked) {
   const e = entryOf(date, ex.id) || {};
@@ -5320,7 +5553,9 @@ function toast(msg, kind = '') {
       timer.total = Math.max(1, timer.total + +t.dataset.d);
       tickTimer();
     }
-    else if (a === 't-skip') stopTimer();
+    else if (a === 't-skip') { stopTimer(); fsClose(); }
+    else if (a === 't-full') fsOpen();
+    else if (a === 't-min') fsClose();
     else if (a === 'finish') finishSession();
     else if (a === 'unfinish') { putDay(tDate(), { locked: false }); render(); }
     else if (a === 'sum-close') { skipFor = null; document.getElementById('summary').classList.remove('show'); }
@@ -5406,6 +5641,7 @@ function toast(msg, kind = '') {
   // Enter in a set field moves to the next field.
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
+      if (fs.open) { fsClose(); return; }
       closeImport();
       document.getElementById('summary').classList.remove('show');
       return;
