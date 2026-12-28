@@ -481,6 +481,23 @@ svg { flex: none; }
 .tr-rx { font-size: 15px; color: var(--ink); }
 .tr-last { font-size: 13px; color: var(--muted); }
 .tr-safe { font-size: 13px; font-weight: 600; color: var(--acc-ink); }
+.rxb { font-weight: 700; }
+.ql { grid-column: 1 / -1; display: grid; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+.ql-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.ql-h > b { font-size: 15px; font-weight: 750; }
+.ql-done { display: flex; flex-wrap: wrap; gap: 6px; }
+.qc { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 0 10px; border-radius: 999px; background: var(--acc-soft); color: var(--acc-ink); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ql-f { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.qf { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; min-height: 60px; border-radius: 14px; background: var(--panel-2); border: 1px solid var(--line); overflow: hidden; transition: border-color .15s, box-shadow .15s; }
+.qf:focus-within { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
+.qb { align-self: stretch; display: grid; place-items: center; color: var(--ink); transition: background .15s; }
+.qb:active { background: var(--panel-3); }
+.qv { display: grid; justify-items: center; line-height: 1.1; cursor: text; }
+.ql .qi { width: 100%; height: auto; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; text-align: center; font-size: 24px; font-weight: 800; font-stretch: 85%; font-variant-numeric: tabular-nums; }
+.ql .qi:focus { background: none; }
+.qv span { font-size: 11px; font-weight: 650; color: var(--muted); }
+.qbw { grid-template-columns: 1fr; place-items: center; color: var(--muted); font-weight: 650; font-size: 15px; }
+.ql-go { width: 100%; min-height: 52px; font-size: 16px; }
 .tr-acts { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 4px; }
 .lk { min-height: 40px; padding: 0; font-size: 14px; font-weight: 600; color: var(--blue); }
 .tr-done { width: 66px; height: 66px; border-radius: 16px; background: var(--accent); color: #fff; display: grid; place-items: center; align-content: center; gap: 2px; font-size: 13px; font-weight: 700; }
@@ -576,36 +593,36 @@ svg { flex: none; }
 .sh-n span { font-size: 12px; font-weight: 700; color: var(--muted); }
 .sh-hint { padding: 10px 12px; border-radius: 12px; background: var(--panel-2); font-size: 14px; line-height: 1.45; }
 .shop-list, .left-list { padding-top: 0; }
-.sr { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; align-items: center; gap: 4px; border-top: 1px solid var(--line); }
-.ml-sub + .sr, .ml-sub + .lr { border-top: 0; }
-.sr .mr-c { color: transparent; }
-.sr.ok .mr-c svg { background: var(--accent); border-color: var(--accent); color: #fff; }
-.sr-t { display: grid; min-height: 44px; padding: 10px 0; text-align: left; }
-.sr-t b { font-size: 15px; font-weight: 650; }
-.sr-t span { font-size: 12px; color: var(--muted); }
-.sr.ok .sr-t b { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1.5px; }
-.sr-q { font-size: 15px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.sr.ok .sr-q { color: var(--muted); }
-.sr-e { min-height: 44px; padding: 0 4px 0 10px; font-size: 13px; font-weight: 600; color: var(--blue); }
-.sr-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 2px 4px 12px 48px; }
-.sr-edit label { width: 100%; font-size: 12px; font-weight: 700; color: var(--muted); }
-.sr-edit .si { width: 110px; min-height: 44px; }
+.shr { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; align-items: center; gap: 4px; border-top: 1px solid var(--line); }
+.ml-sub + .shr, .ml-sub + .stk { border-top: 0; }
+.shr .mr-c { color: transparent; }
+.shr.ok .mr-c svg { background: var(--accent); border-color: var(--accent); color: #fff; }
+.shr-t { display: grid; min-height: 44px; padding: 10px 0; text-align: left; }
+.shr-t b { font-size: 15px; font-weight: 650; }
+.shr-t span { font-size: 12px; color: var(--muted); }
+.shr.ok .shr-t b { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.shr-q { font-size: 15px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.shr.ok .shr-q { color: var(--muted); }
+.shr-e { min-height: 44px; padding: 0 4px 0 10px; font-size: 13px; font-weight: 600; color: var(--blue); }
+.shr-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 2px 4px 12px 48px; }
+.shr-edit label { width: 100%; font-size: 12px; font-weight: 700; color: var(--muted); }
+.shr-edit .si { width: 110px; min-height: 44px; }
 .enough summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; list-style: none; cursor: pointer; }
 .enough summary::-webkit-details-marker { display: none; }
 .enough .cb { padding-top: 0; }
 .en { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
 .en span:last-child { color: var(--muted); white-space: nowrap; }
-.lr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n q" "b b"; gap: 6px 12px; width: 100%; padding: 11px 0; border-top: 1px solid var(--line); text-align: left; }
-.lr-n { grid-area: n; display: flex; align-items: center; gap: 8px; min-width: 0; }
-.lr-n b { font-size: 15px; font-weight: 650; }
-.lr-q { grid-area: q; font-size: 14px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.lr-q span { font-weight: 500; color: var(--muted); }
-.lr-b { grid-area: b; height: 8px; border-radius: 4px; }
-.lr-b i { border-radius: 4px; }
-.lr.low .lr-b i { background: #e8a33d; }
-.tag { padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; }
-.tag.low { background: rgba(232, 163, 61, .2); color: #a86400; }
-.tag.out { background: var(--accent); color: #fff; }
+.stk { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n q" "b b"; gap: 6px 12px; width: 100%; padding: 11px 0; border-top: 1px solid var(--line); text-align: left; }
+.stk-n { grid-area: n; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.stk-n b { font-size: 15px; font-weight: 650; }
+.stk-q { grid-area: q; font-size: 14px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.stk-q span { font-weight: 500; color: var(--muted); }
+.stk-b { grid-area: b; height: 8px; border-radius: 4px; }
+.stk-b i { border-radius: 4px; }
+.stk.low .stk-b i { background: #e8a33d; }
+.stag { padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; }
+.stag.low { background: rgba(232, 163, 61, .2); color: #a86400; }
+.stag.out { background: var(--accent); color: #fff; }
 .tr.lockd { grid-template-columns: minmax(0, 1fr); background: var(--panel-2); border-style: dashed; box-shadow: none; }
 .tr.lockd .tr-m b { display: flex; align-items: center; gap: 6px; font-size: 15px; color: var(--muted); }
 .plan-note.remind { background: var(--panel-2); color: var(--ink); border: 1px solid var(--line-2); }
@@ -1391,20 +1408,27 @@ const ROUTINE_V16_DAYS = [];
     M('v6r4', 'Shoulder rolls', '2 sets of 10 each way', 'Backward, then forward. Small and slow', 1.5),
     M('v6r5', 'One-leg balance', '3 holds of 30 seconds each leg', 'Knee slightly bent, left hand for support', 3.5),
   ];
-  const BEFORE = dow => [
+  // v2 (gym days from Dec 29): ankle rolls and figure-8 leg circles added, the figure four lying down,
+  // circles in both directions spelled out, and the upper-back turns standing.
+  const BEFORE = (dow, v2) => [
     M('v7b1', 'Arm circles, small', '10 each way, each arm', 'Left arm out to the side. Right arm hanging low, only if pain-free', 1),
     M('v7b2', 'Arm circles, big', '10 each way, left arm', 'LEFT ARM ONLY. Full slow circles', 1),
     M('v7b3', 'Pelvic tilts', '10', 'On your back. Press your lower back flat, then arch gently', 1),
     M('v7b4', 'Lying glute lifts', '10 each leg', 'On your stomach, one knee bent. Squeeze that buttock, lift the thigh a little', 1.5),
-    M('v7b5', 'Moving figure four', '8 each side', 'On your back, ankle over the other knee. Pull that thigh in with your left hand, let go', 1.5),
+    v2 ? M('v7b5', 'Moving figure four, lying down', '8 each side', 'Lying on your back, ankle over the other knee. Pull that thigh in with your left hand, then let go', 1.5)
+      : M('v7b5', 'Moving figure four', '8 each side', 'On your back, ankle over the other knee. Pull that thigh in with your left hand, let go', 1.5),
     M('v7b6', '90-90s', '6 each side', 'Sit against a wall, feet wide. Drop both knees side to side. Lie down if your knees hurt', 1),
     M('v7b7', 'Ankle rocks', '10 each leg', 'Heel down. Bend your knee to the wall and back', 1),
+    ...(v2 ? [M('v7b17', 'Ankle rolls', '10 clockwise and 10 counterclockwise, each ankle', 'Left hand on a wall, foot just off the floor. Slow, full circles', 1.5)] : []),
     M('v7b8', 'Leg swings, front to back', '10 each leg', 'Left hand on a wall. Knee a little bent, foot below knee height, no pull in the hamstring', 1),
     M('v7b9', 'Leg swings, side to side', '10 each leg', 'Left hand on a wall. Low and easy', 1),
     M('v7b10', 'Knee lifts', '10 each leg', 'Left hand on a wall. Lift one bent knee, lower slowly', 1),
-    M('v7b11', 'Low leg circles', '5 each way, each leg', 'Left hand on a wall, foot just off the floor', 1),
+    v2 ? M('v7b11', 'Low leg circles', '5 clockwise and 5 counterclockwise, each leg', 'Left hand on a wall, foot just off the floor. Clockwise first, then counterclockwise', 1)
+      : M('v7b11', 'Low leg circles', '5 each way, each leg', 'Left hand on a wall, foot just off the floor', 1),
+    ...(v2 ? [M('v7b16', 'Figure-8 low leg circles', '8 each leg', 'Left hand on a wall, foot just off the floor. Trace a sideways figure 8', 1)] : []),
     M('v7b12', 'Bent-knee openers', '8 each leg', 'Left hand on a wall. Knee below hip height, open it to the side, lower slowly', 1),
-    M('v7b13', 'Seated upper-back turns', '6 each side', 'Arms folded. Turn your chest slowly, hips still', 1),
+    v2 ? M('v7b13', 'Standing upper-back turns', '6 each side', 'Stand tall, feet hip width apart, arms folded. Turn your chest slowly, hips facing forward', 1)
+      : M('v7b13', 'Seated upper-back turns', '6 each side', 'Arms folded. Turn your chest slowly, hips still', 1),
     M('v7b14', 'Seated foot swings', '5 holds of 5 seconds each way, each leg', 'Thigh still. Swing your foot out, hold, then in, hold', 2),
     ...(dow === 3 || dow === 5 ? [M('v7b15', 'Side leg raises', '20 each leg', 'Left hand on a wall. Lift one straight leg out to the side', 1.5)] : []),
     ...(dow === 1 || dow === 3 || dow === 5 ? [M('v6w4', 'Bodyweight squat', '10', 'Feet shoulder width apart, down as far as is comfortable', 1)] : []),
@@ -1576,10 +1600,10 @@ const ROUTINE_V16_DAYS = [];
     blocks: [EVERY_S, RIDE_S, ['before', 'Pre-workout stretches', 'flame', BEFORE(dow)], POST_S] });
   // Gym days: everyday stretches, the ride, pre-workout stretches, the main exercises
   // (short Nordics last on Monday and Friday from Dec 28), then post-workout stretches and rolling.
-  const gymBlocks = (dow, main, beforeDow, post = POST_S) => [
+  const gymBlocks = (dow, main, beforeDow, post = POST_S, v2 = false) => [
     EVERY_S,
     RIDE_S,
-    ['before', 'Pre-workout stretches', 'flame', BEFORE(beforeDow ?? dow)],
+    ['before', 'Pre-workout stretches', 'flame', BEFORE(beforeDow ?? dow, v2)],
     ['main', 'Main exercises', 'dumbbell', main],
     post,
   ];
@@ -1725,7 +1749,7 @@ const ROUTINE_V16_DAYS = [];
     if (date === '2027-02-01') main = [...main, stepDown()];
     if (dow === 1 || dow === 5) main = [...main, NORDIC];
     const notes = [...(MODE_NOTE[mode] ? [MODE_NOTE[mode] + (date === '2027-02-01' ? ' Do the slow step-down check today.' : '')] : []), ...t.notes];
-    return { label: t.label, badge: 'day-full', notes, blocks: gymBlocks(dow, main, undefined, POST_Q1) };
+    return { label: t.label, badge: 'day-full', notes, blocks: gymBlocks(dow, main, undefined, POST_Q1, date >= '2026-12-29') };
   };
 
   // From Dec 28 the one-leg balance is 2 holds of 30 seconds each leg; earlier days keep the 3 they were logged under.
@@ -3225,11 +3249,37 @@ function cueBlock(ex) {
   return `${ex.cue || tags ? `<div class="cue-row">${ex.cue ? `<span class="cue1">${esc(ex.cue)}</span>` : ''}${tags}</div>` : ''}${howTo(ex)}`;
 }
 
+const EST = {
+  v6m2: { r: 1.0, w: 180 }, v6f3: { r: 0.7, w: 130 }, q1f1: { r: 0.5, w: 90 }, q1w1: { r: 0.35, w: 70 }, v6d5: { r: 0.4, w: 70 },
+  v6m6: { w: 15 }, q1a1: { w: 50 }, q1a5: { w: 35 }, q1a2: { w: 10 }, q1a6: { w: 5 }, v6t2: { w: 20 }, q1h2: { w: 15 },
+  v6t1: { w: 70 }, q1b1: { w: 15 }, v6m5: { w: 40 }, v6m7: { w: 70 }, v6c1: { w: 20 },
+};
+Object.values(EXERCISES).forEach(list => (list || []).forEach(e => { if (EST[e.id] && e.spec && e.spec.est == null) e.spec.est = e.id; }));
+function estWeight(p) {
+  const e = p && EST[p.est];
+  if (!e || p.bw) return null;
+  const lb = num(profile.bodyLb);
+  const inc = p.inc >= 5 ? p.inc : 5;
+  const raw = e.r && lb > 0 ? e.r * lb : e.w;
+  return Math.max(inc, Math.round(raw / inc) * inc);
+}
+// True when the weight shown for set i is only the starting estimate.
+function isEstimate(sets, i, sg, last, p) {
+  return !!estWeight(p) && !sg && !last?.sets?.[i] && !sets.slice(0, i + 1).some(x => x.w !== '');
+}
+// "2 sets × 5 reps each leg" rather than "2 sets of 5 per leg".
+function rxClear(ex) {
+  const p = specOf(ex);
+  if (p.rxText || !p.lo || exKind(ex) !== 'load') return ex.rx;
+  const each = p.side === 'leg' ? ' each leg' : p.side === 'side' ? ' each side' : '';
+  return `${p.n} ${p.n === 1 ? 'set' : 'sets'} × ${repRange(p)} reps${each}`;
+}
 function placeholders(sets, i, sg, last, p) {
   let w = '';
   for (let j = i - 1; j >= 0; j--) { if (sets[j].w !== '') { w = sets[j].w; break; } }
   if (w === '' && sg) w = fmtNum(sg.w);
   if (w === '' && last?.sets[i]) w = fmtNum(last.sets[i].w);
+  if (w === '' && estWeight(p) != null) w = fmtNum(estWeight(p));
   if (w === '' && p.bw) w = '0';
   let r = '';
   if (sg?.up) r = String(p.lo || '');
@@ -3262,7 +3312,7 @@ function loadCard(date, ex, locked, isNext) {
   const bestE = est.length ? Math.max(...est) : null;
   const top = ws.reduce((a, s) => (!a || s.w > a.w || (s.w === a.w && s.r > a.r) ? s : a), null);
   const dis = locked ? 'disabled' : '';
-  let meta = `<span class="tag">${esc(L.group)}</span><span>${esc(ex.rx)}</span>`;
+  let meta = `<span class="tag">${esc(L.group)}</span><span>${esc(rxClear(ex))}</span>`;
   if (complete && top) meta += `<span>Top ${setTxt(top)}${bestE ? ` · e1RM ${fmtInt(bestE)}` : ''}</span>`;
   else if (sg) meta += `<span${sg.up ? ' class="up"' : ''}>Target ${wTxt(sg.w)} × ${repRange(p) || p.n}${sg.up ? ' ▲' : ''}</span>`;
   let body = '';
@@ -3285,7 +3335,9 @@ function loadCard(date, ex, locked, isNext) {
     }).join('');
     const sugHtml = sg
       ? `<div class="sug ${sg.up ? 'up' : ''}">${icon(sg.up ? 'up' : 'eq', 18, 2.4)}<span><b>${wTxt(sg.w)} × ${repRange(p) || p.n}.</b> ${esc(sg.note)}</span>${locked ? '' : `<button class="btn btn-sec" data-act="fill" data-id="${ex.id}">Fill</button>`}</div>`
-      : `<div class="sug">${icon('target', 18)}<span><b>First time.</b> Pick a starting weight.</span></div>`;
+      : estWeight(p) != null
+        ? `<div class="sug">${icon('target', 18)}<span><b>Starting estimate: ${wTxt(estWeight(p))} × ${repRange(p) || p.n}.</b> Change it if it feels too light or too heavy.</span></div>`
+        : `<div class="sug">${icon('target', 18)}<span><b>First time.</b> Pick a starting weight.</span></div>`;
     body = `<div class="xb" id="xb-${ex.id}">
       ${cueBlock(ex)}
       ${sugHtml}
@@ -3400,7 +3452,7 @@ function lightRow(date, ex, locked) {
   let rampW = null;
   if (p.ramp) {
     const of = exInPlan(date, p.ramp.of);
-    if (of) rampW = trainSets(date, of).map(s => num(s.w)).find(x => x != null) ?? suggest(LIFT_OF_ID[of.id], of, date)?.w ?? null;
+    if (of) rampW = trainSets(date, of).map(s => num(s.w)).find(x => x != null) ?? suggest(LIFT_OF_ID[of.id], of, date)?.w ?? estWeight(specOf(of));
   }
   const rampTxt = i => (rampW && p.ramp.pct[i] ? ` · about ${fmtNum(Math.round((rampW * p.ramp.pct[i]) / 5) * 5)} lbs` : '');
   const chips = sets.map((s, i) => `<button class="cs ${s.done ? 'ok' : ''}" data-act="chip" data-id="${ex.id}" data-i="${i}" aria-pressed="${s.done}" ${dis}>${s.done ? icon('check', 14, 3) : ''}Set ${i + 1}${rampTxt(i)}</button>`).join('');
@@ -4052,17 +4104,29 @@ function targetWeight(date, ex) {
     if (typed != null) return typed;
     const sg = suggest(LIFT_OF_ID[ex.id], ex, date);
     if (sg) return sg.w;
+    const e = estWeight(specOf(ex));
+    if (e != null) return e;
     return specOf(ex).bw ? 0 : null;
   }
   if (k === 'loghold') { const w = holdWeight(date, ex, trainSets(date, ex), 0); return w === '' ? null : num(w); }
   return null;
 }
-function recText(date, ex) {
+function recParts(date, ex) {
   const k = exKind(ex);
-  if (k === 'ride') return '30 minutes · 12 stand-ups';
+  if (k === 'ride') return { rx: '30 minutes · 12 stand-ups', wt: '' };
   const w = targetWeight(date, ex);
-  const wt = w == null ? (k === 'load' ? ' · pick a weight' : '') : ` · ${w ? `${fmtNum(w)} lb` : 'bodyweight'}`;
-  return `${ex.rx}${wt}`;
+  let est = false;
+  if (k === 'load' && w != null) {
+    const sets = trainSets(date, ex);
+    const sg = suggest(LIFT_OF_ID[ex.id], ex, date);
+    est = isEstimate(sets, 0, sg, sg?.last, specOf(ex));
+  }
+  const wt = w == null ? (k === 'load' ? ' · pick a weight' : '') : ` · ${w ? `${fmtNum(w)} lbs` : 'bodyweight'}${est ? ' (estimate)' : ''}`;
+  return { rx: rxClear(ex), wt };
+}
+function recText(date, ex) {
+  const r = recParts(date, ex);
+  return r.rx + r.wt;
 }
 // The last two times this exercise was done before this date.
 function lastTwo(date, ex) {
@@ -4107,6 +4171,32 @@ function doneText(date, ex) {
   if (k === 'ride') return num(e.kcalBike) > 0 ? `30 minutes · ${fmtInt(num(e.kcalBike))} kcal from the bike` : '30 minutes';
   return 'Done';
 }
+function quickLog(date, ex) {
+  const p = specOf(ex);
+  const sets = trainSets(date, ex);
+  const i = sets.findIndex(s => !s.done);
+  if (i < 0) return '';
+  const sg = suggest(LIFT_OF_ID[ex.id], ex, date);
+  const pl = placeholders(sets, i, sg, sg?.last, p);
+  const s = sets[i];
+  const w = s.w !== '' ? s.w : pl.w;
+  const r = s.r !== '' ? s.r : pl.r;
+  const bw = p.bw && !(num(w) > 0);
+  const est = isEstimate(sets, i, sg, sg?.last, p);
+  const inc = p.inc || 5;
+  const each = p.side === 'leg' ? ' each leg' : p.side === 'side' ? ' each side' : '';
+  const field = (f, val, unit, step, label, mode) => `<div class="qf">
+      <button class="qb" data-act="ql-step" data-id="${ex.id}" data-i="${i}" data-f="${f}" data-d="-${step}" aria-label="${label} down ${step}">${icon('minus', 18, 2.6)}</button>
+      <label class="qv"><input class="si qi" type="text" inputmode="${mode}" autocomplete="off" data-id="${ex.id}" data-i="${i}" data-f="${f}" value="${esc(val)}" placeholder="${f === 'w' ? 'lbs' : 'reps'}" aria-label="Set ${i + 1} ${label}"><span>${unit}</span></label>
+      <button class="qb" data-act="ql-step" data-id="${ex.id}" data-i="${i}" data-f="${f}" data-d="${step}" aria-label="${label} up ${step}">${icon('plus', 18, 2.6)}</button>
+    </div>`;
+  const logged = sets.map((x, j) => { if (!x.done) return ''; const t = setTxt({ w: num(x.w) || 0, r: num(x.r) || 0 }); return `<button class="qc" data-act="set" data-id="${ex.id}" data-i="${j}" aria-label="Set ${j + 1}: ${esc(t)}. Tap to undo">${icon('check', 13, 3)}${esc(t)}</button>`; }).join('');
+  return `<div class="ql">
+    <div class="ql-h"><b>Set ${i + 1} of ${sets.length}</b>${logged ? `<span class="ql-done">${logged}</span>` : ''}</div>
+    <div class="ql-f">${bw ? '<div class="qf qbw">Bodyweight</div>' : field('w', w, est ? 'lbs · estimate' : 'lbs', inc, 'weight', 'decimal')}${field('r', r, `reps${each}`, 1, 'reps', 'numeric')}</div>
+    <button class="btn btn-primary ql-go" data-act="ql-log" data-id="${ex.id}" data-i="${i}">${icon('check', 18, 2.8)} Log set ${i + 1}</button>
+  </div>`;
+}
 function todayRow(date, ex, locked, isNext) {
   if (specOf(ex).locked) {
     return `<div class="tr lockd" id="x-${ex.id}"><div class="tr-m"><b>${icon('lock', 15)}<span>${esc(ex.name)}</span></b><span class="tr-last">${esc(ex.rx)}</span></div></div>`;
@@ -4132,12 +4222,13 @@ function todayRow(date, ex, locked, isNext) {
       <button class="lk" data-act="skip" data-id="${ex.id}">Skip</button></span>`;
   return `<div class="tr todo ${isNext ? 'next' : ''}" id="x-${ex.id}">
     <div class="tr-m"><b>${esc(ex.name)}${p.optional ? ' <span class="badge b">Optional</span>' : ''}</b>
-      <span class="tr-rx">${esc(recText(date, ex))}</span>
+      <span class="tr-rx">${k === 'load' ? (() => { const r = recParts(date, ex); return `<span class="rxb">${esc(r.rx)}</span>${esc(r.wt)}`; })() : esc(recText(date, ex))}</span>
       <span class="tr-last">${riding ? `<span data-ride-clock>Riding ${clock(rideElapsed())}</span>` : esc(lastLine(date, ex))}${doneN ? ` · ${doneN} of ${sets.length} done` : ''}</span>
       ${(SAFE_CUES.has(ex.id) || specOf(ex).safe) && ex.cue ? `<span class="tr-safe">${esc(ex.cue)}</span>` : ''}
       ${acts}
     </div>
     ${locked ? '' : `<button class="tr-done" data-act="qdone" data-id="${ex.id}" aria-label="${esc(ex.name)}: done">${icon('check', 22, 2.8)}<span>Done</span></button>`}
+    ${!locked && k === 'load' ? quickLog(date, ex) : ''}
   </div>`;
 }
 function editBlock(date, ex, locked) {
@@ -4735,17 +4826,17 @@ function writeStock(date, id, entry) {
 function shopRow(sunday, x) {
   const editing = shopEdit && shopEdit.key === x.key && shopEdit.mode === 'buy';
   const amount = x.bought ? x.amt : x.buy;
-  return `<div class="sr ${x.bought ? 'ok' : ''}">
+  return `<div class="shr ${x.bought ? 'ok' : ''}">
       <button class="mr-c" data-act="buy" data-key="${x.key}" data-amt="${amount}" aria-pressed="${x.bought}" aria-label="${esc(STOCK[x.key].name)} bought">${icon('check', 15, 3)}</button>
-      <button class="sr-t" data-act="buy" data-key="${x.key}" data-amt="${amount}"><b>${esc(STOCK[x.key].name)}</b>${x.bought && x.amt !== x.buy && x.buy ? `<span>List said ${fmtQty(x.key, x.buy)}</span>` : ''}</button>
-      <span class="sr-q">${fmtQty(x.key, amount)}</span>
-      <button class="sr-e" data-act="shop-edit" data-key="${x.key}" data-mode="buy" aria-label="Change amount bought">Change</button>
+      <button class="shr-t" data-act="buy" data-key="${x.key}" data-amt="${amount}"><b>${esc(STOCK[x.key].name)}</b>${x.bought && x.amt !== x.buy && x.buy ? `<span>List said ${fmtQty(x.key, x.buy)}</span>` : ''}</button>
+      <span class="shr-q">${fmtQty(x.key, amount)}</span>
+      <button class="shr-e" data-act="shop-edit" data-key="${x.key}" data-mode="buy" aria-label="Change amount bought">Change</button>
     </div>
     ${editing ? editRow(x.key, 'buy', amount, 'Amount bought') : ''}`;
 }
 function editRow(key, mode, value, label) {
   const u = STOCK[key].unit;
-  return `<div class="sr-edit"><label for="shopAmt">${label}${u === 'g' ? ' (g)' : u === 'ml' ? ' (ml)' : u === 'scoop' ? ' (scoops)' : ''}</label>
+  return `<div class="shr-edit"><label for="shopAmt">${label}${u === 'g' ? ' (g)' : u === 'ml' ? ' (ml)' : u === 'scoop' ? ' (scoops)' : ''}</label>
     <input class="si" id="shopAmt" type="text" inputmode="decimal" autocomplete="off" value="${Math.round(value * 10) / 10}">
     <button class="btn btn-primary" data-act="shop-save" data-key="${key}" data-mode="${mode}">Save</button><button class="btn btn-sec" data-act="shop-cancel">Cancel</button></div>`;
 }
@@ -4755,10 +4846,10 @@ function leftRow(stock, k) {
   const pct = have == null ? 0 : Math.min(100, Math.round((have / week) * 100));
   const state = have == null ? '' : have < 0.01 ? 'out' : have < week * 0.25 ? 'low' : '';
   const editing = shopEdit && shopEdit.key === k && shopEdit.mode === 'fix';
-  return `<button class="lr ${state}" data-act="shop-edit" data-key="${k}" data-mode="fix" aria-label="${esc(STOCK[k].name)}: set the amount on hand">
-      <span class="lr-n"><b>${esc(STOCK[k].name)}</b>${state ? `<span class="tag ${state}">${state === 'out' ? 'Out' : 'Low'}</span>` : ''}</span>
-      <span class="lr-q">${have == null ? 'Set amount' : `${fmtQty(k, have)} <span>of ${fmtQty(k, week)}</span>`}</span>
-      <span class="pbar lr-b" aria-hidden="true"><i style="width:${pct}%"></i></span>
+  return `<button class="stk ${state}" data-act="shop-edit" data-key="${k}" data-mode="fix" aria-label="${esc(STOCK[k].name)}: set the amount on hand">
+      <span class="stk-n"><b>${esc(STOCK[k].name)}</b>${state ? `<span class="stag ${state}">${state === 'out' ? 'Out' : 'Low'}</span>` : ''}</span>
+      <span class="stk-q">${have == null ? 'Set amount' : `${fmtQty(k, have)} <span>of ${fmtQty(k, week)}</span>`}</span>
+      <span class="pbar stk-b" aria-hidden="true"><i style="width:${pct}%"></i></span>
     </button>
     ${editing ? editRow(k, 'fix', have || 0, 'On hand now') : ''}`;
 }
@@ -5554,6 +5645,31 @@ function toast(msg, kind = '') {
       tickTimer();
     }
     else if (a === 't-skip') { stopTimer(); fsClose(); }
+    else if (a === 'ql-step') {
+      const date = tDate();
+      if (days[date]?.locked) return;
+      const ex = exInPlan(date, id);
+      const f = t.dataset.f;
+      const sets = ex && trainSets(date, ex);
+      const i = sets ? sets.findIndex(s => !s.done) : -1;
+      if (i < 0) return;
+      const inp = document.querySelector(`.qi[data-id="${id}"][data-f="${f}"]`);
+      const cur = num(inp?.value) ?? num(inp?.placeholder) ?? 0;
+      let nv = Math.max(0, Math.round((cur + +t.dataset.d) * 100) / 100);
+      if (f === 'r') nv = Math.max(1, Math.round(nv));
+      sets[i][f] = String(nv);
+      saveSets(date, ex, sets);
+      if (inp) inp.value = String(nv);
+      updateKcalBar();
+    }
+    else if (a === 'ql-log') {
+      if (Date.now() - (window.__qlAt || 0) < 700) return;
+      window.__qlAt = Date.now();
+      const date = tDate();
+      const ex = exInPlan(date, id);
+      const i = ex ? trainSets(date, ex).findIndex(s => !s.done) : -1;
+      if (i >= 0) setAction(id, i);
+    }
     else if (a === 't-full') fsOpen();
     else if (a === 't-min') fsClose();
     else if (a === 'finish') finishSession();
