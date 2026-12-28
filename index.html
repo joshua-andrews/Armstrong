@@ -3235,14 +3235,18 @@ function renderBlock(date, b, locked, next) {
 // Short text on each exercise: one cue, rest and reps-left tags, and the full how-to behind a tap.
 const openHow = new Set();
 const restShort = s => (s < 120 ? `${s}s` : `${String(Math.round((s / 60) * 10) / 10)} min`);
+// Loaded exercises all rest for the time set in Settings; everything else keeps the plan's rest.
+const restOf = ex => (exKind(ex) === 'load' ? prefs.rest : specOf(ex).rest);
+const restLong = s => (s === 60 ? '1 minute' : s % 30 === 0 && s > 60 ? `${s / 60} minutes` : `${s} seconds`);
+const descOf = ex => (exKind(ex) === 'load' && ex.desc ? ex.desc.replace(/Rest [0-9.]+ (minutes?|seconds?)\./, `Rest ${restLong(prefs.rest)}.`) : ex.desc || '');
 function exTags(ex) {
-  const p = specOf(ex);
   const left = ((ex.desc || '').match(/Stop each set with ([0-9a-z ]+?) good reps left/) || [])[1];
-  return `${p.rest ? `<span class="tg">Rest ${restShort(p.rest)}</span>` : ''}${left ? `<span class="tg">Stop with ${esc(left)} left</span>` : ''}`;
+  const rest = restOf(ex);
+  return `${rest ? `<span class="tg">Rest ${restShort(rest)}</span>` : ''}${left ? `<span class="tg">Stop with ${esc(left)} left</span>` : ''}`;
 }
 function howTo(ex) {
   if (!ex.desc || ex.desc === ex.cue) return '';
-  return `<details class="howto" data-id="${ex.id}" ${openHow.has(ex.id) ? 'open' : ''}><summary>How to</summary><p>${esc(ex.desc)}</p></details>`;
+  return `<details class="howto" data-id="${ex.id}" ${openHow.has(ex.id) ? 'open' : ''}><summary>How to</summary><p>${esc(descOf(ex))}</p></details>`;
 }
 function cueBlock(ex) {
   const tags = exTags(ex);
@@ -3496,8 +3500,8 @@ function setAction(id, i) {
   const prev = bestBefore(LIFT_OF_ID[ex.id], date);
   if (num(s.pain) > 3) { toast(`Pain above 3 out of 10. Stop ${ex.name} for today.`, 'pr'); render(); return; }
   if (w > 0 && r <= 12 && prev != null && e1rm(w, r) > prev + 0.01) toast(`New record on ${ex.name}: estimated 1-rep max ${fmtInt(e1rm(w, r))} lbs`, 'pr');
-  if (prefs.autoRest && sets.some(x => !x.done)) startTimer('Rest', specOf(ex).rest || prefs.rest, `${ex.name} · next: set ${sets.findIndex(x => !x.done) + 1}`);
-  else if (prefs.autoRest) startTimer('Rest', specOf(ex).rest || prefs.rest, 'Next exercise');
+  if (prefs.autoRest && sets.some(x => !x.done)) startTimer('Rest', restOf(ex), `${ex.name} · next: set ${sets.findIndex(x => !x.done) + 1}`);
+  else if (prefs.autoRest) startTimer('Rest', restOf(ex), 'Next exercise');
   render();
 }
 function chipAction(id, i, forceDone) {
@@ -3968,7 +3972,7 @@ function exKcal(date, ex, e, kgIn) {
     if (k === 'load') sec += Math.max(20, (num(s.r) || p.lo || 8) * 4) * sides;
     else if (k === 'hold' || k === 'loghold') sec += (p.sec || 30) * sides + (p.perSide && p.sideRest ? p.sideRest : 0);
     else sec += Math.max(20, (p.lo || 10) * 3) * sides;
-    if (i) sec += p.rest || (k === 'load' ? prefs.rest : k === 'hold' || k === 'loghold' ? 20 : 30);
+    if (i) sec += k === 'load' ? prefs.rest : p.rest || (k === 'hold' || k === 'loghold' ? 20 : 30);
   });
   return { kcal: netKcal(metFor(ex, k), sec / 60, kg), bike: false };
 }
@@ -5553,7 +5557,7 @@ function viewPrefs() {
     <section class="card">
       <div class="ch"><h2>Training</h2></div>
       <div style="padding-top:8px">
-        <div class="srow2"><div class="t"><b>Rest after loaded sets</b><p>Used when the plan doesn’t give a rest time.</p></div>${segp('rest', [90, 120, 150, 180, 240], v => clock(v))}</div>
+        <div class="srow2"><div class="t"><b>Rest after loaded sets</b><p>Used for every exercise with a weight.</p></div>${segp('rest', [90, 120, 150, 180, 240], v => clock(v))}</div>
         <div class="srow2"><div class="t"><b>Rest after other sets</b><p>Bodyweight and mobility sets, when the plan doesn’t give a rest time.</p></div>${segp('restAcc', [30, 45, 60, 90], v => `${v}s`)}</div>
         <div class="srow2"><div class="t"><b>Start rest timer automatically</b></div><label class="switch"><input type="checkbox" data-pref="autoRest" ${prefs.autoRest ? 'checked' : ''} aria-label="Start rest timer automatically"></label></div>
         <div class="srow2"><div class="t"><b>Show the rest timer full screen after each set</b></div><label class="switch"><input type="checkbox" data-pref="fullRest" ${prefs.fullRest ? 'checked' : ''} aria-label="Show the rest timer full screen after each set"></label></div>
