@@ -1307,7 +1307,7 @@ const ROUTINE_V16 = {
     'Moving up: when every set ends with 3 good reps left, add weight next time.',
     'Pain: 3 out of 10 or less, and normal the next morning. Stop at any sharp pain.',
     'Right arm relaxed, nothing in the right hand.',
-    'Not yet: full Nordics, upper-body lifts, landmine and bar lifts. The one-leg curl goes to 25 lb only after 7 pain-free days in a row and the right leg within 10% of the left on the Jan 15 test.',
+    'Not yet: full Nordics, upper-body lifts, landmine and bar lifts. The one-leg curl goes to 11.5 kg (25 lb) only after 7 pain-free days in a row and the right leg within 10% of the left on the Jan 15 test.',
   ],
 };
 const V16_PHASES = [
@@ -1352,7 +1352,7 @@ const V16_CUES = (() => {
     v6d2: 'Bodyweight only. Right leg first.',
     v6d3: 'Heel on the bench, hips level.',
     v6d3r: e => (e.spec.test ? 'Reps per leg until 2 are left.' : 'Heel on the bench, lift and lower.'),
-    v6c1: e => (e.spec.test ? 'Reps per leg until 2 left, up to 20.' : /^Heavier/.test(e.desc) ? '20 lb. 1 second down, 3 back.' : `Light. 2 seconds down, ${/4 seconds back/.test(e.desc) ? 4 : 3} back.`),
+    v6c1: e => (e.spec.test ? 'Reps per leg until 2 left, up to 20.' : /^Heavier/.test(e.desc) ? '9 kg (20 lb). 1 second down, 3 back.' : `Light. 2 seconds down, ${/4 seconds back/.test(e.desc) ? 4 : 3} back.`),
     v6d4: e => `Back flat on the wall.${/10 lb plate/.test(e.desc) ? ' With a 10 lb plate.' : /20 lb plate/.test(e.desc) ? ' With a 20 lb plate.' : ''}`,
     v6d5: 'Lower 2 seconds, pause 2, push up fast.',
     v6h1: 'Squeeze the glute, hips forward, stay tall.',
@@ -1469,8 +1469,8 @@ const ROUTINE_V16_DAYS = [];
   const legCurl = (stage, heavy, test) => test
     ? X('v6c1', 'Seated leg curl, one leg', 'Lower pad just above your heels. Test, one set per leg at your current weight: reps until 2 good reps are left, up to 20. 1 second down, 3 seconds back. Rest 90 seconds.', { n: 2, lo: 20, rxText: 'Test: reps per leg, up to 20', rest: 90, noProgress: true, test: true, side: 'leg' }, true)
     : heavy
-      ? X('v6c1', 'Seated leg curl, one leg', 'Heavier day, at 20 lb. Lower pad just above your heels. Move to 25 lb only after 7 days with no sharp pain. 1 second down, 3 seconds back. Stop each set with 2 to 3 good reps left. Rest 90 seconds.', { n: pick(stage, [2, 3]), lo: 8, hi: 10, side: 'leg', rest: 90, noProgress: true }, true)
-      : X('v6c1', 'Seated leg curl, one leg', `Light, about 20 lb. Lower pad just above your heels. 2 seconds down, ${stage >= 2 ? '4' : '3'} seconds back. Stop each set with 3 good reps left. Rest 75 seconds.`, { n: pick(stage, [2, 3, 3, 3]), lo: pick(stage, [10, 10, 8, 6]), side: 'leg', rest: 75, noProgress: true }, true);
+      ? X('v6c1', 'Seated leg curl, one leg', 'Heavier day, at 9 kg (20 lb). Lower pad just above your heels. Move to 11.5 kg (25 lb) only after 7 days with no sharp pain. 1 second down, 3 seconds back. Stop each set with 2 to 3 good reps left. Rest 90 seconds.', { n: pick(stage, [2, 3]), lo: 8, hi: 10, side: 'leg', rest: 90, noProgress: true }, true)
+      : X('v6c1', 'Seated leg curl, one leg', `Light, about 9 kg (20 lb). Lower pad just above your heels. 2 seconds down, ${stage >= 2 ? '4' : '3'} seconds back. Stop each set with 3 good reps left. Rest 75 seconds.`, { n: pick(stage, [2, 3, 3, 3]), lo: pick(stage, [10, 10, 8, 6]), side: 'leg', rest: 75, noProgress: true }, true);
 
   // Weekday templates. stage: 0 = week 1, 1 = block 1, 2 = block 2, 3 = block 3.
   const T = {
@@ -1497,7 +1497,7 @@ const ROUTINE_V16_DAYS = [];
             `${pick(stage, ['Half effort.', 'At 60 to 70% effort.', 'At 85 to 90% effort.', 'All-out effort.'])} Safety stops set so the sled can’t move, knees at about 90 degrees. Build up smoothly, then hold. Knee pain 3 out of 10 or less. Rest ${stage === 3 ? '2 minutes' : stage === 2 ? '90 seconds' : '60 to 90 seconds'}.`,
             { n: pick(stage, [3, 5, 5, 6]), sec: pick(stage, [5, 5, 3, 3]), rest: pick(stage, [75, 75, 90, 120]) }),
           X('v6m4', 'Seated leg curl hold, one leg',
-            stage === 0 ? 'Use 20 lb. Lower pad just above your heels. Knee bent 30 to 45 degrees. Effort about 6 out of 10. Pain 3 out of 10 or less; note right versus left. Rest 60 seconds.'
+            stage === 0 ? 'Use 9 kg (20 lb). Lower pad just above your heels. Knee bent 30 to 45 degrees. Effort about 6 out of 10. Pain 3 out of 10 or less; note right versus left. Rest 60 seconds.'
               : stage === 1 ? 'Lower pad just above your heels. Knee bent 30 to 45 degrees. After the stage 1 checks: 3 holds of 30 seconds, add 5 lb, then 5 lb more whenever it feels 5 out of 10 or easier. Pain 3 out of 10 or less; note right versus left. Rest 60 seconds.'
                 : 'Lower pad just above your heels. Knee bent 15 to 20 degrees. Pain 3 out of 10 or less; note right versus left. Rest 60 seconds.',
             { n: pick(stage, [4, 5, 3, 3]), sec: pick(stage, [20, 30, 30, 30]), side: 'leg', rest: 60, log: true, noProgress: true, ...(stage === 0 ? { w0: 20 } : {}) }),
@@ -1637,7 +1637,7 @@ const ROUTINE_V16_DAYS = [];
   const legPressTest = () => Q('v6m2', 'Leg press', 'Test: work up to the heaviest weight you can lift 5 times with 2 good reps left, and write it down. Lower over 2 seconds to knees at 90°, push up fast. Rest 3 minutes.', 'Heaviest 5 with 2 left. Write it down.', { n: 1, lo: 5, rxText: 'Test: heaviest weight for 5 reps', rest: 180, noProgress: true, test: true }, true);
   const hipThrustTest = () => Q('v6f3', 'Hip thrust machine', 'Test: work up to the heaviest weight you can lift 6 times with 2 good reps left, and write it down. Push through your heels, squeeze 1 second at the top. Rest 2.5 minutes.', 'Heaviest 6 with 2 left. Write it down.', { n: 1, lo: 6, rxText: 'Test: heaviest weight for 6 reps', rest: 150, noProgress: true, test: true }, true);
   const bridgeTest = () => Q('v6d3r', 'One-leg bridge, heel on a bench', 'Test, one set per leg, right and left: lift and lower until 2 good reps are left. Write down the reps. Rest 60 seconds.', 'Reps per leg until 2 are left.', { n: 2, lo: 15, rxText: 'Test: reps per leg', side: 'leg', rest: 60, bw: true, noProgress: true, test: true }, true);
-  const curlTest = () => Q('v6c1', 'Seated leg curl, one leg', 'Test at 20 lb, one set per leg, right and left: reps until 2 good reps are left. Up in 1 second, down in 3. Write down the reps.', 'At 20 lb, reps per leg until 2 are left.', { n: 2, lo: 15, rxText: 'Test: reps per leg at 20 lb', side: 'leg', rest: 90, noProgress: true, test: true, w0: 20 }, true);
+  const curlTest = () => Q('v6c1', 'Seated leg curl, one leg', 'Test at 9 kg (20 lb), one set per leg, right and left: reps until 2 good reps are left. Up in 1 second, down in 3. Write down the reps.', 'At 9 kg (20 lb), reps per leg until 2 are left.', { n: 2, lo: 15, rxText: 'Test: reps per leg at 9 kg (20 lb)', side: 'leg', rest: 90, noProgress: true, test: true, w0: 20 }, true);
   const stepDown = () => C('q1sd', 'Slow step-down check', 'Do the slow step-down check on each leg and note how each one went.', 'Each leg');
   const calfHold = (seated, effort) => Q(seated ? 'q1h1' : 'q1t1', `Calf push and hold, ${seated ? 'seated' : 'standing'}`, `${seated ? 'Seated' : 'Standing'} calf machine, locked so it can’t move. Push for 3 seconds at ${effort} out of 10 effort, relax for 3 seconds. Rest 90 seconds.`, `Push 3 seconds at ${effort} out of 10, relax 3.`, { n: 5, lo: 4, rxText: `5 sets of 4 pushes at ${effort} out of 10`, rest: 90 });
   const tueThu = (seated, effort) => [
@@ -1661,7 +1661,7 @@ const ROUTINE_V16_DAYS = [];
           test ? legPressTest() : Q('v6m2', 'Leg press', `Lower over 2 seconds to knees at 90°, push up fast. ${STOP} Rest 3 minutes.`, 'Knees to 90°, lower 2 seconds, push up fast.', { n: 4, lo: 5, rest: 180, inc: 10, ...UP }, true),
           X('q1hw', 'Hip thrust warm-up', 'The first at about half your working weight, the second at about 70%.', { n: 2, rxText: '2 warm-up sets', ramp: { of: 'v6f3', pct: [0.5, 0.7] } }),
           test ? hipThrustTest() : Q('v6f3', 'Hip thrust machine', `Push through your heels, squeeze 1 second at the top. ${STOP} Rest 2.5 minutes.`, 'Through the heels, squeeze 1 second.', { n: 4, lo: 6, rest: 150, inc: 10, ...UP }, true),
-          Q('v6m4', 'Seated leg curl hold, one leg', 'Seated leg curl machine at 20 lb. Curl a little and hold with the knee bent 30 to 45°. Stays at 20 lb until 7 pain-free days in a row and the right leg is within 10% of the left on the Jan 15 test. Rest 60 seconds.', 'Knee bent 30 to 45°. Stays at 20 lb.', { n: 5, sec: 30, side: 'leg', rest: 60, log: true, noProgress: true, w0: 20, safe: true }),
+          Q('v6m4', 'Seated leg curl hold, one leg', 'Seated leg curl machine at 9 kg (20 lb). Curl a little and hold with the knee bent 30 to 45°. Stays at 9 kg (20 lb) until 7 pain-free days in a row and the right leg is within 10% of the left on the Jan 15 test. Rest 60 seconds.', 'Knee bent 30 to 45°. Stays at 9 kg (20 lb).', { n: 5, sec: 30, side: 'leg', rest: 60, log: true, noProgress: true, w0: 20, safe: true }),
           Q('v6m6', 'One-leg calf raise on a step', `Platform, heel hanging off, knee straight. Any weight in your LEFT hand. ${STOP} Rest 90 seconds.`, 'Knee straight. Weight in your left hand.', { n: 3, lo: 8, side: 'leg', rest: 90, inc: 5, safe: true, ...UP }, true),
           ...coreHeavy(),
           ...(date === '2027-03-29' ? [stepDown()] : []),
@@ -1672,7 +1672,7 @@ const ROUTINE_V16_DAYS = [];
     3: date => {
       const test = date === '2027-01-13' || date === '2027-03-31';
       const notes = [PAIN];
-      if (test) notes.unshift(`Test day: one-leg bridge, reps per leg until 2 good reps are left.${date === '2027-03-31' ? ' And the one-leg curl at 20 lb, reps per leg until 2 are left.' : ''}`);
+      if (test) notes.unshift(`Test day: one-leg bridge, reps per leg until 2 good reps are left.${date === '2027-03-31' ? ' And the one-leg curl at 9 kg (20 lb), reps per leg until 2 are left.' : ''}`);
       return {
         label: 'Build muscle', notes,
         main: [
@@ -1690,12 +1690,12 @@ const ROUTINE_V16_DAYS = [];
     5: date => {
       const test = date === '2027-01-15';
       const notes = [PAIN];
-      if (test) notes.unshift('Test day: one-leg curl at 20 lb, reps per leg until 2 good reps are left.');
+      if (test) notes.unshift('Test day: one-leg curl at 9 kg (20 lb), reps per leg until 2 good reps are left.');
       return {
         label: 'Hamstrings and glutes', notes,
         main: [
           Q('q1f1', 'Hip thrust machine, lighter', `Lighter than Monday, 2 seconds down. ${STOP} Rest 2 minutes.`, 'Lighter, 2 seconds down.', { n: 3, lo: 10, rest: 120, inc: 10, ...UP }, true),
-          test ? curlTest() : Q('v6c1', 'Seated leg curl, one leg', 'At 20 lb. Up in 1 second, down in 3. Stays at 20 lb until 7 pain-free days in a row and the right leg is within 10% of the left on the Jan 15 test.', '20 lb. Up 1 second, down 3.', { n: 3, lo: 8, hi: 10, side: 'leg', rest: 90, noProgress: true, w0: 20, safe: true }, true),
+          test ? curlTest() : Q('v6c1', 'Seated leg curl, one leg', 'At 9 kg (20 lb). Up in 1 second, down in 3. Stays at 9 kg (20 lb) until 7 pain-free days in a row and the right leg is within 10% of the left on the Jan 15 test.', '9 kg (20 lb). Up 1 second, down 3.', { n: 3, lo: 8, hi: 10, side: 'leg', rest: 90, noProgress: true, w0: 20, safe: true }, true),
           Q('v6d5', 'Seated calf raise', `Seated calf machine. Lower over 2 seconds, push up fast. ${STOP} Rest 75 seconds.`, 'Lower 2 seconds, push up fast.', { n: 3, lo: 8, hi: 10, rest: 75, inc: 5, ...UP }, true),
           ...coreHeavy(),
         ],
@@ -2428,15 +2428,22 @@ function entryOf(date, id) {
   return days[date]?.state?.[id] || null;
 }
 // Sets shown in the logger for one exercise on one date.
+// Seated leg curls are logged in kg, as the machine shows. New entries are saved in kg (u: 'kg'); anything
+// logged before in pounds is converted when read. Analysis (volume, history) stays in pounds.
+const KG_IDS = new Set(['v6m4', 'v6c1']);
+const LB_PER_KG = 2.20462;
+const toKg = lb => Math.round((lb / LB_PER_KG) * 2) / 2;
+const entryLbToKg = (id, e) => KG_IDS.has(id) && e && e.u !== 'kg';
 function trainSets(date, ex) {
   const e = entryOf(date, ex.id);
   if (e && Array.isArray(e.sets) && e.sets.length) {
-    return e.sets.map(s => ({ w: String(s.w ?? ''), r: String(s.r ?? ''), left: String(s.left ?? ''), pain: String(s.pain ?? ''), painR: String(s.painR ?? ''), painL: String(s.painL ?? ''), rpe: String(s.rpe ?? ''), done: !!s.done }));
+    const cv = entryLbToKg(ex.id, e);
+    return e.sets.map(s => ({ w: cv && num(s.w) != null ? fmtNum(toKg(num(s.w))) : String(s.w ?? ''), r: String(s.r ?? ''), left: String(s.left ?? ''), pain: String(s.pain ?? ''), painR: String(s.painR ?? ''), painL: String(s.painL ?? ''), rpe: String(s.rpe ?? ''), done: !!s.done }));
   }
   const p = specOf(ex);
   const arr = Array.from({ length: Math.max(1, p.n || (exKind(ex) === 'load' ? 3 : 1)) }, () => ({ w: '', r: '', left: '', pain: '', painR: '', painL: '', rpe: '', done: false }));
   if (e) {
-    if (exKind(ex) === 'load' && e.weight) arr[0] = { w: String(e.weight), r: String(e.reps ?? ''), left: '', pain: '', rpe: '', done: true };
+    if (exKind(ex) === 'load' && e.weight) arr[0] = { w: entryLbToKg(ex.id, e) && num(e.weight) != null ? fmtNum(toKg(num(e.weight))) : String(e.weight), r: String(e.reps ?? ''), left: '', pain: '', rpe: '', done: true };
     else if (e.done) arr.forEach(s => { s.done = true; });
   }
   return arr;
@@ -2465,6 +2472,7 @@ function sessionProgress(date) {
 function saveSets(date, ex, sets) {
   const clean = sets.map(s => ({ w: String(s.w ?? ''), r: String(s.r ?? ''), left: String(s.left ?? ''), pain: String(s.pain ?? ''), painR: String(s.painR ?? ''), painL: String(s.painL ?? ''), rpe: String(s.rpe ?? ''), done: !!s.done }));
   const entry = { ...(entryOf(date, ex.id) || {}), sets: clean, done: clean.length > 0 && clean.every(s => s.done) };
+  if (KG_IDS.has(ex.id)) entry.u = 'kg';
   if (exKind(ex) === 'load') {
     const top = clean.filter(s => s.done && num(s.w) !== null)
       .reduce((a, s) => (!a || num(s.w) > num(a.w) || (num(s.w) === num(a.w) && num(s.r) > num(a.r)) ? s : a), null);
@@ -2508,7 +2516,7 @@ function index() {
       if (e.skip) skips++;
       const sl = LIFT_OF_ID[id];
       if (sl) {
-        const ws = workSets(e);
+        const ws = e.u === 'kg' ? workSets(e).map(s => ({ ...s, w: s.w * LB_PER_KG })) : workSets(e);
         if (!ws.length) return;
         const arr = lift[sl] || (lift[sl] = []);
         const last = arr[arr.length - 1];
@@ -2729,6 +2737,7 @@ function cleanEntry(v) {
     if (v[f] !== undefined && v[f] !== null && String(v[f]).trim() !== '') e[f] = String(v[f]).trim().slice(0, 12);
   });
   if (v.where === 'out' || v.where === 'home') e.where = v.where;
+  if (v.u === 'kg') e.u = 'kg';
   if (num(v.amt) != null && num(v.amt) >= 0) e.amt = num(v.amt);
   if (num(v.kcalBike) > 0) e.kcalBike = String(Math.round(num(v.kcalBike))).slice(0, 5);
   if (v.skip && typeof v.skip === 'object') e.skip = { reason: String(v.skip.reason || 'Other').slice(0, 40), note: String(v.skip.note || '').slice(0, 200) };
@@ -3264,13 +3273,18 @@ const EST = {
   v6m6: { w: 15 }, q1a1: { w: 50 }, q1a5: { w: 35 }, q1a2: { w: 10 }, q1a6: { w: 5 }, v6t2: { w: 20 }, q1h2: { w: 15 },
   v6t1: { w: 70 }, q1b1: { w: 15 }, v6m5: { w: 40 }, v6m7: { w: 70 }, v6c1: { w: 20 }, q1a7: { w: 10 },
 };
-Object.values(EXERCISES).forEach(list => (list || []).forEach(e => { if (EST[e.id] && e.spec && e.spec.est == null) e.spec.est = e.id; }));
+Object.values(EXERCISES).forEach(list => (list || []).forEach(e => { if (EST[e.id] && e.spec && e.spec.est == null) e.spec.est = e.id; if (KG_IDS.has(e.id) && e.spec) e.spec.kg = true; }));
+const isKg = ex => !!ex && KG_IDS.has(ex.id);
+const U = ex => (isKg(ex) ? 'kg' : 'lbs');
+const U1 = ex => (isKg(ex) ? 'kg' : 'lb');
+const wU = (ex, w) => (w ? `${fmtNum(w)} ${U(ex)}` : 'Bodyweight');
 function estWeight(p) {
   const e = p && EST[p.est];
   if (!e || p.bw) return null;
   const lb = num(profile.bodyLb);
   const inc = p.inc >= 5 ? p.inc : 5;
   const raw = e.r && lb > 0 ? e.r * lb : e.w;
+  if (p.kg) return Math.round(raw / LB_PER_KG);
   return Math.max(inc, Math.round(raw / inc) * inc);
 }
 // True when the weight shown for set i is only the starting estimate.
@@ -3288,8 +3302,9 @@ function placeholders(sets, i, sg, last, p) {
   let w = '';
   const ls = last?.sets?.length ? last.sets[Math.min(i, last.sets.length - 1)] : null;
   for (let j = i - 1; j >= 0; j--) { if (sets[j].w !== '') { w = sets[j].w; break; } }
-  if (w === '' && ls) w = fmtNum(ls.w);
-  if (w === '' && sg) w = fmtNum(sg.w);
+  const cv = x => fmtNum(p.kg ? toKg(x) : x);
+  if (w === '' && ls) w = cv(ls.w);
+  if (w === '' && sg) w = cv(sg.w);
   if (w === '' && estWeight(p) != null) w = fmtNum(estWeight(p));
   if (w === '' && p.bw) w = '0';
   let r = ls ? fmtNum(ls.r) : '';
@@ -3314,7 +3329,7 @@ function loadCard(date, ex, locked, isNext) {
   const open = openCards.has(ex.id) || (!complete && !closedCards.has(ex.id));
   const sg = suggest(slug, ex, date);
   const last = sg?.last;
-  const prevBest = bestBefore(slug, date);
+  const prevBest = isKg(ex) ? null : bestBefore(slug, date);
   const ws = workSets({ sets });
   const vol = ws.reduce((a, s) => a + s.w * s.r, 0);
   const est = ws.filter(s => s.r <= 12 && s.w > 0).map(s => e1rm(s.w, s.r));
@@ -3323,7 +3338,7 @@ function loadCard(date, ex, locked, isNext) {
   const dis = locked ? 'disabled' : '';
   let meta = `<span class="tag">${esc(L.group)}</span><span>${esc(rxClear(ex))}</span>`;
   if (complete && top) meta += `<span>Top ${setTxt(top)}${bestE ? ` · e1RM ${fmtInt(bestE)}` : ''}</span>`;
-  else if (sg) meta += `<span>Last time ${wTxt(targetWeight(date, ex))}</span>`;
+  else if (sg) meta += `<span>Last time ${wU(ex, targetWeight(date, ex))}</span>`;
   let body = '';
   if (open) {
     const rows = sets.map((s, i) => {
@@ -3335,7 +3350,7 @@ function loadCard(date, ex, locked, isNext) {
       return `<div class="sr ${s.done ? 'ok' : ''} ${isPr ? 'pr' : ''}">
         <span class="sn" ${isPr ? 'title="New estimated 1-rep max record"' : ''}>${isPr ? icon('trophy', 15) : i + 1}</span>
         <span class="sl">${ls ? setTxt(ls) : '–'}</span>
-        <input class="si" type="text" inputmode="decimal" autocomplete="off" data-id="${ex.id}" data-i="${i}" data-f="w" value="${esc(s.w)}" placeholder="${esc(pl.w || 'lbs')}" aria-label="Set ${i + 1} weight in pounds" ${dis}>
+        <input class="si" type="text" inputmode="decimal" autocomplete="off" data-id="${ex.id}" data-i="${i}" data-f="w" value="${esc(s.w)}" placeholder="${esc(pl.w || U(ex))}" aria-label="Set ${i + 1} weight in ${isKg(ex) ? 'kilograms' : 'pounds'}" ${dis}>
         <input class="si" type="text" inputmode="numeric" autocomplete="off" data-id="${ex.id}" data-i="${i}" data-f="r" value="${esc(s.r)}" placeholder="${esc(pl.r || 'reps')}" aria-label="Set ${i + 1} reps" ${dis}>
         ${prefs.left ? `<input class="si" type="text" inputmode="numeric" autocomplete="off" data-id="${ex.id}" data-i="${i}" data-f="left" value="${esc(s.left)}" placeholder="–" aria-label="Set ${i + 1} good reps left" ${dis}>` : ''}
         ${prefs.pain ? `<input class="si ${num(s.pain) > 3 ? 'hurt' : ''}" type="text" inputmode="numeric" autocomplete="off" data-id="${ex.id}" data-i="${i}" data-f="pain" value="${esc(s.pain)}" placeholder="–" aria-label="Set ${i + 1} pain, 0 to 10" ${dis}>` : ''}
@@ -3343,22 +3358,22 @@ function loadCard(date, ex, locked, isNext) {
       </div>`;
     }).join('');
     const sugHtml = sg
-      ? `<div class="sug ${sg.up ? 'up' : ''}">${icon(sg.up ? 'up' : 'eq', 18, 2.4)}<span><b>Last time: ${esc(sg.last.sets.map(setTxt).join(', '))}.</b> ${sg.up ? `Ready to go up: try ${esc(wTxt(sg.w))}.` : 'Starts where you left off.'}</span>${locked ? '' : `<button class="btn btn-sec" data-act="fill" data-id="${ex.id}">Fill</button>`}</div>`
+      ? `<div class="sug ${sg.up ? 'up' : ''}">${icon(sg.up ? 'up' : 'eq', 18, 2.4)}<span><b>Last time: ${esc(sg.last.sets.map(s => setTxt(isKg(ex) ? { ...s, w: toKg(s.w) } : s)).join(', '))}${isKg(ex) ? ' kg' : ''}.</b> ${sg.up ? `Ready to go up: try ${esc(wU(ex, isKg(ex) ? toKg(sg.w) : sg.w))}.` : 'Starts where you left off.'}</span>${locked ? '' : `<button class="btn btn-sec" data-act="fill" data-id="${ex.id}">Fill</button>`}</div>`
       : estWeight(p) != null
-        ? `<div class="sug">${icon('target', 18)}<span><b>Starting estimate: ${wTxt(estWeight(p))} × ${repRange(p) || p.n}.</b> Change it if it feels too light or too heavy.</span></div>`
+        ? `<div class="sug">${icon('target', 18)}<span><b>Starting estimate: ${wU(ex, estWeight(p))} × ${repRange(p) || p.n}.</b> Change it if it feels too light or too heavy.</span></div>`
         : `<div class="sug">${icon('target', 18)}<span><b>First time.</b> Pick a starting weight.</span></div>`;
     body = `<div class="xb" id="xb-${ex.id}">
       ${cueBlock(ex)}
       ${sugHtml}
       <div class="sets" style="${setCols()}" role="group" aria-label="${esc(ex.name)} sets">
-        <div class="sr h" aria-hidden="true"><span>Set</span><span class="sl">Last</span><span>lbs</span><span>Reps</span>${prefs.left ? '<span>Left</span>' : ''}${prefs.pain ? '<span>Pain</span>' : ''}<span></span></div>
+        <div class="sr h" aria-hidden="true"><span>Set</span><span class="sl">Last</span><span>${U(ex)}</span><span>Reps</span>${prefs.left ? '<span>Left</span>' : ''}${prefs.pain ? '<span>Pain</span>' : ''}<span></span></div>
         ${rows}
       </div>
       ${prefs.left || prefs.pain ? `<p class="set-legend">${[prefs.left ? 'Left: good reps left' : '', prefs.pain ? 'Pain: 0 to 10' : ''].filter(Boolean).join(' · ')}</p>` : ''}
       <div class="xf">
         ${locked ? '' : `<button class="btn btn-ghost" data-act="add-set" data-id="${ex.id}">${icon('plus', 16)} Set</button>${sets.length > 1 ? `<button class="btn btn-ghost" data-act="rm-set" data-id="${ex.id}">${icon('minus', 16)} Set</button>` : ''}`}
         <a class="btn btn-ghost" href="#lift-${slug}">History ${icon('right', 15)}</a>
-        <span class="xs">${vol ? `${fmtInt(vol)} lbs` : ''}${bestE ? ` · e1RM ${fmtInt(bestE)}` : ''}${(() => { const c = exKcal(date, ex, { sets }); return c ? ` · ≈ ${fmtInt(c.kcal)} kcal` : ''; })()}</span>
+        <span class="xs">${vol ? `${fmtInt(vol)} ${U(ex)}` : ''}${bestE ? ` · e1RM ${fmtInt(bestE)}` : ''}${(() => { const c = exKcal(date, ex, { sets }); return c ? ` · ≈ ${fmtInt(c.kcal)} kcal` : ''; })()}</span>
       </div>
     </div>`;
   }
@@ -3377,11 +3392,12 @@ function holdWeight(date, ex, sets, i) {
   for (let j = i - 1; j >= 0; j--) { if (sets[j].w !== '') return sets[j].w; }
   const before = Object.keys(days).filter(d => DATE_RE.test(d) && d < date).sort().reverse();
   for (const d of before) {
-    const used = (days[d].state?.[ex.id]?.sets || []).filter(x => x && x.done && String(x.w ?? '') !== '');
-    if (used.length) return String(used[used.length - 1].w);
+    const e = days[d].state?.[ex.id];
+    const used = (e?.sets || []).filter(x => x && x.done && String(x.w ?? '') !== '');
+    if (used.length) { const w = used[used.length - 1].w; return entryLbToKg(ex.id, e) && num(w) != null ? fmtNum(toKg(num(w))) : String(w); }
   }
   const w0 = specOf(ex).w0;
-  return w0 != null ? String(w0) : '';
+  return w0 != null ? String(isKg(ex) ? Math.round(w0 / LB_PER_KG) : w0) : '';
 }
 function holdCard(date, ex, locked) {
   const p = specOf(ex);
@@ -3392,14 +3408,14 @@ function holdCard(date, ex, locked) {
   const dis = locked ? 'disabled' : '';
   const used = sets.filter(s => s.done && num(s.w) != null).map(s => num(s.w));
   let meta = `<span class="tag">Timed hold</span><span>${esc(ex.rx)}</span>`;
-  meta += complete && used.length ? `<span>${fmtNum(Math.max(...used))} lb</span>` : `<span>Starts at ${esc(holdWeight(date, ex, sets, 0) || '–')} lb</span>`;
+  meta += complete && used.length ? `<span>${fmtNum(Math.max(...used))} ${U1(ex)}</span>` : `<span>Starts at ${esc(holdWeight(date, ex, sets, 0) || '–')} ${U1(ex)}</span>`;
   { const c = exKcal(date, ex, { sets }); if (c) meta += `<span>≈ ${fmtInt(c.kcal)} kcal</span>`; }
   const painIn = (s, i, f, label) => `<input class="si ${num(s[f]) > 3 ? 'hurt' : ''}" type="text" inputmode="numeric" autocomplete="off" data-id="${ex.id}" data-i="${i}" data-f="${f}" value="${esc(s[f])}" placeholder="–" aria-label="Hold ${i + 1} ${label}, 0 to 10" ${dis}>`;
   let body = '';
   if (open) {
     const rows = sets.map((s, i) => `<div class="sr ${s.done ? 'ok' : ''}">
         <span class="sn">${i + 1}</span>
-        <input class="si" type="text" inputmode="decimal" autocomplete="off" data-id="${ex.id}" data-i="${i}" data-f="w" value="${esc(s.w)}" placeholder="${esc(holdWeight(date, ex, sets, i) || 'lbs')}" aria-label="Hold ${i + 1} weight in pounds" ${dis}>
+        <input class="si" type="text" inputmode="decimal" autocomplete="off" data-id="${ex.id}" data-i="${i}" data-f="w" value="${esc(s.w)}" placeholder="${esc(holdWeight(date, ex, sets, i) || U(ex))}" aria-label="Hold ${i + 1} weight in ${isKg(ex) ? 'kilograms' : 'pounds'}" ${dis}>
         ${p.perSide ? painIn(s, i, 'painR', 'right leg pain') + painIn(s, i, 'painL', 'left leg pain') : painIn(s, i, 'pain', 'pain')}
         <button class="sc" data-act="hset" data-id="${ex.id}" data-i="${i}" aria-pressed="${s.done}" aria-label="Hold ${i + 1} done" ${dis}>${icon('check', 20, 2.6)}</button>
       </div>`).join('');
@@ -3409,7 +3425,7 @@ function holdCard(date, ex, locked) {
     body = `<div class="xb" id="xb-${ex.id}">
       ${cueBlock(ex)}
       <div class="sets" style="${cols}" role="group" aria-label="${esc(ex.name)} holds">
-        <div class="sr h" aria-hidden="true"><span>Hold</span><span>lbs</span>${p.perSide ? '<span>Right</span><span>Left</span>' : '<span>Pain</span>'}<span></span></div>
+        <div class="sr h" aria-hidden="true"><span>Hold</span><span>${U(ex)}</span>${p.perSide ? '<span>Right</span><span>Left</span>' : '<span>Pain</span>'}<span></span></div>
         ${rows}
       </div>
       <p class="set-legend">${p.perSide ? 'Pain 0 to 10 for each leg' : 'Pain 0 to 10'}</p>
@@ -3503,7 +3519,7 @@ function setAction(id, i) {
   saveSets(date, ex, sets);
   const w = num(s.w);
   const r = num(s.r);
-  const prev = bestBefore(LIFT_OF_ID[ex.id], date);
+  const prev = isKg(ex) ? null : bestBefore(LIFT_OF_ID[ex.id], date);
   if (num(s.pain) > 3) { toast(`Pain above 3 out of 10. Stop ${ex.name} for today.`, 'pr'); render(); return; }
   if (w > 0 && r <= 12 && prev != null && e1rm(w, r) > prev + 0.01) toast(`New record on ${ex.name}: estimated 1-rep max ${fmtInt(e1rm(w, r))} lbs`, 'pr');
   if (prefs.autoRest && sets.some(x => !x.done)) startTimer('Rest', restOf(ex), `${ex.name} · next: set ${sets.findIndex(x => !x.done) + 1}`);
@@ -4151,7 +4167,7 @@ function recParts(date, ex) {
     const sg = suggest(LIFT_OF_ID[ex.id], ex, date);
     est = isEstimate(sets, 0, sg, sg?.last, specOf(ex));
   }
-  const wt = w == null ? (k === 'load' ? ' · pick a weight' : '') : ` · ${w ? `${fmtNum(w)} lbs` : 'bodyweight'}${est ? ' (estimate)' : ''}`;
+  const wt = w == null ? (k === 'load' ? ' · pick a weight' : '') : ` · ${w ? `${fmtNum(w)} ${U(ex)}` : 'bodyweight'}${est ? ' (estimate)' : ''}`;
   return { rx: rxClear(ex), wt };
 }
 function recText(date, ex) {
@@ -4163,7 +4179,7 @@ function lastTwo(date, ex) {
   const k = exKind(ex);
   if (k === 'load') {
     return (index().lift[LIFT_OF_ID[ex.id]] || []).filter(x => x.date < date).slice(-2).reverse()
-      .map(x => (x.top.w ? `${fmtNum(x.top.w)} lb` : `${fmtNum(x.top.r)} reps`));
+      .map(x => (x.top.w ? `${fmtNum(isKg(ex) ? toKg(x.top.w) : x.top.w)} ${U1(ex)}` : `${fmtNum(x.top.r)} reps`));
   }
   const out = [];
   const before = Object.keys(days).filter(d => DATE_RE.test(d) && d < date).sort().reverse();
@@ -4172,7 +4188,7 @@ function lastTwo(date, ex) {
     if (!e || e.skip) continue;
     if (k === 'loghold') {
       const used = (e.sets || []).filter(s => s && s.done && String(s.w ?? '') !== '');
-      if (used.length) out.push(`${used[used.length - 1].w} lb`);
+      if (used.length) { const w = used[used.length - 1].w; out.push(`${entryLbToKg(ex.id, e) && num(w) != null ? fmtNum(toKg(num(w))) : w} ${U1(ex)}`); }
     } else if (e.done || (e.sets || []).some(s => s && s.done)) out.push(fmtShort(d));
     if (out.length >= 2) break;
   }
@@ -4191,12 +4207,12 @@ function doneText(date, ex) {
     const ws = workSets(e);
     if (!ws.length) return 'Done';
     const same = ws.every(s => s.w === ws[0].w && s.r === ws[0].r);
-    return same ? `${ws.length} × ${fmtNum(ws[0].r)}${ws[0].w ? ` at ${fmtNum(ws[0].w)} lb` : ''}` : ws.map(setTxt).join(', ');
+    return same ? `${ws.length} × ${fmtNum(ws[0].r)}${ws[0].w ? ` at ${fmtNum(ws[0].w)} ${U1(ex)}` : ''}` : ws.map(setTxt).join(', ');
   }
   if (k === 'loghold') {
     const used = (e.sets || []).filter(s => s && s.done);
     const w = used.map(s => num(s.w)).filter(x => x != null);
-    return `${used.length} holds${w.length ? ` at ${fmtNum(Math.max(...w))} lb` : ''}`;
+    return `${used.length} holds${w.length ? ` at ${fmtNum(Math.max(...w))} ${U1(ex)}` : ''}`;
   }
   if (k === 'ride') return num(e.kcalBike) > 0 ? `30 minutes · ${fmtInt(num(e.kcalBike))} kcal from the bike` : '30 minutes';
   if (k === 'sets' || k === 'hold') {
@@ -4221,7 +4237,7 @@ function quickLog(date, ex) {
   const r = s.r !== '' ? s.r : pl.r;
   const bw = p.bw && !(num(w) > 0);
   const est = isEstimate(sets, i, sg, sg?.last, p);
-  const inc = 2.5;
+  const inc = isKg(ex) ? 1 : 2.5;
   const each = p.side === 'leg' ? ' each leg' : p.side === 'side' ? ' each side' : '';
   const field = (f, val, unit, step, label, mode) => `<div class="qf">
       <button class="qb" data-act="ql-step" data-id="${ex.id}" data-i="${i}" data-f="${f}" data-d="-${step}" aria-label="${label} down ${step}">${icon('minus', 18, 2.6)}</button>
@@ -4231,7 +4247,7 @@ function quickLog(date, ex) {
   const logged = sets.map((x, j) => { if (!x.done) return ''; const t = setTxt({ w: num(x.w) || 0, r: num(x.r) || 0 }); return `<button class="qc" data-act="set" data-id="${ex.id}" data-i="${j}" aria-label="Set ${j + 1}: ${esc(t)}. Tap to undo">${icon('check', 13, 3)}${esc(t)}</button>`; }).join('');
   return `<div class="ql">
     <div class="ql-h"><b>Set ${i + 1} of ${sets.length}</b>${logged ? `<span class="ql-done">${logged}</span>` : ''}</div>
-    <div class="ql-f">${bw ? '<div class="qf qbw">Bodyweight</div>' : field('w', w, est ? 'lbs · estimate' : 'lbs', inc, 'weight', 'decimal')}${field('r', r, `reps${each}`, 1, 'reps', 'numeric')}</div>
+    <div class="ql-f">${bw ? '<div class="qf qbw">Bodyweight</div>' : field('w', w, est ? `${U(ex)} · estimate` : U(ex), inc, 'weight', 'decimal')}${field('r', r, `reps${each}`, 1, 'reps', 'numeric')}</div>
     <button class="btn btn-primary ql-go" data-act="ql-log" data-id="${ex.id}" data-i="${i}">${icon('check', 18, 2.8)} Log set ${i + 1}</button>
   </div>`;
 }
@@ -4239,8 +4255,9 @@ const WARM_REPS = [8, 5, 3];
 function lastSetsOf(date, id) {
   const before = Object.keys(days).filter(d => DATE_RE.test(d) && d < date).sort().reverse();
   for (const d of before) {
-    const sets = (days[d].state?.[id]?.sets || []).filter(s => s && s.done && String(s.w ?? '') !== '');
-    if (sets.length) return days[d].state[id].sets;
+    const e = days[d].state?.[id];
+    const sets = (e?.sets || []).filter(s => s && s.done && String(s.w ?? '') !== '');
+    if (sets.length) return entryLbToKg(id, e) ? e.sets.map(s => ({ ...s, w: num(s.w) != null ? fmtNum(toKg(num(s.w))) : s.w })) : e.sets;
   }
   return null;
 }
@@ -4325,15 +4342,15 @@ function genLog(date, ex) {
       <label class="qv"><input class="si qi" type="text" inputmode="${mode}" autocomplete="off" data-id="${ex.id}" data-i="${i}" data-f="${f}" value="${esc(val)}" placeholder="${f === 'w' ? 'lbs' : hold ? 'sec' : 'reps'}" aria-label="${word} ${i + 1} ${label}"><span>${unit}</span></label>
       <button class="qb" data-act="ql-step" data-id="${ex.id}" data-i="${i}" data-f="${f}" data-d="${step}" aria-label="${label} up ${step}">${icon('plus', 18, 2.6)}</button>
     </div>`;
-  const chipTxt = x => (hold ? `${fmtNum(num(x.r) || 0)}s${num(x.w) > 0 ? ` · ${fmtNum(num(x.w))} lb` : ''}` : setTxt({ w: num(x.w) || 0, r: num(x.r) || 0 }));
+  const chipTxt = x => (hold ? `${fmtNum(num(x.r) || 0)}s${num(x.w) > 0 ? ` · ${fmtNum(num(x.w))} ${U1(ex)}` : ''}` : setTxt({ w: num(x.w) || 0, r: num(x.r) || 0 }));
   const logged = sets.map((x, j) => (x.done ? `<button class="qc" data-act="${k === 'loghold' ? 'hset' : 'chip'}" data-id="${ex.id}" data-i="${j}" aria-label="${word} ${j + 1}: ${esc(chipTxt(x))}. Tap to undo">${icon('check', 13, 3)}${esc(chipTxt(x))}</button>` : '')).join('');
-  const wUnit = k === 'loghold' || num(w) > 0 ? 'lbs' : 'lbs · bodyweight';
+  const wUnit = k === 'loghold' || num(w) > 0 ? U(ex) : `${U(ex)} · bodyweight`;
   const acts = hold
     ? `<div class="ql-btns"><button class="btn btn-sec" data-act="gl-timer" data-id="${ex.id}">${icon('play', 16)} Start ${esc(fmtNum(num(r) || p.sec || 30))} s</button><button class="btn btn-primary" data-act="gl-log" data-id="${ex.id}">${icon('check', 18, 2.8)} Log hold ${i + 1}</button></div>`
     : `<button class="btn btn-primary ql-go" data-act="gl-log" data-id="${ex.id}">${icon('check', 18, 2.8)} Log set ${i + 1}</button>`;
   return `<div class="ql">
     <div class="ql-h"><b>${word} ${i + 1} of ${sets.length}</b>${logged ? `<span class="ql-done">${logged}</span>` : ''}</div>
-    <div class="ql-f">${field('w', w, wUnit, 2.5, 'weight', 'decimal')}${hold ? field('r', r, `seconds${each}`, 5, 'seconds', 'numeric') : field('r', r, `reps${each}`, 1, 'reps', 'numeric')}</div>
+    <div class="ql-f">${field('w', w, wUnit, isKg(ex) ? 1 : 2.5, 'weight', 'decimal')}${hold ? field('r', r, `seconds${each}`, 5, 'seconds', 'numeric') : field('r', r, `reps${each}`, 1, 'reps', 'numeric')}</div>
     ${acts}
   </div>`;
 }
@@ -4591,7 +4608,7 @@ function quickDone(id, quiet) {
         s.done = true;
       }
       saveSets(date, ex, sets);
-      const prev = bestBefore(LIFT_OF_ID[id], date);
+      const prev = isKg(ex) ? null : bestBefore(LIFT_OF_ID[id], date);
       const best = Math.max(0, ...workSets({ sets }).filter(s => s.w > 0 && s.r <= 12).map(s => e1rm(s.w, s.r)));
       if (prev != null && best > prev + 0.01) toast(`New record on ${ex.name}.`, 'pr');
     } else if (k === 'loghold') {
