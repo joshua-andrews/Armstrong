@@ -1499,6 +1499,7 @@ const ROUTINE_V16_DAYS = [];
       ? Q('q1h2', 'Cable knee drive, lighter', 'Lighter than Tuesday. Strap on the ankle, LEFT hand on a support, nothing in the right. Knee up fast, down over 2 seconds. No cable with an ankle strap? Tie a band around the ankle, low. Rest 90 seconds.', 'Left hand on a support. Knee up fast.', { n: 3, lo: 10, side: 'leg', rest: 90, inc: 2.5, safe: true, ...UP }, true)
       : Q('v6t2', 'Cable knee drive, heavy', `Heavy. Strap on the ankle, LEFT hand on a support, nothing in the right. Knee up fast, down over 2 seconds. ${STOP} No cable with an ankle strap? Tie a band around the ankle, low. Rest 90 seconds.`, 'Left hand on a support. Knee up fast.', { n: 4, lo: 6, side: 'leg', rest: 90, inc: 2.5, safe: true, ...UP }, true),
     Q('v6t1', 'Adductor machine', `Start wide, squeeze your knees together, open slowly. ${STOP} No adductor machine? Lie on your side and lift the bottom leg with an ankle weight. Rest 60 seconds.`, 'Start wide, open slowly.', { n: 3, lo: 12, rest: 60, inc: 2.5, ...UP }, true),
+    Q('q1b1', 'Seated dumbbell bicep curl, both arms together', 'Sit on a bench, a dumbbell in each hand, arms straight down. Curl both up together, then lower slowly. Use a weight you could curl 13 to 15 times. It never goes up on its own. Stop the set if anything hurts. Rest 60 seconds.', 'Elbows pinned to your sides, shoulders down, 2 seconds up, 3 seconds down.', { n: 3, lo: 10, rest: 60, noProgress: true }, true),
     upperLocked(seated ? UPPER_THU : UPPER_TUE),
   ];
   const Q1_T = {
