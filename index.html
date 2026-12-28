@@ -4781,16 +4781,16 @@ const MEAL_RECIPES = {
   out: { name: 'Chicken salad, dressing on the side', out: { kcal: 425, p: 30 }, ing: [], steps: [] },
 };
 const MEAL_PREP = [
-  'Beef: brown 1,200 g, then split into 4 portions.',
+  'Beef: brown 900 g, then split into 3 portions.',
   'Penne: cook 1,120 g dry, then split into 7 portions.',
-  'Beef pasta: 4 containers, each with 62.5 g cottage cheese. Monday in the fridge, the rest in the freezer.',
-  'Penne for the salmon pastas: 3 bags.',
+  'Beef pasta: 3 containers, each with 62.5 g cottage cheese. Monday in the fridge, Wednesday and Friday in the freezer.',
+  'Penne for the salmon pastas: 4 bags.',
   'Smoothie packs: 7 bags, each with 225 g mango, 75 g pineapple and 2 g ginger. Freeze.',
   'Green onion: chop it fresh.',
 ];
 const MEAL_SHOP = [
-  ['Tangerines', '21'], ['1% cottage cheese', '250 g'], ['Frozen mango', '1,575 g'], ['Frozen pineapple', '525 g'], ['Vanilla frozen yogurt', '280 g'],
-  ['Extra-lean ground beef', '1,200 g'], ['Sockeye salmon', '1,020 g'], ['Vanilla whey', '7 scoops'], ['Dry penne', '1,120 g'], ['PC baby spinach', '700 g'], ['Green onions', '1 bunch'],
+  ['Tangerines', '21'], ['1% cottage cheese', '187.5 g'], ['Frozen mango', '1,575 g'], ['Frozen pineapple', '525 g'], ['Vanilla frozen yogurt', '280 g'],
+  ['Extra-lean ground beef', '900 g'], ['Sockeye salmon', '1,360 g'], ['Vanilla whey', '7 scoops'], ['Dry penne', '1,120 g'], ['PC baby spinach', '700 g'], ['Green onions', '1 bunch'],
   ['Limes', '4'], ['Ginger', '14 g'], ['Matcha', '25 g'], ['The Keg Chicken & Rib BBQ Sauce', '840 ml (3 bottles)'],
 ];
 let mealDate = null;
@@ -4809,14 +4809,14 @@ function mealSum(r, date) {
   if (R.out) return { kcal: R.out.kcal, p: R.out.p, c: null, f: null };
   return mealIngredients(r, date).reduce((a, x) => ({ kcal: a.kcal + x[2], p: a.p + x[3], c: a.c + x[4], f: a.f + x[5] }), { kcal: 0, p: 0, c: 0, f: 0 });
 }
-// That day's three meals. Beef pasta on Monday, Wednesday, Friday and Sunday; salmon pasta on the other days.
+// That day's three meals. Beef pasta on Monday, Wednesday and Friday; salmon pasta on the other days.
 function mealsFor(date) {
   const dow = toDate(date).getDay();
   const st = days[date]?.state || {};
   const out = st.meal_evening?.where === 'out';
   return [
     { id: 'meal_breakfast', when: 'Breakfast', r: 'smoothie' },
-    { id: 'meal_lunch', when: 'Big lunch', r: [1, 3, 5, 0].includes(dow) ? 'penne' : 'salmon' },
+    { id: 'meal_lunch', when: 'Big lunch', r: [1, 3, 5].includes(dow) ? 'penne' : 'salmon' },
     { id: 'meal_evening', when: out ? 'Evening out' : 'Evening', r: out ? 'out' : 'home', evening: true },
   ].map(m => ({ ...m, name: MEAL_RECIPES[m.r].name, sum: mealSum(m.r, date), done: !!st[m.id]?.done }));
 }
@@ -4944,7 +4944,7 @@ const FULL_WEEK = (() => {
   for (let i = 0; i < 7; i++) {
     const d = addDays(mon, i);
     const dow = toDate(d).getDay();
-    ['smoothie', [1, 3, 5, 0].includes(dow) ? 'penne' : 'salmon', 'home'].forEach(r => usesOn(d, r).forEach(([k, q]) => { need[k] = (need[k] || 0) + q; }));
+    ['smoothie', [1, 3, 5].includes(dow) ? 'penne' : 'salmon', 'home'].forEach(r => usesOn(d, r).forEach(([k, q]) => { need[k] = (need[k] || 0) + q; }));
   }
   return need;
 })();
